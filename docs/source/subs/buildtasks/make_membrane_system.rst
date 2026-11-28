@@ -329,12 +329,16 @@ certify -- for a leaflet that orders slowly, they certify something different on
 suggested move rests on an *assumed* area modulus (``area_modulus``, 250 mN/m), so re-measure after
 applying it; measurements at two or more ratios give the membrane's actual response.  Fitting
 :math:`\Delta\gamma` measured at four ratios (0.98-1.13) on example 17 gave an effective modulus
-of about 370 mN/m -- stiffer than assumed, as cholesterol-rich leaflets are.
+of about 370 mN/m -- stiffer than assumed, as cholesterol-rich leaflets are.  Measured on relaxed
+membranes at two ratios (1.056 and 0.986, three builds each), the response is stiffer still: about
+1240 mN/m per unit :math:`\ln(n_\mathrm{upper}/n_\mathrm{lower})`, roughly 620 mN/m per leaflet.
 
 Measure :math:`\Delta\gamma` on a *relaxed* membrane.  Example 17's quilt certifies its tensionless
 stage after about 0.1 ns while its area keeps relaxing with a time constant near 3 ns, and three
 of its builds read 20-45 mN/m more positive straight after the quilt than after a further 20 ns.
-Example 17 sets 0.986, derived from the relaxed values (mean -25.5 +/- 7.8 mN/m at 1.056).
+Example 17 sets 1.056: relaxed, it reads -25.5 +/- 7.8 mN/m, against -19.7 +/- 3.1 for
+CHARMM-GUI's build of the same composition measured the same way.  0.986, the correction the
+unrelaxed fit suggested, read +59.7 +/- 14.8 relaxed.
 The diagnostic checks this itself: it measures the lateral-area drift over its own pass and, when
 the 95% bound on that drift is at or above ``area_rate_tol`` (0.75 %/ns by default), it still
 prints the tensions but suggests no leaflet-count change and gives no "balanced" verdict.  To
