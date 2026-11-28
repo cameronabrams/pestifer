@@ -342,8 +342,15 @@ class TestMakeMembraneSystem(unittest.TestCase):
         return Counter(r.resname for s in PSFContents(str(psf_artifact.path)).segments
                        for r in s.residues)
 
-    def _assert_leaflet_sizing(self, task, upper_fracs, lower_fracs, n_upper_requested,
-                               tiled_tolerance=0.1):
+    #: A tiled upper leaflet against its request: a GROSS bound, catching a sizing that is broken
+    #: (a leaflet doubled, or emptied), not run-to-run spread.  The spread is real and not ours to
+    #: pin: the count is what the patch's density puts in the box, the patch's NPT is parallel NAMD,
+    #: and 48-57 has been seen at 49 requested.  A fixed tolerance here was raised twice (10% -> 15%,
+    #: and the validate ceiling 53 -> 56) and failed a 57 on 2026-11-28; the precise check is the
+    #: one against the task's own recorded arithmetic below.
+    TILED_REQUEST_BOUNDS = (0.75, 1.5)
+
+    def _assert_leaflet_sizing(self, task, upper_fracs, lower_fracs, n_upper_requested):
         """The built system must hold the lipid counts the task DECIDED on.
 
         Do NOT assert either leaflet against a literal taken from ``patch_nlipids``.  Only the
@@ -378,14 +385,28 @@ class TestMakeMembraneSystem(unittest.TestCase):
             if tiled:
                 # a tiled leaflet carries what its patch's density puts in the box, after seam
                 # removals, and the box is enlarged once to make up for them -- so it is near the
-                # request, not equal to it
-                self.assertLessEqual(abs(n_upper - n_upper_requested),
-                                     tiled_tolerance * n_upper_requested,
-                                     f'tiled upper leaflet {n_upper} is far from the requested '
-                                     f'{n_upper_requested}; fill {task.outcome.get("quilt_fill")}')
+                # request, not equal to it, and how near varies run to run
+                lo, hi = self.TILED_REQUEST_BOUNDS
+                self.assertTrue(lo * n_upper_requested <= n_upper <= hi * n_upper_requested,
+                                f'tiled upper leaflet {n_upper} is far outside the requested '
+                                f'{n_upper_requested}; fill {task.outcome.get("quilt_fill")}')
             else:
                 self.assertEqual(n_upper, n_upper_requested,
                                  'upper leaflet was not sized from patch_nlipids')
+        if tiled and task.outcome.get('leaflet_ratio') is None:
+            # The precise invariant for a tiled leaflet: it holds `quilt_fill` of what the final box
+            # holds at that leaflet's patch density -- the task's own decision, recorded, and true
+            # whatever count the patch happened to settle at.  (With a leaflet_ratio set, fill is
+            # measured against ratio-shifted targets instead, so this form does not apply.)  The
+            # leaflet at the lower fill sits exactly on it; the other is rounded to it, hence 1.
+            Lx, Ly = task.outcome['quilt_box'][:2]
+            fill = task.outcome['quilt_fill']
+            for n, apl, which in ((n_upper, task.outcome['apl_upper'], 'upper'),
+                                  (n_lower, task.outcome['apl_lower'], 'lower')):
+                want = fill * Lx * Ly / apl
+                self.assertLessEqual(abs(n - want), 1.0,
+                                     f'tiled {which} leaflet {n} != fill {fill:.3f} x box '
+                                     f'{Lx:.1f} x {Ly:.1f} / APL {apl:.2f} = {want:.2f}')
         if tiled:
             # species counts come from the patches' own compositions, cropped, not int(frac * n):
             # check the total against the record and each species against its fractions
@@ -499,21 +520,19 @@ class TestMakeMembraneSystem(unittest.TestCase):
             {'validate': {
                 'tests': [
                     {
-                        # NOT 49: this bilayer is asymmetric, so it is tiled, and a tiled leaflet
-                        # carries what its patch's density puts in the box -- near the
-                        # request, not equal to it (48 and 50 on two runs of the same commit).
-                        # _assert_leaflet_sizing below holds it to 15% (49 -> at most 56); this
-                        # ceiling matches it.  Keep the two in step.
-                        # 53 -> 56 on 2026-11-21, when the test stopped pinning one conformer:
-                        # drawing from the ensemble widens the calibration patches' spread, and
-                        # three runs of one commit gave 55, (passed), 52.  The patches' NPT is
-                        # parallel NAMD, so it does not reproduce.
+                        # NOT 49, and not a tight ceiling: this bilayer is asymmetric, so it is
+                        # tiled, and a tiled leaflet carries what its patch's density puts in the
+                        # box -- near the request, varying run to run (48-57 seen; the patches'
+                        # NPT is parallel NAMD).  A tight ceiling here was raised 53 -> 56 and
+                        # still failed a 57 (2026-11-28).  This only asserts the leaflet is not
+                        # wildly oversized (1.5 x 49); _assert_leaflet_sizing below checks the
+                        # count against what the task recorded.
                         'residue_test': {
                             'name': 'Count of POPC residues',
                             'selection': 'resname POPC',
                             'measure': 'residue_count',
                             'relation': '<=',
-                            'value': 56
+                            'value': 73
                         }
                     },
                     {
@@ -551,11 +570,10 @@ class TestMakeMembraneSystem(unittest.TestCase):
         self.assertEqual(validation_results.data['npass'], 2)
         self.assertEqual(validation_results.data['nfail'], 0)
 
-        # 15%, not the default 10%: this patch draws from the conformer ensemble, and its NPT is
-        # parallel NAMD, so the tiled count varies run to run (51-55 seen at 49 requested).  The
-        # 10% check failed a 55 on 2026-11-22 after the validate ceiling above had been raised to
-        # 56 -- the two must agree, or raising one only moves the failure to the other.
-        self._assert_leaflet_sizing(task, {'POPC': 1.0}, {'POPE': 1.0}, 49, tiled_tolerance=0.15)
+        # The tiled count varies run to run (48-57 seen at 49 requested): this patch draws from the
+        # conformer ensemble and its NPT is parallel NAMD.  So the count is checked against the
+        # task's recorded fill, box and APL, not against a tolerance around the request.
+        self._assert_leaflet_sizing(task, {'POPC': 1.0}, {'POPE': 1.0}, 49)
 
         # every relaxation stage ran through the subcontroller, and each must reach the run
         # record: two calibration patches and the quilt, each running its protocol (a pierced-lipid
