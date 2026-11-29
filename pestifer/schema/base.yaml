@@ -1486,9 +1486,15 @@ attributes:
                 type: int
                 default: 500
               - name: area_modulus
-                text: assumed per-leaflet area-compressibility modulus K_A (mN/m), used to convert the residual differential stress into a suggested leaflet-count change
+                text: >-
+                  assumed per-leaflet area-compressibility modulus K_A (mN/m), used to convert the
+                  residual differential stress into a suggested leaflet-count change. It is the
+                  slope -dDgamma/d ln(n_upper/n_lower), so Dgamma measured at two leaflet ratios
+                  gives it. The default errs stiff: too soft a value suggests too large a move and
+                  overshoots, too stiff a one approaches from one side. Fluid monolayers sit near
+                  120-250; example 17's cholesterol-rich leaflets measured about 1240 and set it.
                 type: float
-                default: 250.0
+                default: 500.0
               - name: area_rate_tol
                 text: >-
                   Largest lateral-area drift (percent per ns, 95% upper bound over the whole pass)

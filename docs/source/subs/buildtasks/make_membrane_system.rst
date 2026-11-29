@@ -326,12 +326,17 @@ sizes each leaflet from an APL shifted so the counts come out in that ratio.  Th
 of the composition, not of one replica or box size, so it is measured once and written into the
 config, and it is absolute so that it gives the same counts whatever a given build's patches
 certify -- for a leaflet that orders slowly, they certify something different on every seed.  The
-suggested move rests on an *assumed* area modulus (``area_modulus``, 250 mN/m), so re-measure after
+suggested move rests on an *assumed* area modulus (``area_modulus``, default 500 mN/m), so re-measure after
 applying it; measurements at two or more ratios give the membrane's actual response.  Fitting
 :math:`\Delta\gamma` measured at four ratios (0.98-1.13) on example 17 gave an effective modulus
 of about 370 mN/m -- stiffer than assumed, as cholesterol-rich leaflets are.  Measured on relaxed
 membranes at two ratios (1.056 and 0.986, three builds each), the response is stiffer still: about
-1240 mN/m per unit :math:`\ln(n_\mathrm{upper}/n_\mathrm{lower})`, roughly 620 mN/m per leaflet.
+1240 mN/m per unit :math:`\ln(n_\mathrm{upper}/n_\mathrm{lower})`.  That slope *is* the
+``area_modulus`` the advice uses, so example 17 sets ``area_modulus: 1240``.  No default fits every
+composition -- a fluid monolayer sits nearer 120-250 mN/m -- and the default of 500 errs stiff on
+purpose: too soft a value suggests too large a move, which overshoots (as 370 did, sending example 17
+from 1.056 to 0.986), while too stiff a value suggests too small a move, which repeated measurements
+close in on from one side.  A composition you have measured at two ratios should set its own.
 
 Measure :math:`\Delta\gamma` on a *relaxed* membrane.  Example 17's quilt certifies its tensionless
 stage after about 0.1 ns while its area keeps relaxing with a time constant near 3 ns, and three

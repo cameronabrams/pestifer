@@ -184,6 +184,12 @@ tasks:
         z_ref_group: 
           text: "protein and resid 696"
           z_value: 0.0
+      # The modulus behind the leaflet-ratio advice, measured: Dgamma on relaxed builds at 1.056
+      # and 0.986 (see leaflet_ratio above) gives -dDgamma/d ln(n_upper/n_lower) ~ 1240 +/- 250
+      # mN/m, which is exactly the quantity this key means.  The default (500) is a generic guess
+      # and would overshoot here by ~2.5x.
+      diagnose_differential_stress:
+        area_modulus: 1240.0
   # Immediately after the embed, BEFORE any minimization.  The embed is a direct manipulation
   # -- it drops the protein into the bilayer -- so anything it threads is threaded now, and a
   # minimizer can only cement it.  This check should find nothing: a bond cannot pass through a

@@ -1441,8 +1441,8 @@ class TestLeafletRatio(unittest.TestCase):
         return float(line.split('leaflet_ratio: ')[1].split(' ')[0])
 
     def test_the_advice_names_an_absolute_ratio(self):
-        """rep-02: 319 / 283 lipids, Dgamma -26.5 mN/m -> ~16 lipids upper to lower, so the
-        suggestion is the ratio after that move, (319 - dm) / (283 + dm)."""
+        """rep-02: 319 / 283 lipids, Dgamma -26.5 mN/m -> ~8 lipids upper to lower at the default
+        K_A of 500, so the suggestion is the ratio after that move, (319 - dm) / (283 + dm)."""
         t, line = self._advice(13.25, -13.25, 319, 283)
         self.assertIn('from the upper to the lower', line)
         self.assertIn('this build: 319/283 = 1.127', line)
@@ -1495,6 +1495,36 @@ class TestLeafletRatioReachesTheTask(unittest.TestCase):
         bs = self._walk(cfg)
         self.assertIsNone(bs.get('leaflet_ratio'))
         self.assertIsNone(_task(bilayer_specs=bs)._leaflet_ratio())
+
+
+class TestAreaModulusReachesTheDiagnostic(unittest.TestCase):
+    """The diagnostic reads `diagnose_differential_stress.area_modulus` from the walked specs, so
+    the schema default is what a build that names nothing actually gets -- the code constant is
+    only the fallback for an unwalked dict.  The two must agree, and example 17 must arrive with
+    its measured 1240 rather than the generic default."""
+
+    @staticmethod
+    def _walk(cfg):
+        import yaml
+        from importlib.resources import files as pkg_files
+        from ycleptic.walkers import dwalk
+        spec = yaml.safe_load(open(str(pkg_files('pestifer.schema').joinpath('base.yaml'))))
+        dwalk(spec, cfg)
+        mms = next(t['make_membrane_system'] for t in cfg['tasks'] if 'make_membrane_system' in t)
+        return mms['diagnose_differential_stress']
+
+    def test_example_17_arrives_with_its_measured_modulus(self):
+        import yaml
+        from importlib.resources import files as pkg_files
+        path = pkg_files('pestifer.resources').joinpath(
+            'examples/17/inputs/hiv-mpertm3-membrane2.yaml')
+        cfg = yaml.safe_load(open(str(path)))
+        self.assertEqual(self._walk(cfg)['area_modulus'], 1240.0)
+
+    def test_a_config_that_names_none_gets_the_default_and_it_matches_the_code(self):
+        got = self._walk({'tasks': [{'make_membrane_system': {'bilayer': {}}}]})['area_modulus']
+        self.assertEqual(got, _DEFAULT_AREA_MODULUS)
+        self.assertEqual(got, 500.0)
 
 
 class TestPassAreaRate(unittest.TestCase):

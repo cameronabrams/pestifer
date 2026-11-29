@@ -103,6 +103,13 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ### Changed
 
+- **`diagnose_differential_stress.area_modulus` defaults to 500 mN/m, up from 250, and example 17
+  sets its measured 1240.** The value is the slope -dDgamma/d ln(n_upper/n_lower) the leaflet-ratio
+  advice divides by. Example 17's relaxed builds at 1.056 and 0.986 give about 1240; the 370 fitted
+  to unrelaxed data sent its advice to 0.986, which overshot. No one default fits every composition
+  (fluid monolayers sit near 120-250), so it errs stiff: too soft a value overshoots, too stiff a one
+  approaches from one side. A composition measured at two ratios should set its own.
+
 - **Example 17's `leaflet_ratio` stays at 1.056, now checked on relaxed membranes.** 1.056 was
   fitted to Dgamma read straight after the quilt, whose tensionless stage certifies after about
   0.1 ns while the area is still relaxing with tau near 3 ns. Relaxed 20-30 ns further, three 1.056
