@@ -103,20 +103,18 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ### Changed
 
-- **`diagnose_differential_stress.area_modulus` defaults to 500 mN/m, up from 250, and example 17
-  sets its measured 1240.** The value is the slope -dDgamma/d ln(n_upper/n_lower) the leaflet-ratio
-  advice divides by. Example 17's relaxed builds at 1.056 and 0.986 give about 1240; the 370 fitted
-  to unrelaxed data sent its advice to 0.986, which overshot. No one default fits every composition
-  (fluid monolayers sit near 120-250), so it errs stiff: too soft a value overshoots, too stiff a one
-  approaches from one side. A composition measured at two ratios should set its own.
+- **`diagnose_differential_stress.area_modulus` defaults to 500 mN/m, up from 250.** The value is
+  the slope -dDgamma/d ln(n_upper/n_lower) the leaflet-ratio advice divides by. No one default fits
+  every composition (fluid monolayers sit near 120-250, cholesterol-rich ones several times higher),
+  so it errs stiff: too soft a value overshoots, as example 17's unrelaxed fit of 370 did, and too
+  stiff a one approaches from one side. A composition measured at two ratios should set its own.
 
-- **Example 17's `leaflet_ratio` stays at 1.056, now checked on relaxed membranes.** 1.056 was
-  fitted to Dgamma read straight after the quilt, whose tensionless stage certifies after about
-  0.1 ns while the area is still relaxing with tau near 3 ns. Relaxed 20-30 ns further, three 1.056
-  builds read -29.7, -36.4 and -10.3 mN/m (mean -25.5 +/- 7.8), against -19.7 +/- 3.1 for
-  CHARMM-GUI's build measured the same way. 0.986, the correction the unrelaxed fit suggested, was
-  tried and read +30.5, +69.6 and +78.9 (mean +59.7 +/- 14.8): the relaxed response is about
-  1240 mN/m per unit ln(n_upper/n_lower), over three times the unrelaxed fit's 370.
+- **Example 17's `leaflet_ratio` stays at 1.056, the 3.31.0 value; it is not yet checked on a
+  chemically correct membrane.** 0.986, the correction an unrelaxed fit suggested, was built on the
+  C=C-fixed code and relaxed 20-30 ns: it read +59.7 +/- 14.8 mN/m (+30.5, +69.6, +78.9), against
+  -19.7 +/- 3.1 for CHARMM-GUI's build of the same composition measured the same way, so it
+  overshot and was reverted. The earlier relaxed 1.056 builds (-25.5 +/- 7.8) predate the C=C fixes
+  and carried trans oleoyl bonds, so they do not validate 1.056; a clean measurement is pending.
 
 - **Example 17 caps its calibration patches at 1,200,000 steps, down from 2,500,000.** The upper
   (raft) patch does not converge on any affordable run; its APL was still falling at 2.1-2.4M steps,

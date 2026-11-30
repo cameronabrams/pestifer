@@ -1500,8 +1500,7 @@ class TestLeafletRatioReachesTheTask(unittest.TestCase):
 class TestAreaModulusReachesTheDiagnostic(unittest.TestCase):
     """The diagnostic reads `diagnose_differential_stress.area_modulus` from the walked specs, so
     the schema default is what a build that names nothing actually gets -- the code constant is
-    only the fallback for an unwalked dict.  The two must agree, and example 17 must arrive with
-    its measured 1240 rather than the generic default."""
+    only the fallback for an unwalked dict.  The two must agree."""
 
     @staticmethod
     def _walk(cfg):
@@ -1512,14 +1511,6 @@ class TestAreaModulusReachesTheDiagnostic(unittest.TestCase):
         dwalk(spec, cfg)
         mms = next(t['make_membrane_system'] for t in cfg['tasks'] if 'make_membrane_system' in t)
         return mms['diagnose_differential_stress']
-
-    def test_example_17_arrives_with_its_measured_modulus(self):
-        import yaml
-        from importlib.resources import files as pkg_files
-        path = pkg_files('pestifer.resources').joinpath(
-            'examples/17/inputs/hiv-mpertm3-membrane2.yaml')
-        cfg = yaml.safe_load(open(str(path)))
-        self.assertEqual(self._walk(cfg)['area_modulus'], 1240.0)
 
     def test_a_config_that_names_none_gets_the_default_and_it_matches_the_code(self):
         got = self._walk({'tasks': [{'make_membrane_system': {'bilayer': {}}}]})['area_modulus']

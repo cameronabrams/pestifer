@@ -1492,7 +1492,7 @@ attributes:
                   slope -dDgamma/d ln(n_upper/n_lower), so Dgamma measured at two leaflet ratios
                   gives it. The default errs stiff: too soft a value suggests too large a move and
                   overshoots, too stiff a one approaches from one side. Fluid monolayers sit near
-                  120-250; example 17's cholesterol-rich leaflets measured about 1240 and set it.
+                  120-250; cholesterol-rich ones run several times stiffer.
                 type: float
                 default: 500.0
               - name: area_rate_tol
@@ -1721,9 +1721,9 @@ attributes:
                   enlarges the box so the other gains, keeping the membrane near the requested
                   area; a gridded one sizes the two leaflets from APLs shifted so the counts come
                   out in this ratio. diagnose_differential_stress prints the value to set. Example
-                  17 uses 1.056, checked by Dgamma on builds relaxed 20-30 ns past the quilt at
-                  two ratios; a Dgamma taken straight after the quilt reads 20-45 mN/m too positive
-                  there, because the quilt stops while its area is still relaxing. A value more than 25%
+                  17 uses 1.056; measure Dgamma on a relaxed membrane, since one taken straight
+                  after the quilt read 20-45 mN/m too positive there, because the quilt stops
+                  while its area is still relaxing. A value more than 25%
                   from the patches' ratio is logged as a warning; values outside 0.5-2.0 stop the
                   build, and so does any value with a prebuilt bilayer, whose counts are fixed.
                 type: float

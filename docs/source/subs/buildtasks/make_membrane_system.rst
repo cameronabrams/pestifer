@@ -327,23 +327,21 @@ of the composition, not of one replica or box size, so it is measured once and w
 config, and it is absolute so that it gives the same counts whatever a given build's patches
 certify -- for a leaflet that orders slowly, they certify something different on every seed.  The
 suggested move rests on an *assumed* area modulus (``area_modulus``, default 500 mN/m), so re-measure after
-applying it; measurements at two or more ratios give the membrane's actual response.  Fitting
-:math:`\Delta\gamma` measured at four ratios (0.98-1.13) on example 17 gave an effective modulus
-of about 370 mN/m -- stiffer than assumed, as cholesterol-rich leaflets are.  Measured on relaxed
-membranes at two ratios (1.056 and 0.986, three builds each), the response is stiffer still: about
-1240 mN/m per unit :math:`\ln(n_\mathrm{upper}/n_\mathrm{lower})`.  That slope *is* the
-``area_modulus`` the advice uses, so example 17 sets ``area_modulus: 1240``.  No default fits every
-composition -- a fluid monolayer sits nearer 120-250 mN/m -- and the default of 500 errs stiff on
-purpose: too soft a value suggests too large a move, which overshoots (as 370 did, sending example 17
-from 1.056 to 0.986), while too stiff a value suggests too small a move, which repeated measurements
-close in on from one side.  A composition you have measured at two ratios should set its own.
+applying it; measurements at two or more ratios give the membrane's actual response, and that
+response -- the slope :math:`-d\Delta\gamma/d\ln(n_\mathrm{upper}/n_\mathrm{lower})` -- *is* the
+``area_modulus`` the advice uses.  No default fits every composition -- a fluid monolayer sits nearer
+120-250 mN/m, and cholesterol-rich leaflets run several times stiffer -- and the default of 500 errs
+stiff on purpose: too soft a value suggests too large a move, which overshoots, while too stiff a
+value suggests too small a move, which repeated measurements close in on from one side.  On example
+17, a modulus of about 370 fitted to unrelaxed data sent the advice from 1.056 to 0.986, which read
++59.7 +/- 14.8 mN/m relaxed, far past CHARMM-GUI's -19.7 +/- 3.1 for the same composition.  A
+composition you have measured at two ratios should set its own.
 
 Measure :math:`\Delta\gamma` on a *relaxed* membrane.  Example 17's quilt certifies its tensionless
 stage after about 0.1 ns while its area keeps relaxing with a time constant near 3 ns, and three
 of its builds read 20-45 mN/m more positive straight after the quilt than after a further 20 ns.
-Example 17 sets 1.056: relaxed, it reads -25.5 +/- 7.8 mN/m, against -19.7 +/- 3.1 for
-CHARMM-GUI's build of the same composition measured the same way.  0.986, the correction the
-unrelaxed fit suggested, read +59.7 +/- 14.8 relaxed.
+Example 17 sets 1.056, which has not yet been measured relaxed on a chemically correct build (the
+earlier 1.056 builds carried trans oleoyl double bonds; see the comment in its config).
 The diagnostic checks this itself: it measures the lateral-area drift over its own pass and, when
 the 95% bound on that drift is at or above ``area_rate_tol`` (0.75 %/ns by default), it still
 prints the tensions but suggests no leaflet-count change and gives no "balanced" verdict.  To

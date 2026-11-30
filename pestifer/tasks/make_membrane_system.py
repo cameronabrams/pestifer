@@ -57,9 +57,9 @@ def _as_float(v):
 # measured residual differential stress into a suggested leaflet-count adjustment.  In the
 # advice's own formula K_A is the slope -dDgamma/d ln(n_upper/n_lower), so a measurement at two
 # ratios gives it directly.  No one value fits every composition: a fluid monolayer sits near
-# 120-250, and example 17's cholesterol-rich leaflets measured ~1240 relaxed (2026-11-28).  The
-# errors are not symmetric.  Too soft a K_A suggests too large a move, and the next build comes
-# back from the far side -- 370 sent ex17 from 1.056 to 0.986, which read +60 mN/m against -26.
+# 120-250, and cholesterol-rich ones run several times stiffer.  The errors are not symmetric.
+# Too soft a K_A suggests too large a move, and the next build comes back from the far side --
+# 370 sent ex17 from 1.056 to 0.986, which read +60 mN/m relaxed against CHARMM-GUI's -20.
 # Too stiff a K_A suggests too small a move, and repeated measurements close in from one side.
 # So the default errs stiff.  The suggestion is a guide, not a fit; a composition that has been
 # measured should set `diagnose_differential_stress.area_modulus` itself.
