@@ -4,6 +4,8 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+## [3.32.0] - 2026-11-30
+
 ### Added
 
 - **`diagnose_differential_stress` will not advise from a membrane that is still relaxing.** It
