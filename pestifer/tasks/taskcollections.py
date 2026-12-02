@@ -60,7 +60,7 @@ class TaskList(UserList[BaseTask]):
             Cls = task_classes.get(taskname, None)
             if Cls is None:
                 raise PestiferBuildError(f"Task {taskname} is not implemented.")
-            data.append(Cls(specs=task_specs, index=idx + offset))
+            data.append(Cls(specs=task_specs, index=idx + offset, position=idx))
             if prior is None:
                 prior = data[-1]
             else:

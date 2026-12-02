@@ -81,7 +81,12 @@ class Controller:
             # If the last task is not a TerminateTask, add one with default specs
             specs = self.config.make_default_specs('tasks','terminate')
             logger.debug('Adding default terminate task')
-            self.tasks.append(TerminateTask(specs=specs, index=len(self.tasks)))
+            # Next index after the last task, not len(self.tasks): a branch pipeline's indices are
+            # offset (taskcollections._branch_index_offset), and len() would reuse an earlier
+            # task's index, and with it that task's file prefix.
+            self.tasks.append(TerminateTask(specs=specs,
+                                            index=(self.tasks[-1].index + 1) if self.tasks else 0,
+                                            position=len(self.tasks)))
 
         # static pre-execution check of the task hand-offs (only the user-facing top-level
         # pipeline has tasks at configure() time; subcontrollers are populated later and are

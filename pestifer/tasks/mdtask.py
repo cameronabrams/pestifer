@@ -93,7 +93,7 @@ class MDTask(VMDTask):
 
     def do(self):
         """
-        Execute the MD task; special messaging is handled here, and do() is stubbed out.
+        Run the NAMD stage, then the stereochemistry and double-bond checks.
         """
         self.result = self.namdrun()
         if self.result == 0:
@@ -108,7 +108,7 @@ class MDTask(VMDTask):
         """Whether this is a minimize and no md task has run since the last psfgen in this controller:
         the stage where modeled residues are pushed hardest, and where every stereochemistry defect
         pestifer made in the 3.29.8 example sweep was made."""
-        names = (self.provisions or {}).get('tasknames', [])[:self.index]
+        names = (self.provisions or {}).get('tasknames', [])[:self.list_position()]
         if ens != 'minimize' or 'psfgen' not in names:
             return False
         last = len(names) - 1 - names[::-1].index('psfgen')
@@ -361,6 +361,11 @@ class MDTask(VMDTask):
                 params['extraBonds'] = 'on'
                 params['extraBondsFile'] = eb_file
 
+        # NAMD keywords are case-insensitive: a user's `rigidBonds` must replace the built-in
+        # `rigidbonds`, not sit beside it and leave the winner to whichever line NAMD reads last
+        for key in other_params:
+            for k in [k for k in params if k.casefold() == str(key).casefold() and k != key]:
+                del params[k]
         params.update(other_params)
         params.update(extras)
         params['firsttimestep'] = firsttimestep
@@ -437,8 +442,6 @@ class MDTask(VMDTask):
                 self.register(f'{self.basename}-{key}', artifact_type=CSVDataFileArtifact, key=f'{key}-csv')
                 csv_keys.append(key)
         self.record_md_run(ensemble=ens, psf=state.psf, csv_keys=csv_keys)
-        if result != 0:
-            return -1
 
         if ens != 'minimize':
             self.register(firsttimestep+nsteps, key='firsttimestep')
@@ -465,8 +468,8 @@ class MDTask(VMDTask):
         for a build to die.
         """
         # The GLOBAL default first, then this stage's own override.  Only `md` has a per-stage
-        # `contact_gate` in its schema; `membrane_equilibrate`, `density_equilibrate`, `ligate`
-        # and `domainswap` are all MDTask subclasses that reach here through `namdrun` and have
+        # `contact_gate` in its schema; `membrane_equilibrate`, `density_equilibrate` and `ligate`
+        # are all MDTask subclasses that reach here through `namdrun` and have
         # no such key, so for them `specs` carries nothing and the global is the only control.
         # 3.28.0 read only `specs` and shipped a gate that ran on those tasks with no way to
         # turn it off -- an escape hatch the module docstring promises and did not have.

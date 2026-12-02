@@ -8,7 +8,7 @@ import logging
 
 from pathlib import Path
 from typing import ClassVar
-from pestifer.core.artifacts import StateArtifacts, VMDLogFileArtifact, VMDScriptArtifact, DataArtifact
+from pestifer.core.artifacts import StateArtifacts, VMDLogFileArtifact, VMDScriptArtifact
 from pestifer.logparsers.logparser import VMDLogParser
 from pestifer.scripters.vmd import VMDScripter
 from pestifer.tasks.basetask import VMDTask
@@ -129,7 +129,7 @@ class ConnectionTest:
                 vt.addline(f'   }}')
                 vt.addline(f'}}')
                 vt.addline(f'if {{$count != {self.connection_count}}} {{')
-                vt.addline(f'   vmdcon "FAIL {self.name} has unexpected count $count (expected {self.connection_count}) in selection {self.selection} for interresidue bonds"')
+                vt.addline(f'   vmdcon "FAIL {self.name} has unexpected count $count (expected {self.connection_count}) in selection {self.selection} for disulfide bonds"')
                 vt.addline(f'}} else {{')
                 vt.addline(f'   vmdcon "PASS {self.name} has expected count $count (expected {self.connection_count}) in selection {self.selection}"')
                 vt.addline(f'}}')
@@ -146,11 +146,18 @@ class ConnectionTest:
                 vt.addline(f'      }}')
                 vt.addline(f'   }}')
                 vt.addline(f'}}')
-                vt.addline(f'set extsel [atomselect top "index $external_partners"]')
-                vt.addline(f'set names [$extsel get name]')
-                vt.addline(f'set count [llength [lsearch -nocase -exact -all $names C1]]')
+                # an empty partner list makes "index " a selection VMD cannot parse, which aborts
+                # the script and loses every later test's result (measured: "atomselect: cannot
+                # parse selection text: index")
+                vt.addline(f'if {{[llength $external_partners] == 0}} {{')
+                vt.addline(f'    set count 0')
+                vt.addline(f'}} else {{')
+                vt.addline(f'    set extsel [atomselect top "index $external_partners"]')
+                vt.addline(f'    set names [$extsel get name]')
+                vt.addline(f'    set count [llength [lsearch -nocase -exact -all $names C1]]')
+                vt.addline(f'}}')
                 vt.addline(f'if {{$count != {self.connection_count}}} {{')
-                vt.addline(f'    vmdcon "FAIL Selection {self.selection} has no atoms bound to an external C1 atom"')
+                vt.addline(f'    vmdcon "FAIL Selection {self.selection} has $count atoms bound to an external C1 atom (expected {self.connection_count})"')
                 vt.addline(f'}} else {{')
                 vt.addline(f'    vmdcon "PASS Selection {self.selection} has $count atoms bound to an external C1 atom"')
                 vt.addline(f'}}')
@@ -267,10 +274,16 @@ class ValidateTask(VMDTask):
         # here we insert the commands to extract values of desired variables
         vt.writescript()
         self.register(self.basename, key = 'tcl', artifact_type=VMDScriptArtifact)
-        vt.runscript()
+        script_result = vt.runscript()
         log_artifact = self.register(self.basename, key='log', artifact_type=VMDLogFileArtifact)
+        if script_result != 0:
+            logger.error(f'{self.taskname}: the validation script failed (code {script_result}); '
+                         f'see {log_artifact.name}')
+            self.extra_message = 'validation script failed'
+            return script_result
         self.log = VMDLogParser.from_file(log_artifact.name)
         results = self.log.collect_validation_results()
+        ntests = len(self.attribute_tests) + len(self.connection_tests) + len(self.residue_tests)
         npass = 0
         nfail = 0
         if not results:
@@ -282,5 +295,11 @@ class ValidateTask(VMDTask):
             self.register(dict(npass=npass, nfail=nfail), key='validation_results')
             logger.debug(f'Validation results: \x1b[32m\x1b[1m{npass} passing\x1b[0m, \x1b[31m\x1b[1m{nfail} failing\x1b[0m>')
             self.extra_message = f"\x1b[32m\x1b[1mpass: {npass}\x1b[0m, \x1b[31m\x1b[1mfail: {nfail}\x1b[0m"
-        # here we would parse the resulting log file
+        if npass + nfail < ntests:
+            # every test writes exactly one PASS or FAIL line; a missing one is a test that did not
+            # run, and "nothing failed" must not be reported for a check nobody made
+            logger.error(f'{self.taskname}: {ntests} test(s) requested but only {npass + nfail} '
+                         f'reported a result; see {log_artifact.name}')
+            self.extra_message = f'{ntests - npass - nfail} of {ntests} test(s) reported no result'
+            return max(nfail, 1)
         return nfail

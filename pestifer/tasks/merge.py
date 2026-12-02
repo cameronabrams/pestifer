@@ -36,6 +36,7 @@ import os
 
 import numpy as np
 
+from .basetask import topology_files_from_psf
 from .psfgen import PsfgenTask
 from ..core.artifacts import *
 from ..core.errors import PestiferBuildError
@@ -99,7 +100,7 @@ class MergeTask(PsfgenTask):
         if len(systems_specs) < 2:
             raise PestiferBuildError('merge task requires at least 2 systems')
 
-        # Normalise each spec: convert coor → pdb if needed, validate files.
+        # Normalize each spec: convert coor → pdb if needed, validate files.
         systems = []
         for i, spec in enumerate(systems_specs):
             psf = spec.get('psf', '')
@@ -110,8 +111,10 @@ class MergeTask(PsfgenTask):
             if not pdb and not coor:
                 raise PestiferBuildError(f'systems[{i}]: either pdb or coor must be specified')
             if coor and not pdb:
-                # Convert binary NAMD coordinate file to PDB so VMD can read it
-                pdb = self.coor_to_pdb(coor, psf)
+                # Convert binary NAMD coordinate file to PDB so VMD can read it -- one file per
+                # system: the basename is shared, so the default name would let a second
+                # coor-only system overwrite the first one's PDB
+                pdb = self.coor_to_pdb(coor, psf, out=f'{self.basename}-sys{i}.pdb')
             if not os.path.exists(psf):
                 raise PestiferBuildError(f'systems[{i}]: psf file not found: {psf}')
             if not os.path.exists(pdb):
@@ -142,8 +145,6 @@ class MergeTask(PsfgenTask):
         # passing the name on anyway would emit a 'topology <missing>' line that aborts
         # psfgen with "Unable to open topology file".  The merge uses readpsf, so the full
         # structure comes from the input PSFs and a missing template is safe to skip.
-        # The merge uses readpsf, so the full structure comes from the input PSFs and a
-        # missing template is safe to skip.
         all_streamfiles, dropped_streamfiles = CC.stage_streamfiles_locally(
             all_streamfiles, context='merge')
 
@@ -533,7 +534,7 @@ class MergeTask(PsfgenTask):
                 if '!NATOM' in line:
                     break
                 if line.startswith('REMARKS patch'):
-                    # Normalise whitespace while preserving seg:resid tokens.
+                    # Normalize whitespace while preserving seg:resid tokens.
                     remarks.append(' '.join(line[len('REMARKS '):].split()))
         return remarks
 
@@ -557,20 +558,5 @@ class MergeTask(PsfgenTask):
 
     @staticmethod
     def _stream_files_from_psf(psf_filename: str) -> list[str]:
-        """Return the list of ``.str`` stream-file basenames recorded in a
-        PSF's REMARKS section.
-
-        Mirrors the logic in :class:`ContinuationTask`.
-        """
-        stream_files = []
-        with open(psf_filename, 'r') as f:
-            for line in f:
-                line = line.strip()
-                if '!NATOM' in line:
-                    break
-                if line.startswith('REMARKS topology'):
-                    tokens = line.split()
-                    name = os.path.basename(tokens[-1])
-                    if name.endswith('.str') and name not in stream_files:
-                        stream_files.append(name)
-        return stream_files
+        """The ``.str`` stream-file basenames recorded in a PSF's REMARKS section."""
+        return [name for name in topology_files_from_psf(psf_filename) if name.endswith('.str')]

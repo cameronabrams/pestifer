@@ -253,6 +253,18 @@ class TestAnUnconstrainedStageNeedsNoMinimize(unittest.TestCase):
         blanket pass once any soft stage has run."""
         validate_pipeline(_build([self.START, self.RC, self.SOFT, self.HARD]))
 
+    def test_ring_check_into_density_equilibrate_is_refused(self):
+        """density_equilibrate is NPT dynamics with constraints, like membrane_equilibrate."""
+        with self.assertRaises(PestiferBuildError) as cm:
+            validate_pipeline(_build([self.START, self.RC, {'density_equilibrate': {}}]))
+        self.assertIn('no minimization in between', str(cm.exception))
+
+    def test_the_exemption_reads_rigidbonds_in_any_case(self):
+        """NAMD keywords are case-insensitive; `rigidBonds: none` is the same unconstrained stage."""
+        soft = {'md': {'ensemble': 'NVT', 'temperature': 50,
+                       'other_parameters': {'timestep': 0.5, 'rigidBonds': 'none'}}}
+        validate_pipeline(_build([self.START, self.RC, soft]))   # must not raise
+
     def test_the_default_is_constrained(self):
         """`rigidbonds` is `all` for solvated systems, so a stage that says nothing is
         constrained and must not be read as exempt."""

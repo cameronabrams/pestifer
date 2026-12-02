@@ -91,6 +91,43 @@ class TestSSRestraintsOptIn(unittest.TestCase):
             self.assertEqual(bool(specs.get('enabled', False)), should_build)
 
 
+class TestOtherParametersReplaceAnyCase(unittest.TestCase):
+    """NAMD keywords are case-insensitive.  `other_parameters: {rigidBonds: none}` sat beside the
+    built-in `rigidbonds all` in the config, leaving the winner to whichever line NAMD read last."""
+
+    def test_one_line_per_keyword_and_it_is_the_users(self):
+        import os, shutil, tempfile
+        from pestifer.core.artifacts import (PDBFileArtifact, PSFFileArtifact, StateArtifacts)
+        from pestifer.core.config import Config
+        from pestifer.core.pipeline import PipelineContext
+        from pestifer.tasks.mdtask import MDTask
+        inputs = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'inputs'))
+        config = Config().configure_new()
+        cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                shutil.copy(os.path.join(inputs, 'existing.psf'), 'sys.psf')
+                shutil.copy(os.path.join(inputs, 'existing.pdb'), 'sys.pdb')
+                task = MDTask(specs=dict(ensemble='NVT', temperature=310, nsteps=100, dcdfreq=0,
+                                         xstfreq=0, other_parameters={'rigidBonds': 'none'}),
+                              taskname='md', index=0)
+                task.provision(dict(controller_index=0, pipeline=PipelineContext(),
+                                    resource_manager=config.RM, scripters=config.scripters,
+                                    namd_global_config=config['user']['namd']))
+                task.register(dict(psf=PSFFileArtifact('sys.psf'), pdb=PDBFileArtifact('sys.pdb'),
+                                   coor=None, xsc=None, vel=None),
+                              key='state', artifact_type=StateArtifacts)
+                task.next_basename()
+                task.namdrun(script_only=True)
+                cfg = open(f'{task.basename}.namd').read()
+            finally:
+                os.chdir(cwd)
+        lines = [l.split() for l in cfg.splitlines()
+                 if l.split() and l.split()[0].casefold() == 'rigidbonds']
+        self.assertEqual(lines, [['rigidBonds', 'none']])
+
+
 class TestMinimizeRecordsItsCycles(unittest.TestCase):
     """A minimize runs `minimize` cycles; `nsteps` is unused there.  The outcome summed nsteps,
     so every minimize was recorded -- and reported in the methods text -- as 2000 steps, nsteps'

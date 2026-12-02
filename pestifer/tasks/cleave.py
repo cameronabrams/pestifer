@@ -1,7 +1,7 @@
 # Author: Cameron F. Abrams, <cfa22@drexel.edu>
 """
 Definition of the :class:`CleaveTask` class for cleaving chains in a molecular structure.
-This class is a descendant of the :class:`PsfgenTask <pestifer.psfgen.PsfgenTask>` class and is used
+This class is a descendant of the :class:`PsfgenTask <pestifer.tasks.psfgen.PsfgenTask>` class and is used
 to cleave chains in a molecular structure based on specified cleavage sites.
 It reads the cleavage sites from the task specifications, updates the base molecule to a state
 that can be reproduced by an inferential psfgen call, and then performs the cleavage operation.

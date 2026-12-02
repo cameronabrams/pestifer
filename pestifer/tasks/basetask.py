@@ -57,6 +57,27 @@ def parse_basename_task_index(name) -> int | None:
     return int(m.group(2)) if m else None
 
 
+def topology_files_from_psf(psf_filename: str) -> list[str]:
+    """The topology files a PSF records, as basenames, in order and without repeats.
+
+    psfgen writes one ``REMARKS topology <path>`` line per topology/stream file it read; this reads
+    them from the header (stopping at ``!NATOM``).  Callers that want only stream files filter on
+    ``.str``.  The one parser of these remarks for the tasks that resume from a PSF -- continuation,
+    merge and psfgen's readpsf-preserve mode used to carry a copy each.
+    """
+    names = []
+    with open(psf_filename, 'r') as f:
+        for line in f:
+            line = line.strip()
+            if '!NATOM' in line:
+                break
+            if line.startswith('REMARKS topology'):
+                name = os.path.basename(line.split()[-1])
+                if name not in names:
+                    names.append(name)
+    return names
+
+
 def restore_chain_ids_from_reference(target_pdb: str, reference_pdb: str) -> None:
     """
     Overwrite the chainID column of ``target_pdb`` in place with the chain each atom held
@@ -122,6 +143,11 @@ class BaseTask(ABC):
         self.specs: dict = specs if specs else {}
         self.taskname: str = kwargs.get('taskname', f'{self._yaml_header}')
         self.index: int = kwargs.get('index', None)
+        #: Where this task sits in its controller's task list (0-based).  Equal to ``index`` except in
+        #: a branch pipeline, whose indices are offset to continue the parent's numbering (see
+        #: ``taskcollections._branch_index_offset``); the provisioned ``tasknames``/``taskspecs``
+        #: lists are positional, so they must be sliced by this, never by ``index``.
+        self.position: int | None = kwargs.get('position', None)
         self.provisions: dict = None
         self.subcontroller: 'Controller' = None
         self.prior: BaseTask = None
@@ -170,10 +196,16 @@ class BaseTask(ABC):
         self.controller_index: int = self.provisions.get('controller_index', 0)
         self.pipeline: PipelineContext = self.provisions.get('pipeline', None)
 
+    def list_position(self) -> int:
+        """This task's position in its controller's task list: ``position`` when the task list
+        recorded it, else ``index`` (the two agree for every pipeline but a branch)."""
+        position = getattr(self, 'position', None)
+        return position if position is not None else self.index
+
     def followed_by(self, taskname: str) -> bool:
         """Whether a ``taskname`` task runs later in this task's controller."""
         names = (getattr(self, 'provisions', None) or {}).get('tasknames', [])
-        return bool(names) and taskname in names[self.index + 1:]
+        return bool(names) and taskname in names[self.list_position() + 1:]
 
     def next_specs(self, taskname: str) -> dict | None:
         """The specs of the next ``taskname`` task after this one in its controller, or None."""
@@ -181,7 +213,7 @@ class BaseTask(ABC):
         specs = (getattr(self, 'provisions', None) or {}).get('taskspecs', [])
         if not names:
             return None
-        for i in range(self.index + 1, min(len(names), len(specs))):
+        for i in range(self.list_position() + 1, min(len(names), len(specs))):
             if names[i] == taskname:
                 return specs[i]
         return None
@@ -453,7 +485,6 @@ class BaseTask(ABC):
         taskname : str
             The new task name to set.
         """
-        # logger.debug(f'Overriding task name {self.taskname} to {taskname}')
         self.taskname = taskname
 
     def __str__(self):
@@ -670,9 +701,12 @@ class VMDTask(BaseTask, ABC):
     It includes methods for converting coordinate files to PDB files, converting PDB files to coordinate files, and creating constraint PDB files. The VMDTask class is intended to be subclassed.
     """
 
-    def coor_to_pdb(self, coorfilename: str, psffilename: str, reference_pdb: str = None) -> str:
+    def coor_to_pdb(self, coorfilename: str, psffilename: str, reference_pdb: str = None,
+                    out: str = None) -> str:
         """
-        Converts a namdbin coordinate file to a PDB file using catdcd.
+        Converts a namdbin coordinate file to a PDB file using catdcd, written to ``out``
+        (default ``{basename}.pdb``); returns the name written.  A caller converting more than one
+        file under the same basename must pass a distinct ``out`` for each.
 
         A PSF carries no chain column, so catdcd re-derives every atom's chainID from its
         segid (leading character) on each regeneration -- collapsing any chain assignment
@@ -683,17 +717,18 @@ class VMDTask(BaseTask, ABC):
         """
         if not Path(coorfilename).exists():
             raise PestiferBuildError(f'Coordinate file {coorfilename} not found')
-        c = Command(f'catdcd -o {self.basename}.pdb -otype pdb -s {psffilename} -stype psf -namdbin {coorfilename}')
+        out = out or f'{self.basename}.pdb'
+        c = Command(f'catdcd -o {out} -otype pdb -s {psffilename} -stype psf -namdbin {coorfilename}')
         c.run()
-        with open(f'{self.basename}.pdb', 'r') as f:
+        with open(out, 'r') as f:
             pdb_lines = f.readlines()
-        with open(f'{self.basename}.pdb', 'w') as f:
+        with open(out, 'w') as f:
             for line in pdb_lines:
                 if not line.startswith('REMARK') and not line.startswith('CRYST'):
                     f.write(line)
         if reference_pdb and Path(reference_pdb).exists():
-            restore_chain_ids_from_reference(f'{self.basename}.pdb', reference_pdb)
-        return f'{self.basename}.pdb'
+            restore_chain_ids_from_reference(out, reference_pdb)
+        return out
 
     def pdb_to_coor(self, pdbfilename: str) -> str:
         """
@@ -950,10 +985,9 @@ class VMDTask(BaseTask, ABC):
         vm: VMDScripter = self.get_scripter('vmd')
         state: StateArtifacts = self.get_current_artifact('state')
         pdb: Path = state.pdb
-        # 'namd_global_config': self.config['user']['namd'],
         force_constant = specs.get('k', self.namd_global_config['harmonic']['spring_constant'])
         constrained_atoms_def = specs.get('atoms', 'all')
-        logger.debug(f'constraint spec: {specs["atoms"]}')
+        logger.debug(f'constraint spec: {constrained_atoms_def}')
         c_pdb = specs.get('consref', '')
         if not c_pdb:
             c_pdb = f'{self.basename}-constraints.pdb'

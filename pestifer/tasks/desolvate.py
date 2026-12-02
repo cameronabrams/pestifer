@@ -110,14 +110,12 @@ class DesolvateTask(VMDTask):
         vt.addline(f'set sentinel 0')
         vt.addline(f'set lasttoken ""')
         vt.addline(r'foreach badsegname [$dumpsel get segname] badresid [$dumpsel get resid] {')
-        vt.addline( '    set token "$badsegname-$badresid"')
+        # each token is a two-element Tcl list, not a "seg-resid" string: splitting on '-' broke a
+        # negative resid or a hyphenated segname into the wrong fields
+        vt.addline( '    set token [list $badsegname $badresid]')
         vt.addline( '    if { $token != $lasttoken } {')
         vt.addline( '        lappend delsegres $token')
         vt.addline(f'        set sentinel [expr $sentinel + 1]')
-        # vt.addline( '        if { $sentinel % 1000 == 0 } {')
-        # vt.addline(f'            vmdcon -info "Marked $sentinel segment-residues for deletion so far..."')
-        # vt.addline( '        }')
-        # vt.addline(f'        vmdcon -info "Marking segment-residue $token for deletion"')
         vt.addline( '    }')
         vt.addline( '    set lasttoken $token')
         vt.addline(r'}')
@@ -125,11 +123,7 @@ class DesolvateTask(VMDTask):
         vt.addline(f'vmdcon -info "[llength $delsegres] segment-residues marked for deletion"')
 
         vt.addline(r'foreach badtoken $delsegres {')
-        # vt.addline( '    puts "Deleting segment-residue $badtoken"')
-        # split token into segname and resid
-        vt.addline(f'    set tokens [split $badtoken "-"]')
-        vt.addline( '    set badsegname [lindex $tokens 0]')
-        vt.addline( '    set badresid [lindex $tokens 1]')
+        vt.addline( '    lassign $badtoken badsegname badresid')
         vt.addline( '    delatom $badsegname $badresid')
         vt.addline(r'}')
         vt.addline(f'vmdcon -info "Writing {psf_outfile}"')

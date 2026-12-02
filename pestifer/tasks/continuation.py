@@ -6,8 +6,8 @@ Usage is described in the :ref:`config_ref tasks continuation` documentation.
 """
 import logging
 import os
-import shutil
 
+from .basetask import topology_files_from_psf
 from .psfgen import PsfgenTask
 from ..core.artifacts import *
 from ..core.errors import PestiferBuildError
@@ -59,22 +59,10 @@ class ContinuationTask(PsfgenTask):
             pdb = self.coor_to_pdb(coor, psf)
         if pdb and not coor:
             coor = self.pdb_to_coor(pdb)
-        topolines = []
-        with open(psf, 'r') as f:
-            for line in f:
-                line = line.strip()
-                if line and line.startswith("REMARKS topology"):
-                    topolines.append(line)
-                if '!NATOM' in line:
-                    break
-        if not topolines:
+        toponames = topology_files_from_psf(psf)
+        if not toponames:
             raise PestiferBuildError('No topology information found in PSF file')
-        streamfiles = []
-        for topoline in topolines:
-            tokens = topoline.split()
-            toponame = os.path.basename(tokens[-1])
-            if toponame.endswith('.str'):
-                streamfiles.append(toponame)
+        streamfiles = [name for name in toponames if name.endswith('.str')]
         # any md task will at a minimum ensure all of charmmff's top-level parameter
         # files are copied to the CWD.  Since this PSF also lists stream files
         # in its topology remarks, the continuation task will also preemptively

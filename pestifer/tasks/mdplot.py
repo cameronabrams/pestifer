@@ -31,6 +31,17 @@ from ..core.artifacts import *
 
 logger = logging.getLogger(__name__)
 
+#: How many of each pressure unit make one bar, the unit NAMD's pressure profile is plotted in.
+#: Multiplying a value in bar by the factor converts it.
+_PRESSURE_PER_BAR = {
+    'bar': 1.0,
+    'Pa': 1.0e5, 'pascal': 1.0e5,
+    'kPa': 1.0e2, 'kilopascal': 1.0e2,
+    'MPa': 0.1, 'megapascal': 0.1,
+    'GPa': 1.0e-4, 'gigapascal': 1.0e-4,
+    'atm': 1.0 / 1.01325,
+}
+
 # beyond this many stages the labels overlap into noise; the rules alone still carry the story
 _MAX_LABELED_STAGES = 8
 # a label needs this fraction of the x range clear of the previous one to stay readable
@@ -414,7 +425,7 @@ class MDPlotTask(BaseTask):
             axis_labels = self.specs.get('axis-labels', {})
             ax.set_ylabel(', '.join([to_latex_math(axis_labels.get(n, n)) + ' (' + u + ')' for n, u in zip(tracelist, unitspecs)]))
             # Legend on what was drawn, not on what was requested: asking for a legend over
-            # zero labelled artists is what emits matplotlib's "No artists with labels" warning.
+            # zero labeled artists is what emits matplotlib's "No artists with labels" warning.
             if legend and plotted > 1:
                 ax.legend()
             if grid:
@@ -792,17 +803,12 @@ class MDPlotTask(BaseTask):
                     logger.debug(f'For some reason, I could not read this csv file')
                     logger.debug(f'{csvname} does not exist or is not a valid csv file')
                     continue
-                # logger.debug(f'newdf shape: {newdf.shape}')
-                # show the range of the first column
-                # if not newdf.empty:
-                #     logger.debug(f' -> first column range: {newdf.iloc[:,0].min()} - {newdf.iloc[:,0].max()}')
                 if not self.dataframes[tst].empty and any(col in newdf.columns for col in self.running_sums):
                     # shift any columns designated as running sums by the final value of the previous dataframe
                     for col in self.running_sums:
                         if col in newdf.columns:
                             newdf[col] = newdf[col] + self.dataframes[tst][col].iloc[-1]
                 if not self.dataframes[tst].empty and self.dataframes[tst].iloc[-1,0] == newdf.iloc[0,0]:
-                    # logger.debug(f'Dropping first row of newdf to avoid duplicate time step {newdf.iloc[0,0]}')
                     # drop the first row of newdf to avoid duplicate time step
                     newdf = newdf.iloc[1:,:]
                 self.dataframes[tst] = pd.concat([self.dataframes[tst], newdf], ignore_index=True)
@@ -897,20 +903,13 @@ class MDPlotTask(BaseTask):
                     unitspec = self.specs.get('units', {}).get('pressure', 'bar')
                     if unitspec == '*':
                         units = 1.0
+                    elif unitspec in _PRESSURE_PER_BAR:
+                        # the profile is in bar; this many of the requested unit make one bar
+                        units = _PRESSURE_PER_BAR[unitspec]
                     else:
-                        if unitspec in ['bar', 'atm']:
-                            units = 1.0
-                        elif unitspec in ['Pa', 'pascal']:
-                            units = 1e-5
-                        elif unitspec in ['kPa', 'kilopascal']:
-                            units = 1e-2
-                        elif unitspec in ['MPa', 'megapascal']:
-                            units = 1.0
-                        elif unitspec in ['GPa', 'gigapascal']:
-                            units = 1e3
-                        else:
-                            logger.debug(f'Unitspec "{unitspec}" not recognized.')
-                            units = 1.0
+                        raise PestiferBuildError(
+                            f'mdplot: pressure unit "{unitspec}" not recognized; use one of '
+                            f'{", ".join(_PRESSURE_PER_BAR)} or "*" (no conversion)')
                     figsize = self.specs.get('figsize') or (21, 6)
                     fig, ax = plt.subplots(1, 3, figsize=figsize, sharey=True)
                     ax[0].set_xlabel(r'$\frac{1}{2}$($P_{xx} + P_{yy}$) '+f'({unitspec})')

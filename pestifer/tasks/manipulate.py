@@ -104,6 +104,7 @@ class ManipulateTask(CoordModsMixin, BaseTask):
             result = self._apply_python_coormods(objtype, objlist, state)
             if result != 0:
                 return result
-            self.register(dict(pdb=PDBFileArtifact(self.basename), psf=state.psf),
+            # the box travels with the state (coor is dropped: it would be stale)
+            self.register(dict(pdb=PDBFileArtifact(self.basename), psf=state.psf, xsc=state.xsc),
                           key='state', artifact_type=StateArtifacts)
         return 0

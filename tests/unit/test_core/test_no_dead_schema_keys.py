@@ -25,7 +25,9 @@ at run time, which is why :data:`DYNAMIC_KEYS` exists.  Adding to that allowlist
 cheap, so keep it honest: each entry names the code that builds the key, and
 ``test_every_allowlisted_key_really_is_dynamic`` requires that code to still be there.
 """
+import io
 import pathlib
+import tokenize
 import unittest
 
 import yaml
@@ -67,20 +69,49 @@ def _leaf_paths(node, path=()):
             yield from _leaf_paths(v, path)
 
 
+def _without_comments(f: pathlib.Path) -> str:
+    """The file's text with its comments removed.
+
+    A key named only in a comment is not consumed -- ``terminate.statefile`` survived this test
+    for months because its only mention was a commented-out line -- so comments are not
+    evidence.  Python comments are dropped by the tokenizer (a ``#`` inside a string stays);
+    Tcl comment lines are those whose first non-blank character is ``#``.
+    """
+    text = f.read_text(errors='replace')
+    if f.suffix == '.tcl':
+        return '\n'.join(ln for ln in text.splitlines() if not ln.lstrip().startswith('#'))
+    try:
+        toks = [t for t in tokenize.generate_tokens(io.StringIO(text).readline)
+                if t.type != tokenize.COMMENT]
+        return tokenize.untokenize(toks)
+    except (tokenize.TokenError, SyntaxError, IndentationError):
+        return text
+
+
 class TestNoDeadSchemaKeys(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
         cls.leaves = sorted(set(_leaf_paths(yaml.safe_load(_SPEC.read_text()))))
-        # Whole-line comments are dropped: a commented-out read is not a read, and
-        # ``terminate.statefile`` survived this sweep for months on exactly one such line.
+        # Comments are dropped (tokenizer for Python, whole-line for Tcl): a commented-out read
+        # is not a read, and ``terminate.statefile`` survived this sweep for months on exactly
+        # one such line.
         cls.source = '\n'.join(
-            line
+            _without_comments(f)
             for pat in ('**/*.py', '**/*.tcl')
             for f in _CODE.glob(pat)
-            if 'schema' not in f.parts
-            for line in f.read_text(errors='replace').splitlines()
-            if not line.lstrip().startswith('#'))
+            if 'schema' not in f.parts)
+
+    def test_comments_are_not_evidence(self):
+        """Control for the stripping itself: a name that appears only in a comment must not
+        count, and one inside a string literal must."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / 'x.py'
+            p.write_text("a = 'kept_name'  # only_in_comment\n# also_only_in_comment\n")
+            got = _without_comments(p)
+        self.assertIn('kept_name', got)
+        self.assertNotIn('only_in_comment', got)
 
     def test_the_corpus_was_actually_read(self):
         """Positive control.  An empty corpus would make every key look dead; a corpus

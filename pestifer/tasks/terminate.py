@@ -505,13 +505,6 @@ class TerminateTask(MDTask):
                 logger.debug(f'  Populating standard with {f.name}')
                 shutil.copy(f.name, standard_path / f.name)
             return 0
-        elif not standard_path.is_dir():
-            logger.debug(f'standard_path {standard_path} does not exist; creating it and populating with current testable artifacts.')
-            standard_path.mkdir(parents=True, exist_ok=True)
-            for f in testable_file_artifacts.data:
-                logger.debug(f'  Populating standard with {f.name}')
-                shutil.copy(f.name, standard_path / f.name)
-            return 0
         else:
             logger.debug('Testable artifacts:')
             results = {}

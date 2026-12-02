@@ -1,4 +1,4 @@
-# Author: Cameron F. Abrams, <cfa2@drexel.edu>
+# Author: Cameron F. Abrams, <cfa22@drexel.edu>
 """
 Definition of the :class:`MakeMembraneSystemTask` class for building lipid bilayer systems, optionally embedding a protein into the bilayer.
 
@@ -13,7 +13,6 @@ from pathlib import Path
 from scipy.stats import t as student_t
 
 from .basetask import BaseTask
-# from .terminate import TerminateTask
 
 from ..charmmff.charmmffcontent import CHARMMFFContent
 
@@ -1224,12 +1223,11 @@ class MakeMembraneSystemTask(BaseTask):
         grid_slack = float(bs.get('quilt_grid_slack', 1.05))   # small placement clearance (~5% area)
         box_SAPL = grid_slack * target_area / max(n_upper, n_lower)
         # Say where each number CAME FROM, not just what it is.  This line used to read
-        # "Calibrated preferred APL: ... (from relaxed symmetric patches)" unconditionally, which
-        # was true only because nothing can currently supply an APL.  A per-leaflet override was
-        # built and reverted (ea2fb6d1 / 705a56d3) and would sit upstream of this line, so the
-        # summary a reader greps for would have called a hand-supplied number calibrated --
-        # worse than silent.  The provenance is carried per leaflet so that if an override does
-        # return, the label follows it instead of having to be remembered.
+        # "Calibrated preferred APL: ... (from relaxed symmetric patches)" unconditionally.  A
+        # per-leaflet override (bilayer.leaflet_apl, _apply_leaflet_apl_override above) replaces
+        # the calibrated value after the convergence gate, so that label would call a
+        # hand-supplied number calibrated -- worse than silent.  The provenance is carried per
+        # leaflet so the label follows whichever source each number actually came from.
         _src = (f"upper {apl_upper:.2f} ({apl_source['upper']}), "
                 f"lower {apl_lower:.2f} ({apl_source['lower']})")
         logger.info(f'Preferred APL: {_src} {sA2_}')
@@ -1320,7 +1318,7 @@ class MakeMembraneSystemTask(BaseTask):
         # never read it.  Some of a temperature mismatch cancels in a DIFFERENCE of leaflet
         # tensions, but only insofar as the two leaflets share a thermal expansivity, which is
         # exactly what a compositionally asymmetric bilayer does not do -- so it injected an
-        # artefact into the one observable this pass exists to report.  (Reported against 3.25.1,
+        # artifact into the one observable this pass exists to report.  (Reported against 3.25.1,
         # 2026-10-07.)
         # An absent quilt protocol is not an unknown: `equilibrate_bilayer` then runs
         # `default_relaxation_protocol()`, so that is what the membrane actually experienced.
@@ -1589,6 +1587,9 @@ class MakeMembraneSystemTask(BaseTask):
         pdb: Path = state.pdb.path
         result = pg.runscript(pdb=pdb.name, o=self.basename,
                               lipid_placeholders=','.join(aliases.values()))
+        if result != 0:
+            raise PestiferBuildError(f'{bilayer_name}: psfgen failed building the patch topology '
+                                     f'(code {result}); see {self.basename}.log')
         cell_to_xsc(patch.box, patch.origin, f'{self.basename}.xsc')
         patch.area = patch.box[0][0] * patch.box[1][1]
         self.register(dict(
@@ -1692,8 +1693,18 @@ class MakeMembraneSystemTask(BaseTask):
             # For any converged plateau-gated patch the check could not fire -- so the fatal
             # calibration gate was blind to premature convergence, which is the dangerous case
             # (a confident, specific, wrong APL) and silent only on CEILING, which was already
-            # loud.  Recomputing cannot fix the statistic, but it does mean the audit derives its
-            # own answer instead of quoting the verdict it is auditing.
+            # loud.
+            #
+            # Recomputing does NOT make this audit independent, and nothing here should be read as
+            # if it did.  `_area_plateau_drift` is a pure function of the stage's recorded series,
+            # which do not change after the converging chunk, so it returns the very number the
+            # gate passed: |drift| < area_plateau_tol.  The callers test |drift| >
+            # _AREA_CONVERGENCE_TOL (0.005), so for a converged plateau-gated stage the check can
+            # fire only when area_plateau_tol > 0.005 -- with the recommended 0.005 it is a no-op,
+            # and it guards only the CEILING / md-terminated branch below.  The independent check
+            # on a converged stage is the stage's own rate gate (membrane_equilibrate
+            # area_rate_tol, via _area_rate_bound), which runs upstream, before convergence is
+            # declared.
             fresh = getattr(plateaued, '_area_plateau_drift', None)
             return fresh() if callable(fresh) else None
         return self._area_convergence(last_task, bilayer_name)
@@ -1722,7 +1733,6 @@ class MakeMembraneSystemTask(BaseTask):
             step its own sampling frame in place of the convergence-gated membrane.
         """
         self.next_basename(f'equilibration-{bilayer_name}')
-        # user_dict=deepcopy(self.config['user'])
         state: StateArtifacts = self.get_current_artifact(f'{bilayer_name}_state')
         logger.debug(f'Bilayer area before equilibration: {bilayer.area:.3f} {sA2_}')
         if not relaxation_protocol:
@@ -1817,16 +1827,13 @@ class MakeMembraneSystemTask(BaseTask):
         tasklist_user.extend(guarded_protocol)
         tasklist_user.extend([
             {'mdplot': dict(timeseries=timeseries, profiles=profiles, legend=True, grid=True, basename=self.basename)},
-            # {'terminate': dict(basename=self.basename, cleanup=False, chainmapfile=f'{self.basename}-chainmap.yaml', statefile=f'{self.basename}-state.yaml')}
         ])
         subcontroller = self.subcontroller
         subcontroller.config['user']['title'] = f'Bilayer equilibration from {self.basename}'
         subcontroller.reconfigure_tasks(tasklist_user)
         for task in subcontroller.tasks:
-            save_task_name = task.taskname
             task_name = f'{self.taskname}-{task.taskname}-{bilayer_name}'
             task.override_taskname(task_name)
-            # logger.debug(f'Subcontroller overrides task name {save_task_name} with {task.taskname}')
         subcontroller.do_tasks()
         self.record_substage_outcomes(subcontroller.tasks)
         last_task = subcontroller.tasks[-1]

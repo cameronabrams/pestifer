@@ -263,3 +263,85 @@ class TestCheckSpecCatchesAMisplacedAttribute(unittest.TestCase):
                                   'pyproject.toml says it does')
         self.assertTrue(any('top level' in p for p in problems),
                         f'complained, but not about the root list: {problems}')
+
+
+class TestGlycosylationWithNoExternalPartner(unittest.TestCase):
+    """A selection with no bond leaving it made the script select ``"index "``, which VMD cannot
+    parse ("atomselect: cannot parse selection text: index", measured in VMD 2.0), so the script
+    died there and no later test reported.  The emitted Tcl runs here in Python's own Tcl
+    interpreter, with ``atomselect`` stubbed to fail on exactly that text as VMD does."""
+
+    def _run(self, expected):
+        try:
+            import tkinter
+            tcl = tkinter.Tcl()
+        except Exception as e:
+            self.skipTest(f'no Tcl interpreter: {e}')
+        r = _Recorder()
+        ConnectionTest('g', 'resname NAG', 'glycosylation', expected).write(r)
+        tcl.eval('set out [list]')
+        tcl.eval('proc vmdcon {msg} { global out; lappend out $msg }')
+        # a selection whose one atom bonds only within itself
+        tcl.eval('proc testsel {verb args} { switch -- $verb {'
+                 ' get {return [list 7]} getbonds {return [list [list]]} } }')
+        tcl.eval('proc atomselect {mol text} {'
+                 ' if {[string trim $text] eq "index"} {error "atomselect: cannot parse selection text: index"};'
+                 ' if {[string match "index *" $text]} {return extsel}; return testsel }')
+        tcl.eval(r.text)
+        return list(tcl.splitlist(tcl.eval('set out')))
+
+    def test_no_partner_and_none_expected_passes(self):
+        out = self._run(0)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0].startswith('PASS'), out)
+
+    def test_no_partner_but_one_expected_fails_and_says_how_many(self):
+        out = self._run(1)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0].startswith('FAIL'), out)
+        self.assertIn('has 0 atoms', out[0])
+
+
+class TestATestThatReportedNothingIsNotAPass(unittest.TestCase):
+    """ValidateTask.do() returned ``nfail`` -- so a validation script that failed, or that ran
+    but printed no PASS/FAIL line, returned 0: success for checks that were never made."""
+
+    def _task(self, script_result, lines):
+        import types
+        from unittest import mock
+        from pestifer.tasks.validate import ValidateTask
+        t = ValidateTask.__new__(ValidateTask)
+        t.taskname = 'validate'
+        t.attribute_tests = [AttributeTest('t', 'protein', 'resname', 'CYS', 6)]
+        t.connection_tests = []
+        t.residue_tests = [ResidueTest('r', 'protein', 'residue_count', 1)]
+        state = types.SimpleNamespace(psf=types.SimpleNamespace(name='x.psf'),
+                                      pdb=types.SimpleNamespace(name='x.pdb'))
+        t.get_current_artifact = lambda key: state
+        vt = mock.Mock()
+        vt.runscript.return_value = script_result
+        t.get_scripter = lambda name: vt
+        t.next_basename = lambda *a: setattr(t, 'basename', 'v')
+        t.register = lambda *a, **k: types.SimpleNamespace(name='v.log')
+        parser = mock.Mock()
+        parser.collect_validation_results.return_value = lines
+        self.addCleanup(mock.patch.stopall)
+        mock.patch('pestifer.tasks.validate.VMDLogParser.from_file', return_value=parser).start()
+        return t
+
+    def test_no_results_is_a_failure(self):
+        self.assertNotEqual(self._task(0, []).do(), 0,
+                            'two tests requested, none reported, and the task succeeded')
+
+    def test_a_missing_result_is_a_failure(self):
+        self.assertNotEqual(self._task(0, ['PASS t has expected count 6']).do(), 0,
+                            'one of two tests reported nothing, and the task succeeded')
+
+    def test_a_failed_script_is_a_failure(self):
+        self.assertEqual(self._task(1, ['PASS a', 'PASS b']).do(), 1)
+
+    def test_all_reported_and_passing_is_success(self):
+        self.assertEqual(self._task(0, ['PASS a', 'PASS b']).do(), 0)
+
+    def test_failures_are_counted(self):
+        self.assertEqual(self._task(0, ['PASS a', 'FAIL b']).do(), 1)
