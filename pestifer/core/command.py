@@ -145,7 +145,9 @@ class Command:
         self.command = command
         self.args = args
         self.options = options
-        self.c = f'{self.command} ' + ' '.join(args) + ' '.join([f'-{k} {v}' for k, v in self.options.items()])
+        # one space between every piece: joining the args and the options separately left
+        # the last arg glued to the first option ('a b-x 1')
+        self.c = ' '.join([self.command, *args, *[f'-{k} {v}' for k, v in self.options.items()]])
         self.stdout = ''
         self.stderr = ''
 
@@ -160,7 +162,8 @@ class Command:
             only in this instance's stdout and stderr attributes.
         override : tuple
             tuple composed of a "needle" and a "message".  If the needle is found in the stdout or stderr of
-            the process, the message is displayed and an error is thrown, halting the program.
+            the process, the message is logged as an error and ``run`` returns 1, as it would for
+            a failed process, even if the process itself exited 0.
         ignore_codes : list
             a list of integer exit codes that are ignored in addition to 0
         quiet : bool
@@ -177,7 +180,8 @@ class Command:
                 logger.debug(f'No logfile specified for {self.c}')
         else:
             if os.path.exists(logfile) and not kwargs.get('overwrite_logs', False):
-                nlogs = len(glob(f'%{logfile}'))
+                # count the earlier rotations, '%x.log-1%', '%x.log-2%', ...
+                nlogs = len(glob(f'%{logfile}-*%'))
                 shutil.move(logfile, f'%{logfile}-{nlogs+1}%')
                 logger.debug(f'Rotating {logfile} to %{logfile}-{nlogs+1}%')
             log = open(logfile, 'w')
@@ -232,6 +236,9 @@ class Command:
             self.stdout += remaining_stdout
         finally:
             _unregister_child(process.pid)
+            # closed on the normal path above; this covers an exception in the read loop
+            if log and not log.closed:
+                log.close()
         if logparser:
             logparser.update(remaining_stdout)
             if not _pytest and not (hasattr(logparser, 'progress_bar') and logparser.progress_bar is not None):
@@ -256,4 +263,6 @@ class Command:
                     logger.error('stdout buffer follows\n' + '*' * self.divider_line_length + '\n' + self.stdout + '\n' + '*' * self.divider_line_length)
                 if self.stderr and needle in self.stderr:
                     logger.error('stderr buffer follows\n' + '*' * self.divider_line_length + '\n' + self.stderr + '\n' + '*' * self.divider_line_length)
+                # the needle marks a failure the exit code did not report; say so to the caller
+                return 1
         return 0

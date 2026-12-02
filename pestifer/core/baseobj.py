@@ -332,7 +332,7 @@ class BaseObj(BaseModel):
 
     def wildmatch(self, **fields) -> bool:
         """
-        Check if the object matches any of the provided fields with wildcards.
+        Check if the object matches all of the provided fields, with wildcards.
         This allows for substring matching in the field names.
         """
         for substr, target_val in fields.items():
@@ -827,9 +827,9 @@ class BaseObjList(UserList[T], Generic[T], metaclass=GenericListMeta):
         attrs : list
             names of attributes for which uniqueness is requested
         with_counts : bool
-            if true, include the counts of occurences of each unique
+            if true, include the counts of occurrences of each unique
             value such that each dictionary value is now a list of
-            tuples, each of which is a concatentation of the unique 
+            tuples, each of which is a concatenation of the unique 
             value the count of its occurence among all elements
             in the calling instance
         
@@ -909,7 +909,7 @@ class BaseObjList(UserList[T], Generic[T], metaclass=GenericListMeta):
         have the exact same set of respective values.  This method 
         scans the calling instance for such collisions and, if any
         is found, it adds one to the value of the attribute named
-        in the first element of the 'fields' list (assumes this
+        in the first element of the 'attrs' list (assumes this
         attribute is numeric!).  This could lead to other collisions
         so multiple passes through the calling instance are made
         until there are no more collisions.  Each such value 
@@ -918,15 +918,17 @@ class BaseObjList(UserList[T], Generic[T], metaclass=GenericListMeta):
 
         Parameters
         ----------
-        fields : list, optional
+        attrs : list
             attribute names used to build the hash to test for uniqueness;
-            if unset, all attributes are used
+            the first is the one incremented, so it must be numeric.  Required.
         stash_attr_name : str, optional
-            name given to a new dict attribute used to store all original 
+            name given to a new dict attribute used to store all original
             attribute name:value pairs
 
         """
-        local_attr_copy = attrs.copy() if attrs else []
+        if not attrs:
+            raise ValueError('puniquify needs at least one attribute; the first is the one it increments')
+        local_attr_copy = attrs.copy()
         logger.debug(f'puniquify: Checking uniqueness for {local_attr_copy}; first binning:')
         bins = self.binnify(fields=local_attr_copy)
         logger.debug(f' # bins {len(bins)} vs # items {len(self.data)}')
@@ -961,7 +963,9 @@ class BaseObjList(UserList[T], Generic[T], metaclass=GenericListMeta):
                 # re-bin the items
                 logger.debug(f'Rebinning at iteration {num_iter}')
                 bins = self.binnify(fields=local_attr_copy)
-        if num_iter == 10:
+        # judge by what is left, not by the pass count: a tenth pass that found nothing, or
+        # whose increments resolved the last collision, has converged
+        if any(len(v) > 1 for v in bins.values()):
             raise RuntimeError(f"puniquify: Unable to uniquify after {num_iter} iterations; giving up.")
         assert(self.puniq(fields=local_attr_copy))
 

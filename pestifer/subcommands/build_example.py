@@ -68,5 +68,4 @@ class RunExampleSubcommand(RunSubcommand):
                 return aux_rc
         args.config = config
         controller = RunSubcommand.func(args, **kwargs)
-        # test the testable artifacts against gold standards if they exist
         return controller

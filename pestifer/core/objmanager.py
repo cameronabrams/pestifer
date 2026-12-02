@@ -197,6 +197,11 @@ class ObjManager(UserDict[str, UserDict[str, BaseObjList]]):
         for objYAMLname, objlist in objdict.items():
             Cls = self._obj_classes_byYAML.get(objYAMLname, None)
             LCls = self._objlist_classes_byYAML.get(objYAMLname, None)
+            if Cls is None or LCls is None:
+                # the schema normally rejects an unknown key first; without this it surfaced
+                # as "'NoneType' object has no attribute '_objcat'"
+                raise ValueError(f'unknown object key {objYAMLname!r}; expected one of '
+                                 f'{sorted(self._obj_classes_byYAML)}')
             objcat = Cls._objcat
             header = Cls._yaml_header
             if not objcat in self:

@@ -1181,3 +1181,37 @@ class TestBaseObjList(unittest.TestCase):
         self.assertNotIn(obj2, obj_list)
         self.assertIn(obj1, obj_list)
         self.assertIn(obj3, obj_list)
+
+
+class _Numbered(BaseObj):
+    model_config = ConfigDict(extra='allow')   # puniquify stashes the originals on the object
+    _required_fields = {'n'}
+    n: int = Field(..., description="a number")
+
+
+class _NumberedList(BaseObjList[_Numbered]):
+    def describe(self) -> str:
+        return f'{len(self)} numbered items'
+
+
+class TestPuniquifyConvergence(unittest.TestCase):
+    """puniquify raised whenever it had made 10 passes, even when the tenth found nothing or
+    its increments resolved the last collision.  N identical values take N-1 passes to spread,
+    so 10 and 11 identical items converge and were refused; 12 genuinely do not."""
+
+    def test_ten_and_eleven_identical_items_converge(self):
+        for n in (10, 11):
+            with self.subTest(n=n):
+                L = _NumberedList([_Numbered(n=1) for _ in range(n)])
+                L.puniquify(attrs=['n'])
+                self.assertEqual(sorted(x.n for x in L), list(range(1, n + 1)))
+
+    def test_twelve_identical_items_still_give_up(self):
+        L = _NumberedList([_Numbered(n=1) for _ in range(12)])
+        with self.assertRaises(RuntimeError):
+            L.puniquify(attrs=['n'])
+
+    def test_no_attributes_is_a_clear_error(self):
+        L = _NumberedList([_Numbered(n=1), _Numbered(n=1)])
+        with self.assertRaisesRegex(ValueError, 'at least one attribute'):
+            L.puniquify(attrs=[])

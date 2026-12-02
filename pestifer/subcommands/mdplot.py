@@ -8,8 +8,6 @@ import argparse as ap
 
 from dataclasses import dataclass
 
-from pestifer.core.artifacts import FileArtifactList
-
 from . import Subcommand
 
 from ..core.controller import Controller
@@ -41,6 +39,15 @@ def _parse_overlays(items: list) -> list:
     return out
 
 
+def _flatten(items: list) -> list:
+    """One flat list from an ``action='append'`` option's list of lists; a flat list (from a
+    programmatic caller) passes through."""
+    out = []
+    for item in items:
+        out.extend(item if isinstance(item, (list, tuple)) else [item])
+    return out
+
+
 @dataclass
 class MDPlotSubcommand(Subcommand):
     name: str = 'mdplot'
@@ -48,7 +55,7 @@ class MDPlotSubcommand(Subcommand):
     log_file: str = 'mdplot.log'
     short_help: str = "generate plots from MD simulation data"
     long_help: str = "Generates plots from all combined MD simulations"
-    func_returns_type: type = FileArtifactList
+    func_returns_type: type = Controller
 
     @staticmethod
     def func(args: ap.Namespace, **kwargs):
@@ -85,7 +92,7 @@ class MDPlotSubcommand(Subcommand):
                         'panels': [p.split(',') if ',' in p else p
                                    for p in (getattr(args, 'panels', []) or [])],
                         'summary-table': getattr(args, 'summary_table', False),
-                        'overlay': _parse_overlays(getattr(args, 'overlay', []) or []),
+                        'overlay': _parse_overlays(_flatten(getattr(args, 'overlay', []) or [])),
                         'units': {
                             'density': 'g/cc',
                             'a_x': 'Å',
@@ -99,7 +106,7 @@ class MDPlotSubcommand(Subcommand):
             terminate=False, validate=False  # standalone plot utility, not a build pipeline
         )
         C.tasks[0].taskname = args.basename
-        report = C.do_tasks()
+        C.do_tasks()
         all_fileartifacts = C.pipeline.get_all_file_artifacts()
         logger.debug(f'{len(all_fileartifacts)} file artifacts found:')
         artifact_keys = set([art.key for art in all_fileartifacts])
@@ -111,11 +118,13 @@ class MDPlotSubcommand(Subcommand):
                 chk+=1
                 logger.debug(f'  {artifact.name}')
         logger.debug(f'Total of {chk} file artifacts found.')
-        return all_fileartifacts
+        # the Controller, not the artifact list: a failed task sets C.exit_code rather than
+        # raising, and only the Controller carries it to the shell
+        return C
 
     def add_subparser(self, subparsers):
         super().add_subparser(subparsers)
-        self.parser.add_argument('--logs', type=str, default=[], nargs='+', help='list of one more NAMD logs in chronological order')
+        self.parser.add_argument('--logs', type=str, default=[], nargs='+', help='list of one or more NAMD logs in chronological order')
         self.parser.add_argument('--basename', type=str, default='mdplot', help='basename of output files')
         self.parser.add_argument('--figsize', type=int, nargs=2, default=[9, 6],
                                  help='figure size in inches (default: %(default)s)')
@@ -145,7 +154,8 @@ class MDPlotSubcommand(Subcommand):
                                       'panel; comma-separate to overlay traces in a panel')
         self.parser.add_argument('--summary-table', default=False, action='store_true',
                                  help='also write a per-stage summary CSV')
-        self.parser.add_argument('--overlay', type=str, default=[], nargs='+', metavar='LABEL=LOGS',
+        self.parser.add_argument('--overlay', type=str, default=[], nargs='+', action='append',
+                                 metavar='LABEL=LOGS',
                                  help='another run to draw alongside this one, as LABEL=PATTERN '
                                       'where PATTERN is a glob or comma-separated list of NAMD '
                                       'logs; repeatable')

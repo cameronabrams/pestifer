@@ -50,7 +50,7 @@ class MutationFinding:
     resid: int
     resname: str       # residue present in the structure
     dbres: str         # database reference residue
-    typekey: str       # 'engineered mutation' | 'conflict'
+    typekey: str       # 'engineered mutation' | 'conflict' | 'cloning'
 
     @property
     def revert_shortcode(self) -> str:
@@ -650,9 +650,18 @@ def build_findings(db_id, source_format, missing_pairs, seqadv_tuples, resolved_
     for chain, resid, resname, dbres, tk in seqadv_tuples:
         if resid is None:
             continue
-        if tk in ('engineered mutation', 'conflict'):
+        if tk.startswith('cloning'):
+            # 'cloning artifact' is how the records themselves spell it.  One with a database
+            # residue is a substitution (4b7i's T393A) and is reverted, not excised; one without
+            # is a residue the construct added.
+            tk = 'cloning'
+            if dbres:
+                findings.mutations.append(MutationFinding(chain, resid, resname, dbres, tk))
+            else:
+                tag_nums[(chain, tk)].append(resid)
+        elif tk in ('engineered mutation', 'conflict'):
             findings.mutations.append(MutationFinding(chain, resid, resname, dbres, tk))
-        elif tk in ('cloning', 'expression tag'):
+        elif tk == 'expression tag':
             tag_nums[(chain, tk)].append(resid)
     for (chain, tk), nums in tag_nums.items():
         for start, end in _group_runs(nums):

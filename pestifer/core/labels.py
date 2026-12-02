@@ -343,7 +343,7 @@ class LabelMappers:
             if len(resname) >= 3:
                 self.pdb_resname_of_charmm_resname[alias1] = resname
             # PSF files use CHARMM names; propagate segtype so the alias is
-            # also recognised by segtype_of_resname (e.g. HEM → HEME).
+            # also recognized by segtype_of_resname (e.g. HEM → HEME).
             if resname in self.segtype_of_resname and alias1 not in self.segtype_of_resname:
                 self.segtype_of_resname[alias1] = self.segtype_of_resname[resname]
     
@@ -360,8 +360,13 @@ class LabelMappers:
         """
         # logger.debug(f'Updating residue aliases with {residue_aliases}')
         # logger.debug(f'Updating atom aliases with {atom_aliases}')
-        self.aliases['residue'].extend(residue_aliases)
-        self.aliases['atom'].extend(atom_aliases)
+        # only the new ones: Config hands back the whole list (every global alias plus the
+        # user's), so extending with all of it doubled the global lists on every configure
+        for kind, new in (('residue', residue_aliases), ('atom', atom_aliases)):
+            have = self.aliases[kind]
+            for alias in new:
+                if alias not in have:
+                    have.append(alias)
         self.update_alias_mappings()
 
     def update_segtypes(self, new_segtypes):

@@ -94,7 +94,7 @@ class ShowResourcesSubcommand(Subcommand):
     def func(args: ap.Namespace, **kwargs):
         charmmff_config = {}
         if args.user_pdbcollection:
-            charmmff_config['pdbrepository'] = args.user_pdbcollection
+            charmmff_config['user_pdbcollections'] = args.user_pdbcollection
         if args.charmmff_release:
             charmmff_config['release'] = args.charmmff_release
         r = ResourceManager(charmmff_config=charmmff_config)
@@ -122,8 +122,7 @@ class ShowResourcesSubcommand(Subcommand):
             r.charmmff_content.pdbrepository.show(print, fullnames=args.fullnames,
                                                   missing_fullnames=r.labels.residue_fullnames)
             return True
-        r.show(out_stream=print, components={resource_type: []}, fullnames=args.fullnames,
-               missing_fullnames=r.labels.residue_fullnames)
+        r.show(out_stream=print, components={resource_type: []})
         return True
 
     def add_subparser(self, subparsers):

@@ -60,6 +60,13 @@ class TestSeqadvList(unittest.TestCase):
         self.assertIsInstance(seqadv_list, SeqadvList)
         self.assertGreater(len(seqadv_list), 0)
 
+    def test_cloning_artifact_from_pdb_is_typed_cloning(self):
+        # 4b7i carries two 'CLONING ARTIFACT' SEQADVs (A and B 393); they were filed as '_other_'
+        p = PDBParser(filepath=self.inputs_dir / '4b7i.pdb').parse().parsed
+        cloning = [s for s in SeqadvList.from_pdb(p) if s.resid.resseqnum == 393]
+        self.assertEqual(len(cloning), 2)
+        self.assertEqual({s.typekey for s in cloning}, {'cloning'})
+
     def test_seqadv_list_from_cif(self):
         parsed = PDBParser(filepath=str(self.inputs_dir / '4zmj.cif'), input_format='mmCIF').parse().parsed
         self.assertIsInstance(parsed, PDBRecordDict)

@@ -4,7 +4,6 @@
 Implementation of the ``build`` subcommand for launching system preparations.
 """
 
-import datetime
 import json
 import logging
 import os
@@ -233,19 +232,11 @@ class RunSubcommand(Subcommand):
         """
         Run the ``pestifer build`` command with the specified configuration file.
         """
-        if args.output_dir != './':
-            exec_dir = os.getcwd()
-            if not os.path.exists(args.output_dir):
-                os.mkdir(args.output_dir)
-            if not os.path.exists(os.path.join(args.output_dir, args.config)):
-                shutil.copy(args.config, args.output_dir)
-            os.chdir(args.output_dir)
-        # Set up the Controller and execute tasks
-        begin_time = time.time()
+        # Resolve the config file (an extensionless name gets its extension) relative to the
+        # directory it was named from, *before* any --output-dir chdir: resolved afterwards, a
+        # config named with a directory part, or without its extension, was looked for in the
+        # wrong place.
         configname = args.config
-        # include date and time in the message below
-        logger.info(f'pestifer v. {__pestifer_version__} begins at {time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(begin_time))} with config {configname}')
-
         allowed_extensions = ['.yaml', '.yml', '.y']
         cbase, cext = os.path.splitext(configname)
         if not cext:
@@ -253,6 +244,20 @@ class RunSubcommand(Subcommand):
             if any(fil):
                 iix = fil.index(True)
                 configname = f'{cbase}{allowed_extensions[iix]}'
+        if args.output_dir != './':
+            exec_dir = os.getcwd()
+            if not os.path.exists(args.output_dir):
+                os.mkdir(args.output_dir)
+            # the build runs inside output_dir, on a copy of the config under its own basename
+            if not os.path.exists(os.path.join(args.output_dir, os.path.basename(configname))):
+                shutil.copy(configname, args.output_dir)
+            os.chdir(args.output_dir)
+            configname = os.path.basename(configname)
+            cbase = os.path.splitext(configname)[0]
+        # Set up the Controller and execute tasks
+        begin_time = time.time()
+        # include date and time in the message below
+        logger.info(f'pestifer v. {__pestifer_version__} begins at {time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(begin_time))} with config {configname}')
 
         if getattr(args, 'check', False):
             report = _preflight(configname, args, **kwargs)
@@ -288,8 +293,9 @@ class RunSubcommand(Subcommand):
             _write_failed_run_record(config, C, error=e)
             raise
         end_time = time.time()
-        elapsed_time_s = datetime.timedelta(seconds=(end_time - begin_time))
-        logger.info(f'pestifer ends. Elapsed time {time.strftime("%H:%M:%S", time.gmtime(elapsed_time_s.seconds))}.')
+        # hmsf, not strftime over gmtime: a timedelta's .seconds drops whole days and %H wraps
+        # at 24, so a 25-hour build was reported as 01:00:00
+        logger.info(f'pestifer ends. Elapsed time {hmsf(end_time - begin_time)}.')
         logger.info(f'Task durations:')
         maxnamelen = max([len(t.taskname) for t in C.tasks]) if len(C.tasks) > 0 else 0
         name_format = f'{{:>{maxnamelen}s}}'

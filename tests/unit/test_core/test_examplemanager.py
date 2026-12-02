@@ -176,4 +176,38 @@ class TestExampleManager(unittest.TestCase):
         with open(ex_rst, 'r') as f:
             rst_current = f.read()
         self.assertIn('examples/01/inputs/exAA.yaml', rst_current)
+
+    def test_checkin_copies_a_new_aux_file_into_an_existing_example(self):
+        # the "not there yet" test looked at the main yaml (always present), so a new
+        # auxiliary input was never copied into an existing example
+        self._build_example_set()
+        os.chdir('userspace')
+        try:
+            self.example1.auxiliary_inputs.append('exX.yaml')
+            self.manager.checkin_example(self.example1)
+        finally:
+            os.chdir('..')
+        self.assertTrue(os.path.isfile(os.path.join(self.manager.path, self.example1.auxpath,
+                                                    'exX.yaml')))
+
+    def test_update_aux_inputs_keeps_the_users_files_and_the_example(self):
+        # update_example removed the old aux files by bare name -- from the CWD, i.e. the
+        # user's own copies -- and put the new ones directly in inputs/, where a second yaml
+        # makes the scanner drop the example
+        self._build_example_set()
+        os.chdir('userspace')
+        try:
+            self.manager.update_example(1, auxiliary_inputs=['exX.yaml'], skip_sphinx=True)
+            self.assertTrue(os.path.isfile('exA_companion1.pdb'))     # the user's copy survives
+            self.assertTrue(os.path.isfile('exA_companion1.psf'))
+        finally:
+            os.chdir('..')
+        ex = self.manager.examples.get_example_by_example_id(1)
+        aux = os.path.join(self.manager.path, ex.auxpath)
+        self.assertTrue(os.path.isfile(os.path.join(aux, 'exX.yaml')))
+        self.assertFalse(os.path.isfile(os.path.join(aux, 'exA_companion1.pdb')))
+        self.assertFalse(os.path.isfile(os.path.join(self.manager.path, ex.inputspath, 'exX.yaml')))
+        m2 = ExampleManager(examples_path='project/package/resources/examples',
+                            docs_source_path='project/docs/source')
+        self.assertIn('exA', [e.shortname for e in m2.examples])
         

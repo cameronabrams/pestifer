@@ -99,3 +99,39 @@ class TestResumingKeepsTheBuildingVersion(unittest.TestCase):
         self.assertEqual(manifest.data['pestifer_version'], '3.22.1')
         self.assertEqual(manifest.data['resumed_by'], [__pestifer_version__])
 
+
+class TestFromRejectsWhatItCannotResume(unittest.TestCase):
+    """``--from 99`` on a 3-task pipeline skipped every task, reported an empty task list with
+    exit code 0, and so wrote a completed run record.  ``--from N`` after a task that never
+    completed was logged as resuming after an "origin", because ``state_entry`` returns ``{}``
+    both for a task that recorded no STATE and for one that has no record at all."""
+
+    def _controller(self, from_task):
+        C = Controller.__new__(Controller)
+        C.index, C.from_task = 0, from_task
+        C.tasks = [_fake_task(i, n) for i, n in enumerate(['psfgen', 'md', 'terminate'])]
+        return C
+
+    def test_an_index_past_the_pipeline_is_refused(self):
+        from pestifer.core.errors import PestiferBuildError
+        with self.assertRaises(PestiferBuildError):
+            self._controller('99')._resolve_from_task()
+
+    def test_an_index_in_the_pipeline_is_accepted(self):
+        self.assertEqual(self._controller('2')._resolve_from_task(), 2)
+        self.assertEqual(self._controller('md')._resolve_from_task(), 1)
+
+    def test_resuming_after_a_task_that_never_completed_is_refused(self):
+        from pestifer.core.errors import PestiferBuildError
+        C = self._controller('2')
+        manifest = SimpleNamespace(data={'tasks': [{'index': 0, 'state': {}}]},
+                                   state_entry=lambda k: {})
+        with self.assertRaises(PestiferBuildError):
+            C._restore_state_for_resume(manifest, 2)          # task 1 has no record
+
+    def test_resuming_after_an_origin_task_is_allowed(self):
+        C = self._controller('1')
+        manifest = SimpleNamespace(data={'tasks': [{'index': 0, 'state': {}}]},
+                                   state_entry=lambda k: {})
+        C._restore_state_for_resume(manifest, 1)              # task 0 completed, no STATE
+

@@ -198,3 +198,39 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual(artifact3.produced_by, 'Third maker')
         retrieved_list = pipeline.get_current_artifact('pdb_list')
         self.assertEqual(len(retrieved_list), 3)
+
+
+class TestEmptyListArtifactsArePresent(unittest.TestCase):
+    """An empty ArtifactList is falsy, and three sites tested ``if artifact:`` -- so a registered
+    but empty list read as absent: no data, missing from its series, and never stashed."""
+
+    def _pipeline(self):
+        pipeline = PipelineContext()
+        pipeline.register([], key='charmmff_parfiles', requestor='maker',
+                          artifact_type=CharmmffParFileArtifacts)
+        return pipeline
+
+    def test_data_of_an_empty_list_artifact_is_not_none(self):
+        self.assertIsNotNone(self._pipeline().get_current_artifact_data('charmmff_parfiles'))
+
+    def test_an_empty_list_artifact_is_in_its_series(self):
+        self.assertEqual(len(self._pipeline().get_artifact_series_by_key('charmmff_parfiles')), 1)
+
+    def test_an_empty_list_artifact_is_stashed(self):
+        pipeline = self._pipeline()
+        pipeline.stash('charmmff_parfiles')
+        self.assertEqual(len(pipeline.history), 1)
+
+
+class TestArtifactTypeIsRequired(unittest.TestCase):
+    """The defaults were a union type (``Artifact | ArtifactList | ArtifactDict``) and the abstract
+    FileArtifact, neither of which can be instantiated; a call that relied on them died inside
+    the registrar with an unrelated message."""
+
+    def test_register_without_a_type_names_the_missing_argument(self):
+        with self.assertRaisesRegex(TypeError, 'artifact_type'):
+            PipelineContext().register('x', key='k', requestor='maker')
+
+    def test_register_if_exists_without_a_type_names_the_missing_argument(self):
+        with self.assertRaisesRegex(TypeError, 'artifact_type'):
+            PipelineContext().register_if_exists('x', requestor='maker')

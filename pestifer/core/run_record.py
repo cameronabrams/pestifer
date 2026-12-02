@@ -116,8 +116,8 @@ def protocol_from_manifest(manifest, resume_from):
     this process alone therefore describes a re-run of ``terminate`` as though it were the whole
     build.  Entries are marked ``restored`` so a consumer can tell them from what ran here.
 
-    Manifests written before this was recorded carry no ``outcome``; those tasks are named in the
-    protocol with nothing else, which is honest about what can still be known.
+    Manifests written before this was recorded carry no ``outcome``; those tasks do not appear in
+    the protocol at all, since nothing about what they did can still be known.
     """
     protocol = []
     if manifest is None or not resume_from:

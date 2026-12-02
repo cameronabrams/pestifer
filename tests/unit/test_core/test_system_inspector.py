@@ -52,6 +52,17 @@ class TestClassification(unittest.TestCase):
         self.assertEqual(len(f.excisions), 1)                      # 200-202 grouped into one run
         self.assertEqual(f.excisions[0].delete_shortcode, 'A:200-202')
 
+    def test_cloning_artifacts_are_reported(self):
+        # mmCIF keeps the records' own spelling, 'cloning artifact'; neither it nor 'cloning'
+        # was ever reported.  An added residue (no db residue) is an excision; a substitution
+        # (4b7i's T393A, db residue THR) is a revert.
+        seqadv = [('A', 1, 'GLY', '', 'cloning artifact'), ('A', 2, 'SER', '', 'cloning artifact'),
+                  ('A', 393, 'ALA', 'THR', 'cloning')]
+        f = self._findings([], {'A': (1, 400)}, seqadv)
+        self.assertEqual([(e.start, e.end, e.typekey) for e in f.excisions], [(1, 2, 'cloning')])
+        self.assertEqual([(m.revert_shortcode, m.typekey) for m in f.mutations],
+                         [('A:ALA,393,THR', 'cloning')])
+
     def test_missing_run_length_and_str(self):
         r = MissingRun('A', 10, 10, 'interior')
         self.assertEqual(r.length, 1)

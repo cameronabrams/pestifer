@@ -105,3 +105,97 @@ class TestAFailedBuildKeepsItsSeeds:
         failed, done = self._run(tmp_path, monkeypatch)
         assert failed is None
         assert done['status'] == 'completed'
+
+
+class _StubbedBuild:
+    """Drive ``RunSubcommand.func`` with Config and Controller replaced, recording what the
+    config was opened as and from which directory."""
+
+    def __init__(self, monkeypatch):
+        import os
+        from unittest import mock
+        import pestifer.subcommands.build as B
+        self.seen = {}
+        config = mock.MagicMock()
+        config.__getitem__ = lambda _s, k: {'namd': {'seed': 1}} if k == 'user' else {}
+        config.namd_type = 'cpu'
+        config.configure_new.return_value = config
+
+        def fake_config(**kw):
+            self.seen['userfile'] = kw['userfile']
+            self.seen['cwd'] = os.getcwd()
+            self.seen['readable'] = os.path.exists(kw['userfile'])
+            return config
+
+        class FakeController:
+            def configure(self, *_a, **_k):
+                self.tasks = []
+                self.exit_code = 0
+                self.current_task = None
+                return self
+
+            def do_tasks(self):
+                return {}
+
+        monkeypatch.setattr(B, 'Config', fake_config)
+        monkeypatch.setattr(B, 'Controller', FakeController)
+        monkeypatch.setattr(B, 'log_environment', lambda _c: {})
+        monkeypatch.setattr(B, 'log_citations', lambda _c: [])
+        monkeypatch.setattr(B, 'write_run_record', lambda *_a, **_k: None)
+        monkeypatch.setattr(B, 'build_run_record', lambda *_a, **_k: {})
+
+    @staticmethod
+    def args(config, output_dir='./'):
+        return Namespace(config=config, output_dir=output_dir, ncpus=1, gpu=False, seed=None,
+                         check=False, restart=False, fresh=False, from_task=None,
+                         complete_config=False, controller_index=0)
+
+
+class TestElapsedTimeDoesNotWrapAtADay:
+    """The closing log line formatted ``timedelta.seconds`` with ``%H``: ``.seconds`` drops whole
+    days and ``%H`` wraps at 24, so a 25-hour build reported 01:00:00."""
+
+    def test_a_25_hour_build_reports_25_hours(self, tmp_path, monkeypatch, caplog):
+        import logging
+        import time as _time
+        from types import SimpleNamespace
+        import pestifer.subcommands.build as B
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / 'x.yaml').write_text('title: x\n')
+        _StubbedBuild(monkeypatch)
+        clock = iter([1000.0, 1000.0 + 25 * 3600])
+        monkeypatch.setattr(B, 'time', SimpleNamespace(time=lambda: next(clock),
+                                                       strftime=_time.strftime,
+                                                       localtime=_time.localtime,
+                                                       gmtime=_time.gmtime))
+        with caplog.at_level(logging.INFO, logger=B.__name__):
+            RunSubcommand.func(_StubbedBuild.args('x.yaml'))
+        ends = [r.getMessage() for r in caplog.records if 'Elapsed time' in r.getMessage()]
+        assert len(ends) == 1
+        assert '25:00:00' in ends[0], ends[0]
+
+
+class TestOutputDirWithAConfigInAnotherDirectory:
+    """``--output-dir`` copied the config and chdir'd into the output directory *before* the
+    config name was resolved, then opened the config by its original relative path -- which,
+    for a config named with a directory part, no longer points at anything."""
+
+    def test_config_with_a_directory_part(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / 'sub').mkdir()
+        (tmp_path / 'sub' / 'x.yaml').write_text('title: x\n')
+        stub = _StubbedBuild(monkeypatch)
+        RunSubcommand.func(_StubbedBuild.args('sub/x.yaml', output_dir='out'))
+        assert stub.seen['cwd'] == str(tmp_path / 'out')
+        assert stub.seen['userfile'] == 'x.yaml'
+        assert stub.seen['readable']
+
+    def test_extensionless_config_with_a_directory_part(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / 'sub').mkdir()
+        (tmp_path / 'sub' / 'x.yaml').write_text('title: x\n')
+        stub = _StubbedBuild(monkeypatch)
+        RunSubcommand.func(_StubbedBuild.args('sub/x', output_dir='out'))
+        assert stub.seen['userfile'] == 'x.yaml'
+        assert stub.seen['readable']
+        assert (tmp_path / 'out' / 'x.yaml').exists()

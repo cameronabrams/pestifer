@@ -136,6 +136,10 @@ def cli():
         subcommand.add_subparser(subparsers)
 
     args = parser.parse_args()
+    if args.command is None:
+        # a bare `pestifer` (subcommands are optional to argparse) has no func to call
+        parser.print_help()
+        sys.exit(0)
     loglevel_numeric = getattr(logging, args.log_level.upper())
     default_log_file_func = getattr(args, 'default_log_file_func', None)
     log_file = args.log_file or (default_log_file_func(args) if default_log_file_func else None)

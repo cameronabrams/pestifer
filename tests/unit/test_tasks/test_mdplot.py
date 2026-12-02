@@ -22,7 +22,9 @@ class Test_MDPlot(unittest.TestCase):
                          basename='testmdplot', profiles=[], profiles_per_block=1,
                          figsize=[9, 6], timeseries=['density'], timecoseries=[['a_x', 'b_y', 'c_z']],
                          colormap='viridis', colormap_direction=-1)
-        file_artifacts = MDPlotSubcommand.func(args)
+        C = MDPlotSubcommand.func(args)
+        self.assertEqual(C.exit_code, 0)
+        file_artifacts = C.pipeline.get_all_file_artifacts()
         expected_artifact_count = 26
         self.assertEqual(len(file_artifacts), expected_artifact_count)
 

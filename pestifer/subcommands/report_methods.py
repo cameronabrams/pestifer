@@ -11,10 +11,9 @@ turning them into prose is a separate, explicit act, because a Methods paragraph
 unbidden invites being pasted unread.
 """
 import argparse as ap
-import os
 import sys
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from . import Subcommand
 
@@ -52,13 +51,13 @@ class ReportMethodsSubcommand(Subcommand):
             print(f'ERROR: {e}\n'
                   f'A build writes {RUN_RECORD_NAME} when it completes; an aborted build has '
                   f'none.', file=sys.stderr)
-            return False
+            return 1
         except ValueError as e:
             print(f'ERROR: {e}', file=sys.stderr)
-            return False
+            return 1
         if not records:
             print('ERROR: no run records given.', file=sys.stderr)
-            return False
+            return 1
 
         formats = tuple(args.formats or ('tex', 'bib'))
         written = write_report(records, outdir=args.output_dir, formats=formats)

@@ -14,7 +14,7 @@ Example:
 
    $ pestifer desolvate --psf input.psf --pdb input.pdb --dcd-infiles input1.dcd input2.dcd
 
-This will create the new PSF file ``dry.psf`` and a single DCD file concatentating the inputs, 
+This will create the new PSF file ``dry.psf`` and a single DCD file concatenating the inputs, 
 called ``dry.dcd``, by default.  The output file names can be specified using the --psf-outfile
 and --dcd-outfile options.
 
@@ -38,7 +38,7 @@ class DesolvateSubcommand(Subcommand):
     group: str = 'Work with structures'
     short_help: str = "desolvate a system"
     long_help: str = "Remove solvent molecules from a solvated system."
-    func_returns_type: type = dict
+    func_returns_type: type = Controller
 
     @staticmethod
     def func(args: ap.Namespace, **kwargs):
@@ -60,7 +60,10 @@ class DesolvateSubcommand(Subcommand):
             },
             terminate=False, validate=False  # standalone trajectory utility, not a build pipeline
         )
-        return C.do_tasks()
+        C.do_tasks()
+        # the Controller, not do_tasks' report: a failed task sets C.exit_code rather than
+        # raising, and the report dict carries no exit code, so the shell saw 0
+        return C
 
     def add_subparser(self, subparsers):
         super().add_subparser(subparsers)

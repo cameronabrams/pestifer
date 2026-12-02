@@ -20,6 +20,15 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+
+def _cloning_typekey(typekey: str) -> str:
+    """The PDB and mmCIF spell this type ``CLONING ARTIFACT``/``cloning artifact``; the
+    typekey vocabulary calls it ``cloning``.  Without the mapping the PDB path filed it as
+    ``_other_`` and the mmCIF path kept a key nothing matched, so ``--inspect`` never
+    reported a cloning artifact."""
+    return 'cloning' if typekey.startswith('cloning') else typekey
+
+
 class Seqadv(BaseObj):
     """
     A class for handling SEQADV/seq_dif records in input structure files 
@@ -142,7 +151,7 @@ class Seqadv(BaseObj):
                 'dbSeq': None if getattr(raw, 'dbSeq', '') == '' else int(raw.dbSeq),
                 # pidibble uppercases `details`; the raw mmCIF value is lower-case and
                 # downstream typekey checks (e.g. 'engineered' in typekey) expect that.
-                'typekey': raw.conflict.lower(),
+                'typekey': _cloning_typekey(raw.conflict.lower()),
                 'pdbx_ordinal': getattr(raw, 'pdbx_ordinal', None),
                 'pdbx_auth_seq_num': int(auth.seqNum),
             }
@@ -155,13 +164,14 @@ class Seqadv(BaseObj):
                 dbRes = raw.dbRes,
                 typekey = 'deletion'
             )
+        typekey = _cloning_typekey(raw.conflict.lower())
         return dict(
             idCode = raw.idCode,
             chainID = raw.residue.chainID,
             resname = raw.residue.resName,
             resid = ResID(raw.residue.seqNum, raw.residue.iCode),
             dbRes = raw.dbRes,
-            typekey = raw.conflict.lower() if raw.conflict.lower() in Seqadv._attr_choices['typekey'] else '_other_',
+            typekey = typekey if typekey in Seqadv._attr_choices['typekey'] else '_other_',
         )
 
 

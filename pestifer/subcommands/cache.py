@@ -89,7 +89,7 @@ def _cache_prebuild(args):
         raise ValueError(f'RESI {resname} is not defined in the CHARMM force field')
     # 'mc' for a phased ensemble, matching Bilayer's own choice: a prebuilt entry that a build
     # would not have made is worse than no entry at all
-    sampler = 'mc' if phase in ('Ld', 'Lo') else 'md'
+    sampler = 'mc'    # --phase admits only Ld and Lo, both phased ensembles
     entry = phase_entry_name(resname, phase)
     logger.info(f'prebuilding conformer set {entry} ({sampler} sampler)')
     collection_dir = ensure_lipid_conformer(resname, CC, phase=phase, sampler=sampler)
