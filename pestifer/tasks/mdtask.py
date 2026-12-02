@@ -465,8 +465,8 @@ class MDTask(VMDTask):
         for a build to die.
         """
         # The GLOBAL default first, then this stage's own override.  Only `md` has a per-stage
-        # `contact_gate` in its schema; `membrane_equilibrate`, `density_equilibrate`, `ligate`
-        # and `domainswap` are all MDTask subclasses that reach here through `namdrun` and have
+        # `contact_gate` in its schema; `membrane_equilibrate`, `density_equilibrate` and `ligate`
+        # are all MDTask subclasses that reach here through `namdrun` and have
         # no such key, so for them `specs` carries nothing and the global is the only control.
         # 3.28.0 read only `specs` and shipped a gate that ran on those tasks with no way to
         # turn it off -- an escape hatch the module docstring promises and did not have.

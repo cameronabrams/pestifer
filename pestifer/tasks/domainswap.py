@@ -9,6 +9,10 @@ and saves the resulting state of the simulation.
 
 It uses the :ref:`tcl-domainswap` Tcl script.  This task is not currently exposed in the
 configuration schema, so it has no entry in the configuration reference.
+
+Retired, and it would not run as written: ``do()`` reads ``self.statevars``, which tasks no
+longer have, and ``make_inputs()`` registers a set literal as a basename.  Fix both before
+registering it again.
 """
 
 import logging
