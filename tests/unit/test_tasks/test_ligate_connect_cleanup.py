@@ -43,5 +43,20 @@ class TestConnectCleanup(unittest.TestCase):
         self.assertFalse(self._keep({'cleanup': True}))
 
 
+class TestSteerWithoutASteerBlock(unittest.TestCase):
+    """`method: steer` with an empty `steer:` logged "this is a bug; bypassing" at DEBUG and
+    returned success with every loop still open."""
+
+    def test_it_is_an_error(self):
+        from pestifer.core.errors import PestiferBuildError
+        t = LigateTask.__new__(LigateTask)
+        t.specs = {'method': 'steer', 'steer': {}}
+        mol = types.SimpleNamespace(has_protein_loops=True, loops_closed_by=None)
+        t.get_current_artifact_data = lambda key: mol
+        t.write_gaps = lambda: None
+        with self.assertRaises(PestiferBuildError):
+            t.do()
+
+
 if __name__ == '__main__':
     unittest.main()

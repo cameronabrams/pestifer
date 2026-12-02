@@ -4,23 +4,21 @@ Definition of the :class:`LigateTask` class for ligating loops in molecular dyna
 This class is a descendant of the :class:`MDTask <pestifer.tasks.mdtask.MDTask>` class and is used to ligate loops
 in a molecular structure using the NAMD molecular dynamics engine.
 It measures the distances between loop termini, steers them toward each other, and connects them using a specified patch.
-The resulting structure is then saved as a PSF/PDB files.
+The resulting structure is then saved as PSF/PDB files.
 
 Usage is described in the :ref:`subs_buildtasks_ligate` documentation.
 """
 import logging
-import shutil
 
 from pathlib import Path
 
 from .loopclosure import LoopClosureMixin, _RECLOSE_ATTEMPTS  # noqa: F401 (re-exported)
 from .mdtask import MDTask
 
-from ..charmmff.charmmffcontent import CHARMMFFContent
 from ..core.artifacts import *
-from ..core.resourcemanager import ResourceManager
+from ..core.errors import PestiferBuildError
 from ..molecule.molecule import Molecule
-from ..scripters import GenericScripter, VMDScripter, PsfgenScripter, NAMDColvarInputScripter
+from ..scripters import GenericScripter, VMDScripter, NAMDColvarInputScripter
 
 logger = logging.getLogger(__name__)
 
@@ -76,9 +74,9 @@ class LigateTask(LoopClosureMixin, MDTask):
             logger.debug('Measuring gap distances.')
             steering_specs = self.specs.get('steer', {})
             if not steering_specs:
-                logger.debug(f'No steering specifications for ligate task; this is a bug; bypassing')
-                self.result = 0
-                return self.result
+                # returning success here left every loop open with nothing said above DEBUG
+                raise PestiferBuildError('ligate: method steer needs a steer: block; the loops '
+                                         'were left open')
             self.measure_distances(steering_specs)
             logger.debug('Steering loop C-termini toward their partner N-termini')
             self.result = self.do_steered_md(self.specs['steer'])
