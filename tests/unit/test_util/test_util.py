@@ -22,8 +22,6 @@ class TestUtil(unittest.TestCase):
     def test_str_arg(self):
         with open('test_str_arg.tcl','w') as f:
             f.write("""
-pestifer_init
-
 proc abc { arg } {
     puts "arg: $arg"
 }
@@ -47,6 +45,12 @@ exit
         c.run()
         logger.debug(f'Output: {c.stdout}')
         self.assertTrue('abc 123' in c.stdout)
+        # an underscore and a percent sign survive the round trip: spaces used to travel as
+        # underscores, and the Tcl side turned EVERY underscore back into a space
+        arg = 'resname SB3_10 and name C%1'
+        c=Command(f"vmd -dispdev text -startup {_VMD_STARTUP} -e test_str_arg.tcl -args --tcl-root {_TCL_ROOT} -a {protect_str_arg(arg)}")
+        c.run()
+        self.assertIn('resname SB3_10 and name C%1', c.stdout)
         os.remove('test_str_arg.tcl')
        
     def test_reduce_intlist(self):
