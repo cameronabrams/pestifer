@@ -360,8 +360,13 @@ class LabelMappers:
         """
         # logger.debug(f'Updating residue aliases with {residue_aliases}')
         # logger.debug(f'Updating atom aliases with {atom_aliases}')
-        self.aliases['residue'].extend(residue_aliases)
-        self.aliases['atom'].extend(atom_aliases)
+        # only the new ones: Config hands back the whole list (every global alias plus the
+        # user's), so extending with all of it doubled the global lists on every configure
+        for kind, new in (('residue', residue_aliases), ('atom', atom_aliases)):
+            have = self.aliases[kind]
+            for alias in new:
+                if alias not in have:
+                    have.append(alias)
         self.update_alias_mappings()
 
     def update_segtypes(self, new_segtypes):

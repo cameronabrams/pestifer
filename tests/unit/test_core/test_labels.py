@@ -95,6 +95,23 @@ class TestConfigSegtypeOverridesWin(unittest.TestCase):
         self.assertEqual(Labels.segtype_of_resname['ZZZ9'], 'ligand')
 
 
+class TestAliasesDoNotDoubleOnReconfigure(unittest.TestCase):
+    """Config copies every global alias into the user's list and hands the whole list back to
+    ``update_aliases``, which extended the globals with all of it -- doubling them on every
+    configure."""
+
+    def test_handing_back_the_whole_list_adds_only_the_new_entries(self):
+        m = labels.LabelMappers()
+        m.aliases = {'residue': list(m.aliases['residue']), 'atom': list(m.aliases['atom'])}
+        nres, natom = len(m.aliases['residue']), len(m.aliases['atom'])
+        for _ in range(2):                      # as two configures in one process would
+            m.update_aliases(residue_aliases=m.aliases['residue'] + ['ZZQ ZZQX'],
+                             atom_aliases=m.aliases['atom'] + ['ZZQX A1 B1'])
+        self.assertEqual(len(m.aliases['residue']), nres + 1)
+        self.assertEqual(len(m.aliases['atom']), natom + 1)
+        self.assertEqual(m.charmm_resname_of_pdb_resname['ZZQ'], 'ZZQX')
+
+
 class TestSugarAliasesAreComplete(unittest.TestCase):
     """A sugar reachable through a residue alias must also be classified as a glycan by its PDB code,
     and must have atom aliases for any atom whose PDB name CHARMM does not use.  A2G, RM4, BDP, IDR,
