@@ -300,3 +300,18 @@ class TestPhaseQualifiedEntriesResolveToACollection(unittest.TestCase):
 
     def test_an_explicit_collection_still_wins(self):
         self.assertEqual(self.RM._resolve_pdb_collection('POPC__Lo', 'lipid'), 'lipid')
+
+
+class TestNewExampleIdAfterAGap(unittest.TestCase):
+    """``append_example`` with no id used ``len(examples) + 1``, which names a taken id once
+    any example has been deleted (ids 1 and 3 -> 3)."""
+
+    def test_new_id_is_one_past_the_highest(self):
+        from types import SimpleNamespace
+        RM = ResourceManager()
+        seen = {}
+        RM._example_manager = SimpleNamespace(
+            examples=[SimpleNamespace(example_id=1), SimpleNamespace(example_id=3)],
+            append_example=lambda example_id, *_a, **_k: seen.setdefault('id', example_id))
+        RM.append_example('x.yaml')
+        self.assertEqual(seen['id'], 4)

@@ -786,7 +786,10 @@ class ResourceManager:
         outputs : list
             A list of output files for the example.
         """
-        example_id = len(self.example_manager.examples) + 1 if example_id == 0 else example_id
+        if example_id == 0:
+            # one past the highest id, not the count: ids have gaps once an example is deleted,
+            # and the count then names an id already taken
+            example_id = max((e.example_id for e in self.example_manager.examples), default=0) + 1
         self.example_manager.append_example(example_id, scriptname, title=title, author_name=author_name, author_email=author_email, auxiliary_inputs=auxiliary_inputs, outputs=outputs, db_id=db_id)
 
     def update_example(self, example_id: int, shortname: str = '', title: str = '', db_id: str = '', author_name: str = '', author_email: str = '', auxiliary_inputs: list = [], outputs: list = []):
