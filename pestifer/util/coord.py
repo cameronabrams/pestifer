@@ -233,7 +233,8 @@ def positionN(res, tmat):
 
     Returns
     -------
-    rN: position of N atom (np.ndarray(3))
+    numpy.ndarray
+        Coordinates of the N atom, shape (3,).
     """
     CA = res.atoms.get(lambda x: x.name == 'CA')
     C = res.atoms.get(lambda x: x.name == 'C')
