@@ -388,7 +388,7 @@ class ExampleManager:
                 if overwrite and existing_aux_path.is_file():
                     os.remove(existing_aux_path)
                     shutil.copy(f, example_aux_subfolder)
-                elif not existing_yaml_file_path.exists():
+                elif not existing_aux_path.exists():
                     shutil.copy(f, example_aux_subfolder)
             for f in example.outputs:
                 existing_output_path = example_outputs_subfolder / f
@@ -524,18 +524,24 @@ class ExampleManager:
             current_example.author_name = author_name
         if author_email:
             current_example.author_email = author_email
+        # Old files are removed from the example's own folders, never by bare name -- that
+        # resolved against the CWD and deleted the user's working copies instead.  New
+        # auxiliary inputs go in <inputs>/aux/, as checkin_example puts them: a second *.yaml
+        # directly in <inputs>/ makes the scanner drop the whole example.
         if auxiliary_inputs:
+            aux_folder = self.auxpath(current_example)
             if current_example.auxiliary_inputs is not None:
                 for f in current_example.auxiliary_inputs:
-                    Path(f).unlink(missing_ok=True)  # remove old auxiliary inputs
+                    (aux_folder / Path(f).name).unlink(missing_ok=True)  # remove old auxiliary inputs
             current_example.auxiliary_inputs = auxiliary_inputs
+            aux_folder.mkdir(exist_ok=True)
             for f in auxiliary_inputs:
                 if os.path.isfile(f):
-                    shutil.copy(f, self.inputspath(current_example))
+                    shutil.copy(f, aux_folder)
         if outputs:
             if current_example.outputs is not None:
                 for f in current_example.outputs:
-                    Path(f).unlink(missing_ok=True)
+                    (self.outputspath(current_example) / Path(f).name).unlink(missing_ok=True)
             current_example.outputs = outputs
             for f in outputs:
                 if os.path.isfile(f):
