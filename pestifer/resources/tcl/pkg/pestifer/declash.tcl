@@ -49,6 +49,9 @@ proc PestiferDeclash::declash_loop { molid segname loop maxcycles } {
       set rphi [expr (1-2*rand())*120.0]
       #set rpsi [expr (1-2*rand())*60.0]
       Crot_phi_toCterm $residuenum1 $residuenum_end $segname $molid $rphi
+      # NOTE (unmaintained): i runs 0..nr-1, so this condition is never true and psi is never
+      # rotated; `$i < $nr - 1` was probably meant.  Left as is -- this package is kept for
+      # reference only, and changing it would change the algorithm it records.
       if { $i > [expr $nr - 1] } {
         Crot_psi_toCterm $residuenum1 $residuenum_end $segname $molid $rphi
       }
@@ -84,7 +87,7 @@ proc PestiferDeclash::declash_loop { molid segname loop maxcycles } {
 #
 # indices, bonds, and movers must be determined outside this procedure
 # The MC loop terminates either when the maximum number of iterations is
-# reacted or the number of interatomic clashes drops to zero.
+# reached or the number of interatomic clashes drops to zero.
 #
 # If used correctly, this procedure can supersede the declash_loop procedure
 #

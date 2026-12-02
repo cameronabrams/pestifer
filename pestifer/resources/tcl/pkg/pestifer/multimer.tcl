@@ -133,7 +133,7 @@ proc PestiferMultimer::rotation_matrices { sel_list } {
         set selA [lindex $sel_list $i]
         set selB [lindex $sel_list $j]
         if { [$selA num] != [$selB num] } {
-            vmdcon -error "[$selA text] ([$selA num] atoms) not conrugent with [$selB text] ([$selB num] atoms)"
+            vmdcon -error "[$selA text] ([$selA num] atoms) not congruent with [$selB text] ([$selB num] atoms)"
         } else {
             set tmat [measure fit $selA $selB]
             set cosTheta [lindex [lindex $tmat 0] 0]
