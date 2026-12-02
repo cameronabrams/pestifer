@@ -14,10 +14,15 @@ aside; its ``ccd`` settings are the ones psfgen used.
 """
 import logging
 import shutil
+from typing import TYPE_CHECKING
 
 from ..core.artifacts import *
 from ..molecule.molecule import Molecule
 from ..scripters import GenericScripter, PsfgenScripter
+
+if TYPE_CHECKING:   # names used only in local annotations
+    from ..charmmff.charmmffcontent import CHARMMFFContent
+    from ..core.resourcemanager import ResourceManager
 
 logger = logging.getLogger(__name__)
 
