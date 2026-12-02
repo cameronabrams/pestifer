@@ -41,5 +41,32 @@ class TestSubcommandExitCode(unittest.TestCase):
         self.assertEqual(subcommand_exit_code(object()), 0)
 
 
+class TestBarePestiferPrintsHelp(unittest.TestCase):
+    """Subcommands are optional to argparse, and ``cli()`` called ``args.func`` regardless, so
+    a bare ``pestifer`` died with ``AttributeError: 'Namespace' object has no attribute
+    'func'``."""
+
+    def test_no_command_prints_help_and_exits_zero(self):
+        import contextlib
+        import io
+        import os
+        import tempfile
+        from unittest import mock
+        from pestifer.cli.pestifer import cli
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as d, \
+             mock.patch('sys.argv', ['pestifer', '--no-update-check']), \
+             contextlib.redirect_stdout(out):
+            cwd = os.getcwd()
+            os.chdir(d)
+            try:
+                with self.assertRaises(SystemExit) as cm:
+                    cli()
+            finally:
+                os.chdir(cwd)
+        self.assertEqual(cm.exception.code, 0)
+        self.assertIn('usage:', out.getvalue())
+
+
 if __name__ == '__main__':
     unittest.main()
