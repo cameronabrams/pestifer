@@ -1,6 +1,6 @@
 # Author: Cameron F. Abrams <cfa22@drexel.edu>
 """
-The wheretcl subcommand.  Exposes true locations of various TcL resources in the pestifer
+The wheretcl subcommand.  Exposes true locations of various Tcl resources in the pestifer
 installation, useful for custom VMD scripts.
 """
 import os
@@ -16,8 +16,8 @@ from ..core.resourcemanager import ResourceManager
 class WhereTCLSubcommand(Subcommand):
     name: str = 'wheretcl'
     group: str = 'Manage the installation'
-    short_help: str = "provides path of TcL scripts for sourcing in interactive VMD"
-    long_help: str = "Display the path of TcL scripts for sourcing in interactive VMD."
+    short_help: str = "provides path of Tcl scripts for sourcing in interactive VMD"
+    long_help: str = "Display the path of Tcl scripts for sourcing in interactive VMD."
 
     @staticmethod
     def func(args: ap.Namespace, **kwargs):
@@ -45,15 +45,15 @@ class WhereTCLSubcommand(Subcommand):
         if args.pkg_dir or args.verbose:
             assert os.path.exists(pkg_dir)
             if args.verbose:
-                msg='TcL package directory: '
+                msg='Tcl package directory: '
             print(f'{msg}{pkg_dir}')
         return True
 
     def add_subparser(self, subparsers):
         super().add_subparser(subparsers)
         self.parser.add_argument('--startup-script-path', default=False, action='store_true', help='print full path of VMD startup script used by pestifer')
-        self.parser.add_argument('--verbose', default=False, action='store_true', help='print full paths of all TcL resources of Pestifer')
+        self.parser.add_argument('--verbose', default=False, action='store_true', help='print full paths of all Tcl resources of Pestifer')
         self.parser.add_argument('--script-dir', default=False, action='store_true', help='print full path of directory of Pestifer\'s VMD scripts')
-        self.parser.add_argument('--pkg-dir', default=False, action='store_true', help='print full path of directory of Pestifer\'s VMD/TcL package library')
-        self.parser.add_argument('--root', default=False, action='store_true', help='print full path of Pestifer\'s root TcL directory')
+        self.parser.add_argument('--pkg-dir', default=False, action='store_true', help='print full path of directory of Pestifer\'s VMD/Tcl package library')
+        self.parser.add_argument('--root', default=False, action='store_true', help='print full path of Pestifer\'s root Tcl directory')
         return self.parser

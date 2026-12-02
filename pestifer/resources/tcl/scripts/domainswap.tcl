@@ -1,6 +1,6 @@
 # Author: Cameron F. Abrams, <cfa22@drexel.edu>
 
-## A VMD/TcL script to generate the ColVars configuration file necessary to
+## A VMD/Tcl script to generate the ColVars configuration file necessary to
 ## perform a domain-swapping TMD simulation using NAMD colvars
 
 proc repl_w_avg { L } {

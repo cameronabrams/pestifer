@@ -3,7 +3,7 @@
 Usage
 =====
 
-Pestifer's main functionality is available on the command line.  You can also access Pestifer's library of useful TcL/VMD procs from your own VMD scripts.
+Pestifer's main functionality is available on the command line.  You can also access Pestifer's library of useful Tcl/VMD procs from your own VMD scripts.
 
 Command-line Usage
 ------------------

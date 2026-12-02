@@ -1,7 +1,7 @@
 # Author: Cameron F. Abrams <cfa22@drexel.edu>
 """
 The show-resources subcommand.  Shows available resources for the current configuration,
-including TcL scripts, examples, and CHARMM force field data.
+including Tcl scripts, examples, and CHARMM force field data.
 """
 import argparse as ap
 

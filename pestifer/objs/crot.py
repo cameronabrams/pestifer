@@ -6,7 +6,7 @@ of the bond itself, are not moved.  The set of upstream atoms and the set of dow
 have no topological connection *other* than the bond itself.  Typically, this can be used to execute rotation
 of a backbone loop in a C-terminal loop, a side-chain angle, usually in the service
 of reducing steric clashes.  The primary job of this class is to translate the C-rotation shortcodes
-specified by the user into TcL commands to be incorporated in a psfgen script.
+specified by the user into Tcl commands to be incorporated in a psfgen script.
 """
 import logging
 logger=logging.getLogger(__name__)

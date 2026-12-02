@@ -35,14 +35,14 @@ entries override anything in the cache (last-loaded wins). """
 class ResourceManager:
     """
     A class for managing pestifer's built-in resources.
-    This class provides access to various resources such as CHARMM force fields, example input files, and TcL scripts.
+    This class provides access to various resources such as CHARMM force fields, example input files, and Tcl scripts.
     The resources are organized into directories, and the class provides methods to access these resources.
     """
 
     _base_resources = ('charmmff', 'examples', 'tcl')
     """
     A list of base resources that are managed by the ResourceManager.
-    These resources include CHARMM force fields, example input files, and TcL scripts.
+    These resources include CHARMM force fields, example input files, and Tcl scripts.
     """
 
     def __init__(self, charmmff_config: dict = {}):
@@ -609,12 +609,12 @@ class ResourceManager:
 
     def get_tcldir(self):
         """
-        Get the path to the TcL scripts and packages directory.
+        Get the path to the Tcl scripts and packages directory.
         
         Returns
         -------
         str
-            The path to the TcL scripts and packages directory.
+            The path to the Tcl scripts and packages directory.
         """
         return self.resource_path['tcl']
     
@@ -742,25 +742,25 @@ class ResourceManager:
 
     def get_tcl_pkgdir(self):
         """
-        Get the path to the TcL package directory.
-        This directory contains TcL packages that are used by pestifer for various tasks, such as loading additional functionality or libraries.
+        Get the path to the Tcl package directory.
+        This directory contains Tcl packages that are used by pestifer for various tasks, such as loading additional functionality or libraries.
 
         Returns
         -------
         str
-            The path to the TcL package directory.
+            The path to the Tcl package directory.
         """
         return os.path.join(self.resource_path['tcl'], 'pkg')
     
     def get_tcl_scriptsdir(self):
         """
-        Get the path to the TcL scripts directory.
-        This directory contains TcL scripts that are used by pestifer for various tasks, such as setting up simulations or processing data.
+        Get the path to the Tcl scripts directory.
+        This directory contains Tcl scripts that are used by pestifer for various tasks, such as setting up simulations or processing data.
 
         Returns
         -------
         str
-            The path to the TcL scripts directory.
+            The path to the Tcl scripts directory.
         """
         return os.path.join(self.resource_path['tcl'], 'scripts')
     

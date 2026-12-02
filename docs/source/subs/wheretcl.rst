@@ -3,7 +3,7 @@
 wheretcl
 --------
 
-Pestifer has a pretty handy library of TcL packages.  If you want to peruse the source, pestifer will tell you where to find them:
+Pestifer has a pretty handy library of Tcl packages.  If you want to peruse the source, pestifer will tell you where to find them:
 
 .. code-block:: console
 
