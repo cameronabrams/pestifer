@@ -17,8 +17,8 @@ Matching mirrors CHARMM's own parameter lookup:
 
 - **atom types** (vdW/nonbonded): exact membership, no wildcards.
 - **bonds**: unordered pair (``b0``/``Kb`` are symmetric).
-- **angles**: the triple, canonicalised by reversibility.
-- **dihedrals**: the quartet, canonicalised by reversibility; the wildcard atom
+- **angles**: the triple, canonicalized by reversibility.
+- **dihedrals**: the quartet, canonicalized by reversibility; the wildcard atom
   type ``X`` may appear in positions 1 and/or 4 (the common ``X A B X`` central-pair
   form is indexed for speed; rarer partial-wildcard entries are matched directly).
 - **impropers**: matched against each parameter's quartet with ``X`` wildcards in

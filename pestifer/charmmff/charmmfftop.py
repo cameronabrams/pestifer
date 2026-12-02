@@ -181,7 +181,7 @@ class CharmmAtom:
         """ 
         This method retrieves the mass record for the atom type from the provided CharmmMassDict object.
         If the atom type is found, it sets the mass and element
-        attributes of the atom. If the atom type is not found, it logs an error and exits.
+        attributes of the atom. If the atom type is not found, it raises a ValueError.
         
         Parameters
         ----------
@@ -193,7 +193,7 @@ class CharmmAtom:
         ValueError
             If the atom type is not found in the CharmmMassDict object.
         TypeError
-            If the masses parameter is not a CharmmMasses object.
+            If the masses parameter is not a CharmmMassDict object.
         """
 
         if isinstance(massdict, CharmmMassDict):
@@ -210,17 +210,10 @@ class CharmmAtom:
 class CharmmAtomList(UserList[CharmmAtom]):
     """ 
     This class is a list-like object that stores CharmmAtom objects.
-    It allows for easy iteration over the atoms and provides methods to retrieve atoms by name, mass, serial number, and element.
+    It allows for easy iteration over the atoms and provides methods to retrieve atoms by name, mass, and element.
     """
     def __init__(self, data: list[CharmmAtom]):
         self.data = data
-
-    def __next__(self):
-        """
-        Iterates over the atoms in the list.
-        """
-        for i in range(len(self)):
-            yield self[i]
 
     def to_dict(self, key: str = 'name'):
         return {getattr(atom, key): atom for atom in self.data}
@@ -274,28 +267,6 @@ class CharmmAtomList(UserList[CharmmAtom]):
         if a is not None:
             return a.mass
         return 0.0
-
-    def get_serial(self, name: str) -> int:
-        """ 
-        Retrieve the serial number of an atom by its name.
-        This method searches for an atom by its name in the list of CharmmAtom objects
-        and returns its serial number. If the atom is not found or does not have a serial attribute, it returns -1.
-        
-        Parameters
-        ----------
-        name : str
-            The name of the atom whose serial number is to be retrieved.
-        
-        Returns
-        -------
-        int
-            The serial number of the atom, or -1 if the atom is not found or does not have a serial attribute.
-        """
-        a = self.get_atom(name)
-        if a is not None:
-            if hasattr(a, 'serial'):
-                return getattr(a, 'serial')
-        return -1
 
     def get_element(self, name: str) -> str:
         """ 
@@ -727,7 +698,7 @@ class CharmmResi:
         resname = tctokens[1]
         charge = float(tctokens[2])
         synonym = titlecomment.strip()
-        metadata = metadata
+        metadata = dict(metadata or {})  # each residue its own copy: one dict is passed for a whole file
 
         didx = 1
         while lines[didx].startswith('!'): didx += 1

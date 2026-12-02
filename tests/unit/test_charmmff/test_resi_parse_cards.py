@@ -54,5 +54,17 @@ class TestPatchICsMayNameBaseResidueAtoms(unittest.TestCase):
         self.assertEqual(r.error_code, -5)
 
 
+class TestResidueMetadataIsNotShared(unittest.TestCase):
+
+    def test_residues_built_from_one_metadata_dict_do_not_alias_it(self):
+        # find_resis_and_patches hands one dict to every block of a file
+        md = {'streamID': 'prot'}
+        r1 = CharmmResi.from_blockstring(_NTER.format(delete='DELETE'), metadata=md)
+        r2 = CharmmResi.from_blockstring(_NTER.format(delete='DELETE'), metadata=md)
+        r1.metadata['streamID'] = 'changed'
+        self.assertEqual(r2.metadata['streamID'], 'prot')
+        self.assertEqual(md['streamID'], 'prot')
+
+
 if __name__ == '__main__':
     unittest.main()

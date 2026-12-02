@@ -171,10 +171,8 @@ class CHARMMFFResiTopCollection(CacheableObject):
 
         Parameters
         ----------
-        path_or_tarball : str
-            The path to the directory or tarball containing the CHARMM residue topology files.
-        streamID_override : str
-            An optional stream ID to override the default.
+        charmmff_path : str
+            The path to the CHARMM force-field release directory.
 
         Returns
         -------
@@ -324,7 +322,6 @@ class CHARMMFFContent(CacheableObject):
         skip_streams = kwargs.get('skip_streams', ['misc', 'cphmd'])
         self.file_patches: dict[str, str] = {}
         self._load_charmmff(tarfilename=tarfilename, skip_streams=skip_streams)
-        # self._report()
         self._initialize_resi_to_topfile_map()
         self.provisioned = False
         self.provisioned_resnames: set[str] | None = None
@@ -472,12 +469,6 @@ class CHARMMFFContent(CacheableObject):
                     resi_name = line.split()[1]
                     self.resi_to_topfile_map[resi_name] = shortname
 
-    def _report(self):
-        logger.debug(f'Filename map:')
-        my_logger(self.filenamemap, logger.debug)
-        logger.debug(f'Unified patches:')
-        my_logger(self.file_patches, logger.debug)
-
     @staticmethod
     def charmmff_filetype(filename: str) -> str | None:
         if filename.endswith('.prm'):
@@ -525,7 +516,7 @@ class CHARMMFFContent(CacheableObject):
         else:
             logger.debug(f'Provisioning CHARMMFFContent with all residues/patches')
             self.resitopcollection = CHARMMFFResiTopCollection(self.charmmff_path, resnames=resnames, force_rebuild=force_rebuild)
-        # shortcuts
+            # shortcuts
             self.residues.update(self.resitopcollection.residues)
             self.patches.update(self.resitopcollection.patches)
 
@@ -563,12 +554,6 @@ class CHARMMFFContent(CacheableObject):
         self.patches.clear()
         self.provisioned_resnames = None
         self.provisioned = False
-
-    def get_filename(self, shortname):
-        ext = CHARMMFFContent.charmmff_filetype(shortname)
-        if ext is not None:
-            return self.filenamemap[ext].get(shortname, None)
-        return None
 
     def get_resnames_of_streamID(self, streamID: str, substreamID: str = '') -> list[str]:
         """ 
@@ -699,7 +684,7 @@ class CHARMMFFContent(CacheableObject):
                 lines = file.read().splitlines()
                 # logger.debug(f'found {len(lines)} lines in {basename} in custom files')
                 with open(basename, 'w') as f:
-                    for l in lines:  # l will contain the newline character
+                    for l in lines:  # l will NOT contain the newline character
                         is_comment = any([l.startswith(x) for x in comment_these_out])
                         if not is_comment:
                             f.write(l + '\n')
@@ -707,7 +692,7 @@ class CHARMMFFContent(CacheableObject):
                             f.write('! commented out by pestifer:\n')
                             f.write(f'! {l}' + '\n')
         elif ext is not None and basename in self.filenamemap[ext]:
-            logger.debug(f'found {basename} in at {self.filenamemap[ext][basename]} in tarball')
+            logger.debug(f'found {basename} at {self.filenamemap[ext][basename]} in tarball')
             stem, dum = os.path.splitext(basename)
             longname = self.filenamemap[ext][basename]
             with self.toppar_fs.open(self.fs_resolver[basename]) as f:
@@ -902,7 +887,6 @@ class CHARMMFFStreamID:
                     if self.streamID == 'all36_moreions':
                         # this is a special case for the all36_moreions stream
                         self.streamID = 'water_ions'
-                        self.substreamID = ''
                     self.substreamID = ''
                 elif len(tokens) >= 4:
                     self.streamID = tokens[2]
