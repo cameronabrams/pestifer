@@ -8,7 +8,7 @@ import logging
 
 from pathlib import Path
 from typing import ClassVar
-from pestifer.core.artifacts import StateArtifacts, VMDLogFileArtifact, VMDScriptArtifact, DataArtifact
+from pestifer.core.artifacts import StateArtifacts, VMDLogFileArtifact, VMDScriptArtifact
 from pestifer.logparsers.logparser import VMDLogParser
 from pestifer.scripters.vmd import VMDScripter
 from pestifer.tasks.basetask import VMDTask
@@ -129,7 +129,7 @@ class ConnectionTest:
                 vt.addline(f'   }}')
                 vt.addline(f'}}')
                 vt.addline(f'if {{$count != {self.connection_count}}} {{')
-                vt.addline(f'   vmdcon "FAIL {self.name} has unexpected count $count (expected {self.connection_count}) in selection {self.selection} for interresidue bonds"')
+                vt.addline(f'   vmdcon "FAIL {self.name} has unexpected count $count (expected {self.connection_count}) in selection {self.selection} for disulfide bonds"')
                 vt.addline(f'}} else {{')
                 vt.addline(f'   vmdcon "PASS {self.name} has expected count $count (expected {self.connection_count}) in selection {self.selection}"')
                 vt.addline(f'}}')
@@ -146,11 +146,18 @@ class ConnectionTest:
                 vt.addline(f'      }}')
                 vt.addline(f'   }}')
                 vt.addline(f'}}')
-                vt.addline(f'set extsel [atomselect top "index $external_partners"]')
-                vt.addline(f'set names [$extsel get name]')
-                vt.addline(f'set count [llength [lsearch -nocase -exact -all $names C1]]')
+                # an empty partner list makes "index " a selection VMD cannot parse, which aborts
+                # the script and loses every later test's result (measured: "atomselect: cannot
+                # parse selection text: index")
+                vt.addline(f'if {{[llength $external_partners] == 0}} {{')
+                vt.addline(f'    set count 0')
+                vt.addline(f'}} else {{')
+                vt.addline(f'    set extsel [atomselect top "index $external_partners"]')
+                vt.addline(f'    set names [$extsel get name]')
+                vt.addline(f'    set count [llength [lsearch -nocase -exact -all $names C1]]')
+                vt.addline(f'}}')
                 vt.addline(f'if {{$count != {self.connection_count}}} {{')
-                vt.addline(f'    vmdcon "FAIL Selection {self.selection} has no atoms bound to an external C1 atom"')
+                vt.addline(f'    vmdcon "FAIL Selection {self.selection} has $count atoms bound to an external C1 atom (expected {self.connection_count})"')
                 vt.addline(f'}} else {{')
                 vt.addline(f'    vmdcon "PASS Selection {self.selection} has $count atoms bound to an external C1 atom"')
                 vt.addline(f'}}')

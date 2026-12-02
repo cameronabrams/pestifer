@@ -265,6 +265,43 @@ class TestCheckSpecCatchesAMisplacedAttribute(unittest.TestCase):
                         f'complained, but not about the root list: {problems}')
 
 
+class TestGlycosylationWithNoExternalPartner(unittest.TestCase):
+    """A selection with no bond leaving it made the script select ``"index "``, which VMD cannot
+    parse ("atomselect: cannot parse selection text: index", measured in VMD 2.0), so the script
+    died there and no later test reported.  The emitted Tcl runs here in Python's own Tcl
+    interpreter, with ``atomselect`` stubbed to fail on exactly that text as VMD does."""
+
+    def _run(self, expected):
+        try:
+            import tkinter
+            tcl = tkinter.Tcl()
+        except Exception as e:
+            self.skipTest(f'no Tcl interpreter: {e}')
+        r = _Recorder()
+        ConnectionTest('g', 'resname NAG', 'glycosylation', expected).write(r)
+        tcl.eval('set out [list]')
+        tcl.eval('proc vmdcon {msg} { global out; lappend out $msg }')
+        # a selection whose one atom bonds only within itself
+        tcl.eval('proc testsel {verb args} { switch -- $verb {'
+                 ' get {return [list 7]} getbonds {return [list [list]]} } }')
+        tcl.eval('proc atomselect {mol text} {'
+                 ' if {[string trim $text] eq "index"} {error "atomselect: cannot parse selection text: index"};'
+                 ' if {[string match "index *" $text]} {return extsel}; return testsel }')
+        tcl.eval(r.text)
+        return list(tcl.splitlist(tcl.eval('set out')))
+
+    def test_no_partner_and_none_expected_passes(self):
+        out = self._run(0)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0].startswith('PASS'), out)
+
+    def test_no_partner_but_one_expected_fails_and_says_how_many(self):
+        out = self._run(1)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0].startswith('FAIL'), out)
+        self.assertIn('has 0 atoms', out[0])
+
+
 class TestATestThatReportedNothingIsNotAPass(unittest.TestCase):
     """ValidateTask.do() returned ``nfail`` -- so a validation script that failed, or that ran
     but printed no PASS/FAIL line, returned 0: success for checks that were never made."""
