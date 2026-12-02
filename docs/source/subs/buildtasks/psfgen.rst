@@ -40,12 +40,11 @@ A common way of iterating with pestifer when a build is not successful is to car
 .. code-block:: bash
 
    $ vmd -dispdev text
-   VMD> pestifer_init
-   VMD> source 00-01-000_psfgen-build.tcl 
+   VMD> source 00-01-000_psfgen-build.tcl
 
 Once you have a successful standalone ``psfgen`` run, you can then use the ``pestifer`` command to complete the build by reading in the successfully (and manually) created PSF and PDB files in a ``continuation`` task.  Or, you may figure out how to modify your original config file to fix the problem and then re-run the ``pestifer`` command with the new config file.  This is a common workflow when using pestifer to build systems, and it is preferred if you want to use pestifer in a high-throughput setting.
 
-``pestifer_init`` is a TcL proc that you should put in your ``~/.vmdrc`` file.  It sets up the environment for pestifer within the VMD session. (See :ref:`use in vmd scripts` for details on how to set up your ``~/.vmdrc`` file to make sure VMD works with pestifer.)
+The script uses pestifer's Tcl library, so VMD must be able to find it: run ``pestifer setup-vmd`` once and every VMD session loads the library automatically (see :ref:`use in vmd scripts`).
 
 .. _subs_buildtasks_psfgen_modes:
 

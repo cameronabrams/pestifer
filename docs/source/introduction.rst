@@ -24,6 +24,18 @@ What Pestifer can do
 
 Pestifer's full list of capabilities is on the :doc:`main page <index>`, and several are showcased in the :ref:`examples`.
 
+Versions and the supported interface
+------------------------------------
+
+Pestifer follows `Semantic Versioning <https://semver.org/>`_ for its supported interface: the
+``pestifer`` command line and the YAML configuration schema.  A config that builds under one
+release builds under every later release with the same major version, with one exception: a key
+that was found to have no effect may be removed in a minor release, and the release notes say so;
+a config that names it is then rejected rather than silently ignored.  The Python modules and the
+Tcl procs that pestifer uses internally are not part of that interface; they may change or be
+removed in any minor release.  To reproduce a system exactly, record the pestifer version along
+with the config -- the ``run-record.json`` every build writes does this for you.
+
 Who is Pestifer *not* for?
 ----------------------------
 

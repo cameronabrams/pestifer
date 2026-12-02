@@ -873,7 +873,7 @@ attributes:
                 type: list
                 docs:
                   text: |
-                    irotations are a set of internal-coordinate dihedral rotations (formerly named ``crotations``, still accepted as an alias).  Allowable irotations are PHI, PSI, OMEGA for backbones, CHI1 and CHI2 for sidechains, and ALPHA for folding backbones into alpha helices.  (ANGLEIJK and GLYCAN_PENDANT are not supported; for a rigid-body rotation of a segment about an axis, use a ``transrot`` AXISANGLE.)
+                    irotations are a set of internal-coordinate dihedral rotations (formerly named ``crotations``, still accepted as an alias).  Allowable irotations are PHI, PSI, OMEGA for backbones, CHI1 and CHI2 for sidechains, and ALPHA for folding backbones into alpha helices.  GLYCAN_PENDANT rotates everything bonded downstream of atom j about the bond from atom i to atom j (give chainID, residi, atomi, residj, atomj and degrees).  ANGLEIJK is not supported; for a rigid-body rotation of a segment about an axis, use a ``transrot`` AXISANGLE.
                   example:
                     irotations:
                       - psi,E,661,693,60

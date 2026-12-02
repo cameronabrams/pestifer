@@ -4,6 +4,20 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+### Added
+
+- The NAMD log parser keeps `ns_per_day` in each timing record when NAMD 3 reports it.
+
+### Changed
+
+- **`PestiferCRot` is no longer loaded into psfgen build scripts.** Nothing in pestifer calls
+  it since the coordinate transforms moved to numpy; it is now marked "retained for reference",
+  like `PestiferDeclash`.
+- Comments in examples 16, 17 and 29 describe what the configurations do: example 17's membrane
+  is tiled at `leaflet_ratio`, not gridded "~15% loose"; restraints are released for the final
+  `membrane_equilibrate`, before the profile-sampling `md` stage; example 29 lists its stream under
+  `charmmff.files`. No example builds differently.
+
 ### Fixed
 
 - **`pdb2pqr` now applies the histidine states PROPKA assigns.** It compared the pKa table's
@@ -80,8 +94,245 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   wrote movers only up to `source_end`, but the residue renumbering and the donor links counted
   every residue past it, so the renumbering was skipped and psfgen got patches for residues
   never written.
+- **Branch pipelines see the tasks after them.** In a pipeline that opens with a `continuation`
+  from an index-encoded state file (`00-05-000_md.pdb`), every task's index is offset to continue
+  the parent's numbering, but the list of later tasks is positional. Lookahead used the index, so
+  a `ligate` later in the branch was invisible, the next `ligate`'s specs came back empty, and the
+  first minimize after `psfgen` lost its default stereo restraints. The automatically added
+  `terminate` also reused an earlier task's index, and with it that task's file prefix. No example
+  is affected (example 25's branch has offset 0 and its own `terminate`).
+- **A coordinate mod that fails now fails the `psfgen` task.** Its failure was overwritten by the
+  declash result, so the build carried on from the unmodified structure.
+- **A failed pdb2pqr run or psfgen rebuild now fails the `pdb2pqr` task.** Both return codes were
+  discarded, so the task registered a state whose files were never written.
+- **`merge` keeps each coor-only system's coordinates.** Every coor-to-PDB conversion wrote the
+  same file, so with two systems given as `coor:` only, both were merged from the second one's
+  coordinates. Example 25 gives `pdb:` for every system and is unaffected.
+- **`mdplot` pressure-profile units convert correctly.** The factors for Pa, kPa, MPa, GPa and atm
+  were inverted or wrong (a profile in Pa was plotted 10^10 too small); only the default bar was
+  right. An unrecognized unit is now an error instead of plotting bar under the requested label.
+  Examples 16 and 17 use bar.
+- **`validate` no longer reports success for checks that never ran.** A validation script that
+  failed, or printed no result for some of its tests, returned 0. It now fails the task.
+- **The `validate` glycosylation test no longer aborts the validation script.** A selection with
+  no bond leaving it built the VMD selection `index ` (empty), which VMD cannot parse, and every
+  later test was lost. Its failure message now reports the count found and expected, and the
+  disulfide failure message says "disulfide bonds" instead of "interresidue bonds".
+- **`manipulate` keeps the box.** Its coordinate mods dropped the state's `xsc`, so the next MD
+  stage of a periodic system ran without its cell.
+- **`constraints` without `atoms:` constrains all atoms, as documented,** instead of raising
+  `KeyError: 'atoms'`.
+- **A failed psfgen script in `ring_check`'s deletion pass or in a membrane patch build now stops
+  the build** with the log named, instead of handing the next stage files that were never written.
+- **`desolvate` deletes the right residues when a resid is negative or a segname contains a
+  hyphen.** Residues were marked as `segname-resid` strings and split on the hyphen.
+- **`ligate.connect.cleanup: false` now keeps psfgen's temporary files.** The key was documented
+  and read by nothing.
+- **`ligate` with `method: steer` and an empty `steer:` block is an error** instead of returning
+  success with every loop still open.
+- **`md` `other_parameters` replace built-in NAMD keywords whatever their case.** `rigidBonds:
+  none` used to be written beside the built-in `rigidbonds all`, leaving the result to whichever
+  line NAMD read last; the pre-flight pipeline check now reads `rigidBonds` too. Examples 17 and
+  25 spell it as the built-in does and are unaffected.
+- **The pre-flight pipeline check treats `density_equilibrate` as dynamics,** so a `ring_check`
+  followed directly by `density_equilibrate`, with no minimize between them, is refused as it is
+  for `md` and `membrane_equilibrate`. No example has that order.
+
+- **`desolvate`, `mdplot`, `report-methods` and `new-system --interactive` exit nonzero when
+  they fail.** A failed task sets the controller's exit code rather than raising, and
+  `desolvate` and `mdplot` returned a report or an artifact list that carries none, so the shell
+  saw 0. `report-methods` returned `False` on its error paths, which also mapped to 0.
+  `new-system --interactive` logged "Build complete." after a build that failed.
+- **`build --from N` refuses an index past the pipeline, or after a task that never
+  completed.** `--from 99` skipped every task, reported success and wrote a completed
+  `run-record.json`. Resuming after an unrecorded task was logged as resuming after an
+  "origin" task with no state to restore.
+- **`build --output-dir` works with a config named from another directory.** The config was
+  copied into the output directory and then opened by its original relative path, which no
+  longer pointed at it; an extensionless name was not found at all.
+- **The closing "Elapsed time" of a build past 24 hours is right.** It dropped whole days and
+  wrapped at 24, so a 25-hour build reported 01:00:00.
+- **A bare `pestifer` prints its help.** It died with `AttributeError: 'Namespace' object has
+  no attribute 'func'`.
+- **Rotated logs keep every earlier run.** An existing log is moved aside as `%x.log-N%`, but
+  N was always 1, so each rerun in the same directory overwrote the previous backup.
+- **`new-system --inspect` reports cloning artifacts.** PDB `CLONING ARTIFACT` SEQADVs were
+  filed as an unrecognized type and mmCIF ones under a name nothing matched, so neither was
+  reported. A cloning artifact that substitutes a residue (4b7i's T393A) is offered as a revert;
+  one that adds a residue is offered as an excision, like an expression tag.
+- **`mdplot --overlay` is repeatable, as documented.** A second `--overlay` replaced the first.
+- **Residue and atom aliases no longer double on each configure.** Every configure in one
+  process appended the whole alias list to itself again.
+- **`modify-package`: adding an auxiliary file to an existing example copies it, and updating
+  an example's auxiliary inputs or outputs no longer deletes your working copies.** The old
+  files were removed by bare name from the current directory, and new auxiliary inputs were
+  copied beside the main script, where a second YAML made the example disappear from the list.
+  A new example's id is one past the highest, not the count, which collided once any example
+  had been deleted.
+- An unknown object key in a mods dict now raises an error naming the key instead of an
+  `AttributeError` on `None`; `Controller` objects no longer all compare equal; a matched
+  `override` needle in `Command.run` is reported as a failure, as documented; and a registered
+  but empty list artifact is no longer treated as absent by the pipeline.
+
+- **A later request for force-field residues is no longer answered by an earlier, narrower
+  one.** The force-field content a run shares between tasks kept whatever its first
+  provisioning exposed. A membrane build narrows it to its composition, so a later `solvate`
+  with a non-water solvent could not find its solvent's topology. A request for anything not
+  already exposed now widens the content to cover both. No example combines the two.
+- **NAMD runs on a login node are launched as login-node runs.** pestifer treated any
+  environment variable containing `SLURM` (`SLURM_CONF`, for one) as being inside a job, and
+  chose `numactl`/`srun`, pinned GPU runs to 8 PEs, and staged parameters to `$TMPDIR`. Only
+  `SLURM_JOB_ID` now marks a job, as pestifer's own processor report already required.
+- **A NAMD script opened without a basename is no longer named `None.namd`.**
+- **The missing-parameter error names `charmmff.files`.** It still pointed users at
+  `charmmff.standard.str` and `charmmff.custom.str`, which `charmmff.files` replaced in October.
+- **The N-terminal patch after a sacrificial loop follows mutations.** pestifer chose NTER,
+  PROP or GLYP from the residue's deposited name, so a residue mutated to proline there got
+  NTER, and a glycine mutated away kept GLYP. The chain's first residue already took mutations
+  into account. No example has a mutated proline or glycine in that position.
+- **C-terminal fusions are built for every biological-assembly image.** The fusion's coordinate
+  file was written once under one name from asymmetric-unit coordinates, and its `coordpdb` named
+  the asymmetric-unit chain, so an image's fused residues got no coordinates of their own and
+  were not moved with the image. Each image now gets its own transformed file. Example 27 builds
+  the asymmetric unit only and is unchanged.
+- **Colvars input: `forceConstant` is written as one number, and the specs are not modified.**
+  A list (`[1.0]`) was written verbatim, which colvars rejects. A list whose values agree is now
+  unwrapped, and one whose values differ is refused. Writing the same specs twice raised a
+  `TypeError`. No example uses `colvar_specs`.
+- **CHARMM topology parsing reads `DELE` cards and keeps a patch's ICs.** Delete cards were
+  recognized only as `DELETE`, although the release spells them `DELE` more often. A patch whose
+  ICs name atoms of the residue it patches (NTER's `IC HT1 N CA C`) lost those ICs. Nothing
+  downstream reads either today.
+- **Nonbonded parameters are matched regardless of atom-type case.** Records spelled `ON2b` and
+  `ON2B` were kept as two types after a merge, and the lipid conformer generator looked PSF types
+  up by exact case. The shipped release spells its nonbonded types consistently, so no build
+  changes.
+- **`copy_charmmfile_local` warns about a non-CHARMM file name instead of raising `KeyError`**,
+  and the cholesterol-stream conditional parser no longer raises `IndexError` on a short `if`
+  line.
+- **The VMD altcoords frame deletion is valid Tcl.** It carried a stray `}` and no single-frame
+  guard. No configuration reaches it.
+
+- **`source.cif_residue_map_file` writes real author insertion codes.** Every row ended in a
+  literal `None` (example 11's `cif2user.csv`: `A:3,A:33None`, all 1,817 rows), and real
+  insertion codes such as 4ZMJ's G185A-185I were lost. Rows now read `A:3,A:33` or
+  `A:156,G:185I`. The built PSF/PDB are unaffected; example 11's auxiliary `cif2user.csv`
+  changes.
+- **A cleave on a rebuilt system can no longer lose its new chains, and PSF-rebuilt segments
+  are registered.** A molecule rebuilt from a PSF/PDB pair (every task after psfgen, cleave
+  included) never recorded its segment names, so its assembly chain map was empty and every
+  segment passed by default; the chains a cleave creates were not registered either, which the
+  empty map hid. Both are now recorded and a cleave's new chains are put into the active
+  assembly's map. A new chain can also no longer take the name of an existing one-letter
+  segment whose atoms carry a different chain ID. Example 15's cleave is unaffected (checked on
+  its pre-cleave state; not rebuilt end to end).
+- **`source.include` with overlapping expressions keeps each atom once.** Atoms matched by two
+  expressions were kept twice, and an include that matched nothing silently kept everything;
+  it now raises. No example uses `include`.
+- **`GLYCAN_PENDANT` irotations work again.** Since irotations moved off VMD they failed the
+  build with "not supported on the numpy path". The pendant rotation is now done in numpy over
+  the PSF's bonds. No example uses it.
+- **A PSF's `REMARKS patch` lines for zinc-histidine and heme-histidine links are read
+  correctly.** ZNHE/ZNHD had their atoms reversed and ZNHD named ND2 instead of ND1; PHEM was
+  not recognized at all, so rebuilding from such a PSF dropped the heme-histidine bond.
+- **A PSF companion with several orphaned glycans** (their protein chain excluded) now has all
+  of them removed from the PSF, not only the last.
+- `ResID`: equal residue IDs now hash equally (`100` and `100` with an empty insertion code),
+  `<=` respects insertion codes (`100B <= 100A` was true), and incrementing insertion code `Z`
+  gives `a` instead of `[`. `Residue`: `!=` now compares chains as `==` does. Selections that
+  broke on a one-residue chain (substitutions, renumbering) work. A cleaved segment's
+  subsegments are recomputed at the cut. `BioAssemb` raises on arguments it cannot interpret,
+  `TransformList.identity(n)` makes `n` distinct transforms, `AsymmetricUnit` no longer shares
+  default managers between instances, and `TerList.describe()` and the `ANGLEIJK` irotation
+  shortcode no longer raise.
+
+- **The glycan-patch geometry fallback compares dihedrals of the right sign.**
+  `measure_dihedral` returned the negative of the IUPAC dihedral, which is the convention of
+  VMD and of the CHARMM internal coordinates it is compared with. It also returned 180 degrees
+  for a cis quartet and 0 for a 90-degree one, and raised on integer coordinates. On every
+  CHARMM glycan patch's own psfgen-built geometry, the fallback chose the wrong patch for 20 of
+  23. The fallback runs only when residue identity cannot name the patch, or for an
+  equatorial/axial 1<->1 link, and no build log under the example sweeps shows it was reached.
+  Pestifer's four dihedral routines are now one.
+- **Log parsers process each line as soon as it arrives.** A NAMD or psfgen log fed one line
+  at a time, which is how a running build feeds it, was parsed two lines at a time, and an odd
+  final line was never parsed. A NAMD run whose output ended at its `WallClock:` line never
+  reported success, so `follow-namd-log` waited out its timeout. A psfgen log with an odd
+  number of lines lost its "Exiting normally". Builds decide success from the exit code, so
+  none were affected.
+- **`make-namd-restart` works for a restart of a restart, and for a first run.** The steps
+  left were computed as the requested count minus the absolute restart step, so a run that
+  began at `firsttimestep 6000` for 4000 steps and died at 8000 was restarted with `run -4000`.
+  A config with no `bincoordinates`, `binvelocities`, `extendedsystem` or `firsttimestep` (any
+  first run started from a PDB) raised `IndexError`. Those commands are now inserted before the
+  `run`, and a `temperature` command is removed, since NAMD refuses it alongside
+  `binvelocities`. The rewritten config keeps blank and banner lines, writes a lone `}` as `}`
+  instead of `} []`, and a whitespace-only line or a bare `$` no longer raises.
+- **psfgen's atom, bond, angle, dihedral, improper, cross-term and exclusion totals are
+  recorded** in `PsfgenLogParser.metadata`. No branch could match, because the line still
+  carried its newline.
+- **A PSF's `!NNB` section is read in CHARMM's format**, the excluded-atom list followed by one
+  pointer per atom, as NAMD reads it. It was read as atom pairs, so the pointers became
+  extra exclusions. No caller parses it yet.
+- **A NaN or infinite coordinate in the ring-piercing check raises an error** naming the
+  coordinate. A NaN used to end pestifer with exit status 255 and only a debug message, and an
+  infinite one hung. Link cells in a box less than three cells wide are searched once each,
+  not up to 27 times.
+- Latent defects with no current caller: `apply_unified_diff(reverse=True)` positioned hunks
+  by the old file's line numbers, and a pure-insertion hunk went one line early in either
+  direction. PSF segment remarks went to the wrong segment after an exclusion. A PSF angle
+  list filtered by segment type held bonds. A PSF atom matched by two `include:` expressions
+  was kept twice, and an `include:` that matched nothing kept every atom while reporting them
+  all as ignored.
+
+- **Ionizing a non-aqueous box can no longer hang.** `PestiferIonize::ionize_by_replacement`
+  (the `solvate` path for DMSO, acetone, acetonitrile and other non-water solvents) redrew random
+  solvent molecules until it had enough mutually separated ones; when fewer existed -- a dense
+  `salt_con` in a small box -- it looped forever and its `-maxtries` error was unreachable. Each
+  try now walks the candidates once and the error is reported after `-maxtries`. Examples 23, 24
+  and 26 place three ions this way and are unaffected.
+- **A segment type whose residue count is an exact multiple of 9,999 no longer kills a bilayer
+  patch build.** `PestiferEnviron::write_psfgen` added an empty trailing segment, whose selection
+  is a VMD syntax error. No observed case.
+- **Schema keys now match what the code reads.** `make_membrane_system.bilayer.rotation_pm` and
+  `.xy_aspect_ratio` were read by the task but rejected from YAML; both are declared, with the
+  defaults the code already used (10.0 and 1.0). `md.vacuum`, `make_membrane_system.bilayer.dims`
+  and `terminate.statefile` validated and did nothing; they are removed, so setting one is now an
+  error. `bilayer.packer` is kept (examples 16 and 17 set it) and documented as informational.
+  The dead-key test now ignores commented-out code, which is how `statefile` had passed it.
+- **The `irotations` documentation no longer offers `ANGLEIJK` or `GLYCAN_PENDANT`**, which the
+  build rejects; it points to a `transrot` `AXISANGLE` instead.
+- **A selection passed to a pestifer Tcl script keeps its underscores.** Spaces were sent as
+  underscores and every underscore came back as a space, so an embed `z_ref_group` naming, say,
+  `resname SB3_10` reached VMD as `resname SB3 10`. Examples 16 and 17 are unaffected.
+- **`bilayer_embed.tcl` reports the lipids and waters it actually deleted, and stops if psfgen
+  removed fewer than it was asked to.** A `catch` around each deletion loop swallowed any error,
+  and the logged count was the number of deletions attempted. psfgen reports a residue it cannot
+  find without raising an error, so the count is now taken from psfgen before and after.
+- The `ring_check` task's fallback `cutoff` (3.5) and `make_membrane_system`'s fallbacks for
+  `embed.no_orient` (True) and `embed.xydist` (10) now match the schema defaults (4.0, False,
+  15). YAML input always got the schema values; only internal callers could see the difference.
+- The `make_membrane_system` documentation had `embed.no_orient` backwards.
+- `PestiferCRot::rotate_pendant` passed atom indices where VMD's `trans bond` takes coordinates,
+  so every call failed. No pestifer path called it.
+- `vmdrc.tcl`'s `--verbose` swallowed the option after it. pestifer passes only `--tcl-root`.
+- Smaller fixes in the reference-only Tcl packages (`PestiferAUTools`, `PestiferGetLinks`, the
+  retired `domainswap.tcl`) and schema text: `xstfreq` controls the `.xst` file (NPT/NPgT only),
+  not the DCD; topology files are `.rtf`; several typos.
+
+### Removed
+
+- **`terminate.statefile`.** It was declared and documented but nothing read it. The check for
+  config keys that nothing reads now ignores comments, which is how this one got past it.
 
 ### Documentation
+
+- **The docs now state what the version number promises.** pestifer's supported interface is the
+  command line and the YAML schema; its Python modules and Tcl procs may change in any minor
+  release. A configuration key found to have no effect may be removed in a minor release, as
+  `md.vacuum`, `bilayer.dims` and `terminate.statefile` are here.
+- The psfgen page no longer tells you to run a `pestifer_init` proc that does not exist; `pestifer
+  setup-vmd` is what makes pestifer's Tcl library available in VMD.
 
 - **Example 17's `leaflet_ratio` of 1.056 is now measured on chemically correct builds.** Three
   v3.32.0 builds, relaxed 20 ns and measured as before, read Dgamma +0.7 +/- 6.9 mN/m, against
