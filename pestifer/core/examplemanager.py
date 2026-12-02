@@ -11,6 +11,7 @@ class to handle the documentation side of things.
 
 import logging
 import os
+import re
 import shutil
 import yaml
 
@@ -22,6 +23,23 @@ from ..sphinxext.sphinx_examplemanager import SphinxExampleManager
 from ..util.formatvalidator import FormatValidator
 
 logger = logging.getLogger(__name__)
+
+_UNIPROT = re.compile(r'^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})$')
+
+
+def source_db_for_id(db_id: str) -> str | None:
+    """``'rcsb'`` for a 4-character PDB id, ``'alphafold'`` for a UniProt accession, else ``None``.
+
+    One rule for ``new-system`` and its ``--inspect``: both used to test only for a leading P or O,
+    though UniProt accessions also start with A-N and Q-Z, and the written config never said
+    ``source: alphafold`` at all.
+    """
+    if len(db_id) == 4 and db_id[0].isdigit():
+        return 'rcsb'
+    if _UNIPROT.match(db_id.upper()):
+        return 'alphafold'
+    return None
+
 
 class ExampleManager:
     """
@@ -144,12 +162,11 @@ class ExampleManager:
             The type of build for the new example YAML file. It can be either 'minimal' or 'full'. Default is 'minimal'.
 
         """
-        if len(db_id) == 4:  # assume a PDB id
-            idtype = 'PDB'
-        elif db_id.startswith('P') or db_id.startswith('O'):  # assume an alphafold id by uniprot id
-            idtype = 'Alphafold'
-        else:
-            raise ValueError(f'Invalid id {db_id} for new example YAML; must be a 4-letter PDB ID or an Alphafold/UNIPROT ID starting with "P"')
+        source = source_db_for_id(db_id)
+        if source is None:
+            raise ValueError(f'Invalid id {db_id} for new example YAML; must be a 4-character PDB ID '
+                             f'or a UniProt accession (for its AlphaFold model)')
+        idtype = 'PDB' if source == 'rcsb' else 'Alphafold'
         # Scaffold from a dedicated, structure-neutral template -- NOT an arbitrary
         # example.  self.examples is populated in filesystem-iteration order, so
         # self.examples[0] is nondeterministic and previously leaked whatever
@@ -167,8 +184,9 @@ class ExampleManager:
         if build_type == 'minimal' or pipeline_tasks is not None:
             fetch_task = example_config['tasks'][0]
             example_config['tasks'] = [fetch_task, example_config['tasks'][1]]  # keep only fetch + psfgen
-        if idtype == 'PDB' or idtype == 'Alphafold':
-            example_config['tasks'][0]['fetch']['sourceID'] = db_id
+        example_config['tasks'][0]['fetch']['sourceID'] = db_id
+        # fetch defaults to RCSB; without this a UniProt id was looked up there and failed
+        example_config['tasks'][0]['fetch']['source'] = source
         if build_type == 'full':
             example_config['tasks'][-1]['terminate']['basename'] = f'my_{db_id.lower()}'
             example_config['tasks'][-1]['terminate']['package']['basename'] = f'my_{db_id.lower()}'

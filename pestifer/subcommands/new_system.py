@@ -84,7 +84,8 @@ def _inspect(db_id: str):
     :class:`~pestifer.core.system_inspector.Findings`, or ``None`` if inspection fails entirely
     (the config is still generated, just without annotation)."""
     from ..core.system_inspector import inspect_structure
-    source_db = 'alphafold' if (len(db_id) != 4 and db_id[:1] in ('P', 'O')) else 'rcsb'
+    from ..core.examplemanager import source_db_for_id
+    source_db = source_db_for_id(db_id) or 'rcsb'
     last_err = None
     for fmt in ('pdb', 'cif'):
         try:

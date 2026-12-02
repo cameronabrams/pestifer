@@ -67,6 +67,10 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   The fallback was the atom type's first letter, which made SOD sulfur, CLA carbon, POT
   phosphorus and CAL carbon: 40 ion and halogen types in the release were wrong. The element now
   comes from the mass. It feeds residue formulas and the MASS records written for solvent boxes.
+- **`pestifer new-system <UniProt accession>` writes a config that fetches the AlphaFold
+  model.** The config named the id but no `source`, and `fetch` defaults to RCSB, so it failed at
+  its first task. Accessions starting with A-N or Q-Z were also rejected, because only P and O
+  were recognized. `new-system` and its `--inspect` now share one classifier.
 
 ### Documentation
 
