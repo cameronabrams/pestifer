@@ -198,3 +198,8 @@ class TestCrot(unittest.TestCase):
             self.assertEqual(list(coord.keys()), ['irotations'],
                              f'spec key {key!r} should normalize to the irotations header')
             self.assertEqual(len(coord['irotations']), 1)
+
+class TestCrotAngleIJKShortcode(unittest.TestCase):
+    def test_shortcode_round_trip(self):
+        sc = "ANGLEIJK,E,2Y,NC,F,3Z,CN,4W,CA,90.0000"
+        self.assertEqual(Crot(sc).shortcode(), sc)
