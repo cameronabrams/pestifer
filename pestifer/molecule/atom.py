@@ -16,6 +16,7 @@ from typing import ClassVar
 from pestifer.util.stringthings import parse_filter_expression
 
 from ..core.baseobj import BaseObj, BaseObjList
+from ..core.errors import PestiferBuildError
 from ..objs.resid import ResID
 from ..objs.ter import TerList
 from ..psfutil.psfatom import PSFAtomList
@@ -533,20 +534,33 @@ class AtomList(BaseObjList[Atom]):
             myatom.segname = psfatom.segname
 
     def apply_inclusion_logics(self, inclusion_logics: list[str] = []) -> int:
+        """
+        Keep only the atoms that match at least one inclusion expression.
+
+        An atom matched by several expressions is kept once, in its original order.
+
+        Returns
+        -------
+        int
+            The number of atoms removed.
+
+        Raises
+        ------
+        PestiferBuildError
+            If no atom matches any expression -- an include that keeps nothing is a mistake
+            in the expression, not a request for an empty system.
+        """
         if len(inclusion_logics) == 0:
             return 0
-        kept_atom_count = 0
         total_atom_count = len(self.data)
-        keep_atoms = AtomList([])
-        for expression in inclusion_logics:
-            logger.debug(f'Applying atom inclusion logic: {expression}')
-            filter_func = parse_filter_expression(expression)
-            keep_atoms.extend(filter(filter_func, self.data))
-        kept_atom_count = len(keep_atoms)
-        logger.debug(f'Keeping {kept_atom_count} atoms.')
-        if kept_atom_count > 0:
-            self.data = keep_atoms
-        return total_atom_count - kept_atom_count
+        logger.debug(f'Applying atom inclusion logic: {inclusion_logics}')
+        funcs = [parse_filter_expression(e) for e in inclusion_logics]
+        keep_atoms = [a for a in self.data if any(f(a) for f in funcs)]
+        if not keep_atoms:
+            raise PestiferBuildError(f'source.include {inclusion_logics} matches no atom of the source structure')
+        logger.debug(f'Keeping {len(keep_atoms)} atoms.')
+        self.data = keep_atoms
+        return total_atom_count - len(keep_atoms)
 
     def apply_exclusion_logics(self, exclusion_logics: list[str] = []) -> int:
         if len(exclusion_logics) == 0:

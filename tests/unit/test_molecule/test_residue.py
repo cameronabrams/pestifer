@@ -646,3 +646,27 @@ class TestResidueList(unittest.TestCase):
         self.assertEqual(len(rl), 4)
         rl.apply_insertions(ilist)
         self.assertEqual(len(rl), 7)
+
+class TestResiduePlaceholderInclusionLogics(unittest.TestCase):
+    """Missing residues are filtered by the union of the include expressions, and the count is real."""
+
+    @staticmethod
+    def _missing():
+        return ResiduePlaceholderList([
+            ResiduePlaceholder(resname='ALA', resid=ResID(1), chainID='A', resolved=False, segtype='UNSET', segname='A'),
+            ResiduePlaceholder(resname='GLY', resid=ResID(2), chainID='A', resolved=False, segtype='UNSET', segname='A'),
+            ResiduePlaceholder(resname='ALA', resid=ResID(1), chainID='B', resolved=False, segtype='UNSET', segname='B'),
+            ResiduePlaceholder(resname='SER', resid=ResID(1), chainID='C', resolved=False, segtype='UNSET', segname='C'),
+        ])
+
+    def test_overlapping_expressions_keep_each_residue_once(self):
+        m = self._missing()
+        ignored = m.apply_inclusion_logics(["chainID == 'A'", "resname == 'ALA'"])
+        self.assertEqual([(r.chainID, r.resname) for r in m], [('A', 'ALA'), ('A', 'GLY'), ('B', 'ALA')])
+        self.assertEqual(ignored, 1)
+
+    def test_include_matching_no_missing_residue_empties_the_list(self):
+        m = self._missing()
+        ignored = m.apply_inclusion_logics(["chainID == 'Z'"])
+        self.assertEqual(len(m), 0)
+        self.assertEqual(ignored, 4)

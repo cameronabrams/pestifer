@@ -432,3 +432,27 @@ class TestAtomList(unittest.TestCase):
         atom_list.apply_psf_attributes(psf_atom_list)
         self.assertEqual(atom_list[0].resname, 'ARG')
         self.assertEqual(atom_list[1].resname, 'ARG')
+
+class TestAtomInclusionLogics(unittest.TestCase):
+    """An atom matched by two include expressions is kept once; an include matching nothing is an error."""
+
+    @staticmethod
+    def _atoms():
+        def mk(serial, name, resname, chainID, resseq):
+            return Atom(serial=serial, name=name, altloc=' ', resname=resname, chainID=chainID,
+                        resid=ResID(resseq), x=0.0, y=0.0, z=0.0, occ=1.0, beta=0.0,
+                        elem=name[0], charge=' ')
+        return AtomList([mk(1, 'CA', 'ALA', 'A', 1), mk(2, 'CA', 'GLY', 'A', 2),
+                         mk(3, 'CA', 'ALA', 'B', 1), mk(4, 'CA', 'SER', 'C', 1)])
+
+    def test_overlapping_expressions_keep_each_atom_once(self):
+        atoms = self._atoms()
+        ignored = atoms.apply_inclusion_logics(["chainID == 'A'", "resname == 'ALA'"])
+        self.assertEqual([a.serial for a in atoms], [1, 2, 3])
+        self.assertEqual(ignored, 1)
+
+    def test_include_matching_nothing_raises(self):
+        from pestifer.core.errors import PestiferBuildError
+        atoms = self._atoms()
+        with self.assertRaises(PestiferBuildError):
+            atoms.apply_inclusion_logics(["chainID == 'Z'"])

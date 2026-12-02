@@ -306,20 +306,27 @@ class ResiduePlaceholderList(BaseObjList[ResiduePlaceholder]):
         """
         return cls.from_pdb(parsed)
 
-    def apply_inclusion_logics(self, inclusion_logics: list[str] = []):
-        ignored_missing_residue_count = 0
+    def apply_inclusion_logics(self, inclusion_logics: list[str] = []) -> int:
+        """
+        Keep only the missing residues that match at least one inclusion expression.
+
+        A residue matched by several expressions is kept once.  Matching none is legitimate
+        (the included chains may have no missing residues), so the result may be empty.
+
+        Returns
+        -------
+        int
+            The number of missing residues removed.
+        """
         if len(inclusion_logics) == 0:
             return 0
-        keep_missing_residues = ResiduePlaceholderList([])
-        for expression in inclusion_logics:
-            logger.debug(f'Applying inclusion logic: {expression}')
-            filter_func = parse_filter_expression(expression)
-            keep_missing_residues.extend(list(filter(filter_func, self.data)))
-        logger.debug(f'Keeping {len(keep_missing_residues)} missing residues.')
-        num_kept_missing_residues = len(keep_missing_residues)
-        if num_kept_missing_residues > 0:
-            self.data = keep_missing_residues
-        return ignored_missing_residue_count
+        total = len(self.data)
+        logger.debug(f'Applying inclusion logic: {inclusion_logics}')
+        funcs = [parse_filter_expression(e) for e in inclusion_logics]
+        keep = [r for r in self.data if any(f(r) for f in funcs)]
+        logger.debug(f'Keeping {len(keep)} missing residues.')
+        self.data = keep
+        return total - len(keep)
 
     def apply_exclusion_logics(self, exclusion_logics: list[str] = []) -> int:
         if len(exclusion_logics) == 0:
