@@ -184,6 +184,9 @@ class Segment(BaseObj):
         parent_residues = self.residues[:r2i]
         assert daughter_residues[0] is self.residues[r2i]
         self.residues = parent_residues
+        # the parent's subsegments still describe the uncleaved chain; recompute them with the
+        # same rule the protein constructor uses, so no interval reaches past the cut
+        self.subsegments = self.residues.state_bounds(lambda x: 'RESOLVED' if x.resolved else 'MISSING')
         # this set_chainID call must act DEEPLY on structures in the list items
         # that have chainID attributes AND we have to revisit all links!
         daughter_residues.set(chainID=daughter_chainID)

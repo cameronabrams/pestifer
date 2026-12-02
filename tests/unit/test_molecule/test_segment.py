@@ -78,6 +78,19 @@ class TestSegment(unittest.TestCase):
         logger.debug(f"Cleaved segment resid: {cleaved_segment.residues[0].resid}")
         self.assertEqual(cleaved_segment.residues[0].resid, ResID(102))
 
+    def test_segment_cleave_recomputes_parent_subsegments(self):
+        def res(n, resolved):
+            r = Residue(ResiduePlaceholder(chainID='A', resid=ResID(n), resname='ALA', segtype='protein',
+                                           segname='A', resolved=resolved))
+            r.resolved = resolved
+            return r
+        residues = ResidueList([res(100, True), res(101, True), res(102, False), res(103, True)])
+        segment = Segment(residues)
+        self.assertEqual([(s.state, list(s.bounds)) for s in segment.subsegments],
+                         [('RESOLVED', [0, 1]), ('MISSING', [2, 2]), ('RESOLVED', [3, 3])])
+        segment.cleave(CleavageSite('A:101-102'), 'B')
+        self.assertEqual([(s.state, list(s.bounds)) for s in segment.subsegments], [('RESOLVED', [0, 1])])
+
 class TestSegmentList(unittest.TestCase):
     
     def test_segment_list_creation(self):
