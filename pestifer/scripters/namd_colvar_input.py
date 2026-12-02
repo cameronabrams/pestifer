@@ -25,7 +25,7 @@ def _scalar_force_constant(k, biasname):
         k = k[0]
     return k
 
-class NAMDColvarInputScripter(GenericScripter):  # TODO: refactor as a JSONScripter
+class NAMDColvarInputScripter(GenericScripter):
 
     def __init__(self, *args, **kwargs):
         """
