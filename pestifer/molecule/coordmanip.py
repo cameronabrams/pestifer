@@ -414,7 +414,8 @@ class CoordManipulator:
     def apply_crot(self, crot, chainIDmap=None):
         """Apply a :class:`~pestifer.objs.crot.Crot` internal-coordinate rotation (PHI/PSI/OMEGA/
         CHI1/CHI2 via bond rotation, ALPHA via fold_alpha), remapping the chain through
-        ``chainIDmap`` for biological-assembly images."""
+        ``chainIDmap`` for biological-assembly images.  GLYCAN_PENDANT rotates everything
+        bonded downstream of atom j about the i-j bond (see :meth:`_glycan_pendant`)."""
         chain = (chainIDmap or {}).get(crot.chainID, crot.chainID)
         angle = crot.angle
         if angle in ('PHI', 'PSI', 'OMEGA'):
@@ -430,10 +431,53 @@ class CoordManipulator:
             re = self._residue_of(chain, crot.resid2)
             rt = self._residue_of(chain, crot.resid3)
             self._fold_alpha(rb, re, rt)
+        elif angle == 'GLYCAN_PENDANT':
+            self._glycan_pendant(chain, crot.residi, crot.atomi, crot.residj, crot.atomj, crot.degrees)
         elif angle == 'ANGLEIJK':
             raise CoordManipulateError('ANGLEIJK is deprecated; use a transrot AXISANGLE instead')
         else:
             raise CoordManipulateError(f'crot angle {angle!r} is not supported on the numpy path')
+
+    #: largest pendant group a GLYCAN_PENDANT rotation will move (crot.tcl ``rotate_pendant``)
+    _PENDANT_MAXSIZE = 1000
+
+    def _glycan_pendant(self, chain, resid_i, atom_i, resid_j, atom_j, deg):
+        """Rotate the pendant group downstream of atom j about the bond i->j by ``deg`` degrees
+        -- the numpy port of crot.tcl ``glycan_pendant_rotate`` / ``rotate_pendant``.
+
+        Atoms are found by chain, resid and name; the pendant set is grown over the PSF bonds
+        from j's partners other than i, never crossing i or j (j sits on the axis).  Rotation is
+        about the axis from i to j (VMD ``trans bond i j``).  Refused when the atoms are not
+        bonded, when j has nothing downstream, or when the set exceeds ``_PENDANT_MAXSIZE`` atoms
+        (then j is not the root of a pendant group)."""
+        from .graft_geom import pendant_indices
+        if self._psf is None:
+            raise CoordManipulateError('GLYCAN_PENDANT needs bonds, and this structure has no psf')
+        self._residue_index()
+        names = self._names
+
+        def atom_index(resid, name):
+            want = resid if isinstance(resid, ResID) else ResID(resid)
+            hits = [k for k, a in enumerate(self.atoms.data)
+                    if a.chainID == chain and a.resid == want and names[k] == name]
+            if not hits:
+                raise CoordManipulateError(f'GLYCAN_PENDANT: atom {chain}:{want.resid}:{name} not found')
+            return hits[0]
+
+        i, j = atom_index(resid_i, atom_i), atom_index(resid_j, atom_j)
+        adj = [set(n) for n in self._adjacency()]
+        if j not in adj[i]:
+            raise CoordManipulateError(f'GLYCAN_PENDANT: {atom_i} and {atom_j} are not bonded')
+        pend = pendant_indices(adj, i, j)
+        if not pend:
+            raise CoordManipulateError(f'GLYCAN_PENDANT: {atom_j} has no pendant group to rotate')
+        if len(pend) > self._PENDANT_MAXSIZE:
+            raise CoordManipulateError(f'GLYCAN_PENDANT: pendant group of {atom_j} is too large '
+                                       f'({len(pend)} > {self._PENDANT_MAXSIZE} atoms)')
+        coords = self.coords
+        idx = np.array(sorted(pend))
+        coords[idx] = rotate_points_about_axis(coords[idx], coords[i], coords[j] - coords[i], deg)
+        self.coords = coords
 
     def _brot(self, r0, r1, angle_name, rot, deg):
         """Rotate the moving set about the backbone (or chi) bond by ``deg`` degrees -- the numpy
