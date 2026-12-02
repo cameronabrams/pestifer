@@ -25,8 +25,8 @@ class NAMDxstParser(LogParser):
 
     Parameters
     ----------
-    filename : str
-        The path to the NAMD xst file to parse.
+    basename : str
+        The basename of the NAMD xst file to parse; the file read is ``<basename>.xst``.
     """
     def __init__(self, basename: str = 'namd-xstparser'):
         self.basename = basename
@@ -37,7 +37,8 @@ class NAMDxstParser(LogParser):
     @classmethod
     def from_file(cls, basename: str = 'namd-xstparser'):
         """
-        Generate a NAMDxst instance from an existing NAMD xst file.
+        Generate a NAMDxstParser instance from an existing NAMD xst file, ``<basename>.xst``.
+        Returns None if that file does not exist.
         """
         logger.debug(f'Creating {cls.__name__} from {basename}')
         instance = cls(basename)
@@ -138,17 +139,19 @@ class NAMDLogParser(LogParser):
     @classmethod
     def from_file(cls, filename: Path | str, passfilter: list[str] = []):
         """
-        Create a NAMDLog instance from an existing NAMD log file.
-        
+        Create a NAMDLogParser instance from an existing NAMD log file.
+
         Parameters
         ----------
         filename : str
             The path to the NAMD log file to read.
-        
+        passfilter : list
+            If given, only lines containing at least one of these strings are processed.
+
         Returns
         -------
-        NAMDLog
-            An instance of NAMDLog with the data from the specified file.
+        NAMDLogParser
+            An instance of NAMDLogParser with the data from the specified file.
         """
         logger.debug(f'Creating {cls.__name__} from {filename}')
         instance = cls()
@@ -160,13 +163,13 @@ class NAMDLogParser(LogParser):
 
     def static(self, filename: Path | str, passfilter: list[str] = []):
         """
-        Initialize the NAMDLog from an existing, static file.
-        
+        Initialize the NAMDLogParser from an existing, static file.
+
         Parameters
         ----------
         filename : str
             The path to the NAMD log file to read.
-        filter : list
+        passfilter : list
             A list of strings to filter the lines in the log file. Only lines containing these strings will be processed.
         """
         logger.debug(f'Initiating {self.__class__.__name__} from {filename}')
@@ -352,16 +355,11 @@ class NAMDLogParser(LogParser):
             tokens[i] = float(tokens[i])
         this_col = tokens[1:]
         pressure_series = {'TS': TS}
-        # depth_series = {'TS': TS}
         pressure_series.update({k: v for k, v in zip([f"{'xyz'[i % 3]}_{(i//3)}" for i in range(len(this_col))], this_col)})
-        # depth_series.update(   {k: v for k, v in zip(range(len(this_col)//3), [(i+0.5)*slab_thickness for i in range(len(this_col)//3)])})
         if 'number_of_pressure_slabs' not in self.metadata:
             self.metadata['number_of_pressure_slabs'] = len(this_col)
         if 'pressureprofile' not in self.time_series_data:
             self.time_series_data['pressureprofile'] = []
-        # if 'depthprofile' not in self.time_series_data:
-        #     self.time_series_data['depthprofile'] = []
-        # self.time_series_data['depthprofile'].append(depth_series)
         self.time_series_data['pressureprofile'].append(pressure_series)
 
     def process_wallclock_line(self, line: str):
@@ -628,12 +626,6 @@ class NAMDLogParser(LogParser):
                 self.dataframes['energy']['DENSITY'] = (
                     AMU_PER_A3_TO_G_PER_CC * self.metadata['total_mass'] / self.dataframes['energy']['VOLUME'])
             self.dataframes['energy']['dt_fs'] = self.metadata.get('timestep', 1.0)
-        # convert the integer slab index column headings in the pressure profile dataframe to floating point z-coordinates using metadata['slab_thickness']
-        # if 'pressureprofile' in self.dataframes:
-        #     if 'number_of_pressure_slabs' in self.metadata and 'slab_thickness' in self.metadata:
-        #         slab_thickness = self.metadata['slab_thickness']
-        #         number_of_pressure_slabs = self.metadata['number_of_pressure_slabs']
-        #         z_coords = [(i + 0.5) * slab_thickness for i in range(number_of_pressure_slabs)]
         # If we did not find the first time step, infer it from the energy log
         if 'first_timestep' not in self.metadata:
             if 'energy' in self.dataframes:

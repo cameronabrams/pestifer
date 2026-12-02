@@ -149,10 +149,6 @@ def render_bib(records):
     return '\n'.join(lines)
 
 
-def _citation_keys(records):
-    return [c.key or _slug(c.subject) for c in collect_citations(records)]
-
-
 def render_tex(records):
     """``methods.tex`` -- a fragment, no preamble, ``\\input``-able into a manuscript."""
     n = len(records)

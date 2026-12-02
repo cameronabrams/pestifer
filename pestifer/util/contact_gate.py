@@ -31,7 +31,7 @@ perfectly good one -- already sits at 1.8 A, so a 1.8 A threshold has no margin 
 would refuse builds that go on to work.  (The first draft of this module used 1.8, calibrated
 on the membrane alone.)  The default is therefore **1.2 A**: 0.6 A below the closest legitimate
 contact observed, and far above the sub-angstrom overlaps that actually diverge -- the synthetic
-control, one atom displaced to 0.5 A from an unbonded neighbour, is still caught.
+control, one atom displaced to 0.5 A from an unbonded neighbor, is still caught.
 
 Three structures is a thin corpus next to the 63 real builds that validated
 ``_verify_params_cover_psf`` before it was allowed to raise.  If this gate ever refuses a build

@@ -23,14 +23,12 @@ from .psfremark import PSFRemark, PSFRemarkList, PSFSegmentRemark, PSFSegmentRem
 from .psftopoelement import LineList
 from .psfpatch import PSFDISUPatch, PSFLinkPatch
 
-from ..molecule.residue import Residue, ResidueList
+from ..molecule.residue import ResidueList
 
 from ..objs.link import Link, LinkList
 from ..objs.patch import Patch, PatchList
 from ..objs.resid import ResID
 from ..objs.ssbond import SSBond, SSBondList
-
-from ..util.spinner_wrapper import with_spinner
 
 logger = logging.getLogger(__name__)
 

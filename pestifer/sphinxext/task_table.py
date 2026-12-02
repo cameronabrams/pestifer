@@ -184,7 +184,6 @@ def _single_task_details(name: str, specs: dict) -> str:
         return _terminate_details(specs)
     if name == 'continuation':
         psf = (specs or {}).get('psf', '')
-        pdb = (specs or {}).get('pdb', '')
         return f'from {psf}' if psf else '—'
     if name == 'validate':
         n = len((specs or {}).get('tests', []))

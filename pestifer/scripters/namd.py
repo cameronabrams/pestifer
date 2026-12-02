@@ -12,7 +12,7 @@ from ..charmmff.psf_param_check import check_psf_parameters, format_missing, sub
 from ..core.command import Command
 from ..core.errors import PestiferBuildError
 from ..util.provenance import stamp as provenance_stamp
-from ..logparsers import NAMDLogParser, NAMDxstParser
+from ..logparsers import NAMDLogParser
 from ..psfutil.psfcontents import PSFContents
 from ..util.progress import NAMDProgress
 
@@ -516,7 +516,6 @@ class NAMDScripter(TcLScripter):
             self._stage_params_to_local_scratch()
         self.logname = f'{self.basename}.log'
         self.logparser = NAMDLogParser(basename=self.basename)
-        self.logparser.auxparser = NAMDxstParser(basename=f'{self.basename}')
         progress_struct = None
         if self.progress:
             progress_struct = NAMDProgress()

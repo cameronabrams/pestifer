@@ -29,7 +29,7 @@ to guess which parts are "standard CCD":
 - **They generate many closures, but do not select among them.** At journal p. 969 they
   close one 12-residue loop 500 times from the same conformation, and 500 more from different
   starting conformations, to see how the resulting RMS values distribute. That is analysis of
-  the closure's behaviour, not a way to pick a winner.
+  the closure's behavior, not a way to pick a winner.
 - **Choosing the fewest-clash candidate is ours.** The paper is explicit that it does not do
   this -- journal p. 971: "The procedure as described here does not have any steric bump checks
   or internal energy evaluations of any kind, other than the Ramachandran probabilities."  So

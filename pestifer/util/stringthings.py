@@ -9,7 +9,6 @@ import os
 import re
 import subprocess
 import shutil
-import sys
 
 import pandas as pd
 
@@ -136,7 +135,7 @@ def _discover_charmmff_version() -> str:
         )
         if not version_dirs:
             return 'unknown'
-        # Convert keys like 'jul24' -> 'July 2024', 'feb26' -> 'Feb 2026'
+        # Convert keys like 'jul24' -> 'July 2024', 'feb26' -> 'February 2026'
         month_map = {
             'jan': 'January', 'feb': 'February', 'mar': 'March', 'apr': 'April',
             'may': 'May', 'jun': 'June', 'jul': 'July', 'aug': 'August',
@@ -302,7 +301,6 @@ class ByteCollector:
                                         lines[i] = f'#SBATCH --{svarname}={varvalue}'
                             elif tokens[1].startswith('-'):
                                 svarname = tokens[1][1:]
-                                svarvalue = tokens[2]
                                 if svarname == varname:
                                     lines[i] = f'#SBATCH -{svarname} {varvalue}'
         self.byte_collector = end.join(lines)
@@ -496,29 +494,6 @@ class FileCollector(UserList):
                         stderr=subprocess.PIPE)
         logger.debug(f'generated tarball {basename}.{preferred_extension}')
 
-def oxford(a_list: list[str], conjunction: str = 'or') -> str | None:
-    """ 
-    Obey the Oxford comma when ending a list with a conjunction
-
-    Parameters
-    ----------
-    a_list: list of str
-        The list of items to join.
-    conjunction: str, optional
-        The conjunction to use when joining the list. Defaults to 'or'.
-
-    Returns
-    -------
-    str: The Oxford-compliant string representation of the list.
-    """
-    if not a_list: return None
-    if len(a_list) == 1:
-        return a_list[0]
-    elif len(a_list) == 2:
-        return f'{a_list[0]} {conjunction} {a_list[1]}'
-    else:
-        return ", ".join(a_list[:-1]) + f', {conjunction} {a_list[-1]}'
-
 def linesplit(line: str, cchar: str = '!') -> tuple[str, str]:
     """
     Splits a line at the first occurrence of the character ``cchar``.
@@ -529,23 +504,6 @@ def linesplit(line: str, cchar: str = '!') -> tuple[str, str]:
     if idx == 0:
         return '', line[1:]
     return line[:idx], line[idx+1:]
-
-def striplist(L: list[str]) -> list[str]:
-    """
-    Strips whitespace from each item in a list and removes empty strings.
-
-    Parameters
-    ----------
-    L: list of str
-        The list of strings to be stripped.
-    Returns
-    -------
-    list of str: A new list with whitespace stripped from each item and empty strings removed.
-    """
-    l = [x.strip() for x in L]
-    while '' in l:
-        l.remove('')
-    return l
 
 def to_latex_math(s: str) -> str:
     """
@@ -594,45 +552,6 @@ def example_footer(author_name: str = '', author_email: str = '') -> str:
         <p>Example author: {author_name} &nbsp;&nbsp;&nbsp; Contact: <a href="mailto:{author_email}">{author_email}</a></p>
     </div>"""
     return footer
-
-def raise_clean(ErrorInstance: Exception):
-    """
-    Raises an error with a clean message showing no traceback.
-
-    Parameters
-    ----------
-    ErrorInstance: Exception instance
-        The exception instance to raise.
-    """
-    try:
-        raise ErrorInstance
-    except ErrorInstance.__class__ as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
-
-# def special_update(dict, key, val, mode='strict'):
-#     """
-#     Special update function for dictionaries with different modes.
-
-#     Parameters
-#     ----------
-#     dict: dict
-#         The dictionary to update.
-#     key: str
-#         The key to update.
-#     val: any
-#         The value to set.
-#     mode: str, optional
-#         The mode of the update. Can be 'strict' or 'permissive'. Defaults to 'strict'.
-
-#     Raises
-#     ------
-#     KeyError
-#         If the mode is 'strict' and the key already exists.
-#     """
-#     if mode == 'strict' and key in dict:
-#         raise KeyError(f'Key {key} already exists in dictionary.')
-#     dict[key] = val
 
 def plu(n: int, singform: str = '', plurform: str = 's') -> str:
     """

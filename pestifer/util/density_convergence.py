@@ -357,7 +357,7 @@ def psf_contains_water(psf_path) -> bool:
     a solvated state is covered too.
 
     Best effort: **False when it cannot tell**, for any reason at all.  That is the safe default
-    rather than the tidy one -- False means "go ahead and solvate", which is the behaviour that
+    rather than the tidy one -- False means "go ahead and solvate", which is the behavior that
     existed before this check, so an unreadable PSF degrades to the old path instead of silently
     skipping a solvate the build actually needed.
     """

@@ -50,12 +50,6 @@ def countTime(fn):
         return result
     return measure_time
 
-def hms(seconds: float) -> str:
-    seconds = int(round(seconds))
-    h, rem = divmod(seconds, 3600)
-    m, s = divmod(rem, 60)
-    return f"{h:02d}:{m:02d}:{s:02d}"
-
 def hmsf(seconds: float, precision: int = 3) -> str:
     """Return HH:MM:SS.sss with seconds as float (no 24h wrap)."""
     sign = "-" if seconds < 0 else ""
@@ -119,7 +113,7 @@ def cell_to_xsc(box: np.ndarray, orig: np.ndarray, xsc: Path | str):
         The path to the NAMD extended system configuration file to be written.
     """
     with open(xsc,'w') as f:
-        f.write('# NAMD extended system configuration output filewritten by pestifer\n')
+        f.write('# NAMD extended system configuration output file written by pestifer\n')
         f.write('#$LABELS step a_x a_y a_z b_x b_y b_z c_x c_y c_z o_x o_y o_z\n')
         f.write(f'0 {" ".join([f"{_:.6f}" for _ in box.reshape((9,)).tolist()])} {" ".join([f"{_:.6f}" for _ in orig])}\n')
 
@@ -147,38 +141,6 @@ def is_periodic(xsc: Path | str):
         check = all([x in specfields for x in reqdfieldlabels])
         return check
     return False
-
-# def special_update(dict1: dict, dict2: dict):
-#     """
-#     Update dict1 with values from dict2 in a "special" way so that
-#     any list values are appended rather than overwritten
-
-#     Parameters
-#     ----------
-#     dict1: dict
-#         The dictionary to be updated.
-#     dict2: dict
-#         The dictionary with values to update dict1 with.
-
-#     Returns
-#     -------
-#     dict
-#         The updated dictionary dict1 with values from dict2 merged in.
-#     """
-#     for k, v in dict2.items():
-#         ov = dict1.get(k, None)
-#         if not ov:
-#             dict1[k] = v
-#         else:
-#             if type(v) == list and type(ov) == list:
-#                 for nv in v:
-#                     if not nv in ov:
-#                         ov.append(nv)
-#             elif type(v) == dict and type(ov) == dict:
-#                 ov.update(v)
-#             else:
-#                 dict1[k] = v  # overwrite
-#     return dict1
 
 def protect_str_arg(arg: str | None):
     """
@@ -238,106 +200,6 @@ def reduce_intlist(L: list[int]) -> str:
             out.append(f'{a} to {b}')
     return ' '.join(out)
 
-# def inspect_package_dir(dirname, key=' ', use_yaml_headers_as_keys=False):
-#     """
-#     Returns the dictionary of names:classes for classes
-#     defined in the given package directory.
-#     Optionally, if key is given a value, the function returns
-#     two lists: the first comprises classes that do NOT have
-#     the key in their names and the second comprises the classes
-#     that DO.
-    
-#     Class names are used as keys in the dictionaries that are 
-#     returned, unless use_yaml_headers_as_keys is True; in that
-#     case, the string class attribute yaml_header (if the class
-#     defines one) is used as the key.
-    
-#     Parameters
-#     ----------
-#     dirname : str
-#         The directory containing the package modules to inspect.
-#     key : str, optional
-#         A string to filter class names. If provided, the function will return two dictionaries: one
-#         with classes that do not contain the key in their names, and another with classes that do.
-#         Default is a single space (' '), which means no filtering.
-#     use_yaml_headers_as_keys : bool, optional
-#         If True, the function will use the `yaml_header` attribute of the classes as keys in the returned dictionaries.
-#         If False, the class names will be used as keys. Default is False.
-        
-#     Returns
-#     -------
-#     tuple
-#         A tuple containing two dictionaries:
-
-#         - The first dictionary contains class names (or `yaml_header` if `use_yaml_headers_as_keys` is True) as keys and the corresponding classes as values.
-#         - The second dictionary contains class names (or `yaml_header` if `use_yaml_headers_as_keys` is True) as keys and the corresponding classes as values, filtered by the presence of the `key` string in their names.
-#     """
-#     modules=glob.glob(f'{dirname}/*.py')
-#     packagename=os.path.split(dirname)[-1]
-#     for om in modules:
-#         if '__init__' in om:
-#             modules.remove(om)
-#             break
-#     obj_classes,objlist_classes={},{}
-#     for om in modules:
-#         modname=os.path.splitext(os.path.basename(om))[0]
-#         x,y=inspect_classes(f'pestifer.{packagename}.{modname}',key=key,use_yaml_headers_as_keys=use_yaml_headers_as_keys)
-#         obj_classes.update(x)
-#         objlist_classes.update(y)
-#     return obj_classes,objlist_classes
-
-# def inspect_classes(module,key=' ',use_yaml_headers_as_keys=False):
-#     """
-#     Returns the dictionary of names:classes for classes
-#     defined in the given module
-
-#     Parameters
-#     ----------
-#     module : str
-#         The name of the module to inspect.
-#     key : str, optional
-#         A string to filter class names. If provided, the function will return two dictionaries: one
-#         with classes that do not contain the key in their names, and another with classes that do.
-#         Default is a single space (' '), which means no filtering.
-#     use_yaml_headers_as_keys : bool, optional
-#         If True, the function will use the `yaml_header` attribute of the classes as keys in the returned dictionaries.
-#         If False, the class names will be used as keys. Default is False.
-
-#     Returns
-#     -------
-#     tuple
-#         A tuple containing two dictionaries:
-
-#         - The first dictionary contains class names (or `yaml_header` if `use_yaml_headers_as_keys` is True) as keys and the corresponding classes as values.
-#         - The second dictionary contains class names (or `yaml_header` if `use_yaml_headers_as_keys` is True) as keys and the corresponding classes as values, filtered by the presence of the `key` string in their names.
-#     """
-#     importlib.import_module(module)
-#     if key!=' ':
-#         nonkey_classes={}
-#         for name,cls in inspect.getmembers(sys.modules[module], lambda x: inspect.isclass(x) and (x.__module__==module) and key not in x.__name__):
-#             if use_yaml_headers_as_keys and hasattr(cls,'_yaml_header'):
-#                 nkey=cls._yaml_header
-#             else:
-#                 nkey=name
-#             nonkey_classes[nkey]=cls
-#         key_classes={}
-#         for name,cls in inspect.getmembers(sys.modules[module], lambda x: inspect.isclass(x) and (x.__module__==module) and key in x.__name__):
-#             if use_yaml_headers_as_keys and hasattr(cls,'_yaml_header'):
-#                 nkey=cls._yaml_header
-#             else:
-#                 nkey=name
-#             key_classes[nkey]=cls
-#         return nonkey_classes,key_classes
-#     else:
-#         classes={}
-#         for name,cls in inspect.getmembers(sys.modules[module], lambda x: inspect.isclass(x) and (x.__module__==module)):
-#             if use_yaml_headers_as_keys and hasattr(cls,'_yaml_header'):
-#                 nkey=cls._yaml_header
-#             else:
-#                 nkey=name
-#             classes[nkey]=cls
-#         return classes,{}
-
 def replace(data: list | dict, match: str, repl: str) -> None:
     """
     Recursive value search-and-replace; data is either list or dictionary; nesting is ok
@@ -383,61 +245,18 @@ def flatten(current: dict, key: str, result: dict) -> dict:
 
 def write_residue_map(the_map: dict, filename: str) -> None:
     """
-    Writes a flattened map of residue objects to a file.
-    The map is flattened such that each key is a dot-separated string representing the path to the value,
-    and the values are the attributes of the residue objects specified by ``valkeys``.
-    
+    Writes a residue map to a file, one ``key,value`` line per entry.
+
     Parameters
     ----------
     the_map : dict
-        A dictionary where keys are strings of the form <chainID>:<resid> as labelled in a CIF file, and values are strings of the form <chainID>:<resid> as labelled by the "auth" attributes.
+        A dictionary where keys are strings of the form <chainID>:<resid> as labeled in a CIF file, and values are strings of the form <chainID>:<resid> as labeled by the "auth" attributes.
     filename : str
-        The name of the file to which the flattened map will be written.
-    valkeys : list of str, optional
-        A list of attribute names to be extracted from the residue objects. Default is [``chainID``, ``resid``].
+        The name of the file to which the map will be written.
     """
     with open(filename, 'w') as f:
         for k, v in the_map.items():
             f.write(f'{k},{v}\n')
-
-def tarball_walk(tar):
-    """
-    Simulates os.walk() for tarball contents. (chatgpt)
-
-    Parameters
-    ----------
-    tar : tarfile.TarFile
-        A tarfile object representing the tarball to walk through.
-
-    Yields
-    ------
-    tuple
-        A tuple containing the directory path, a list of subdirectories, and a list of files
-        in the current directory.
-    """
-    # This will hold the current directory and all its subdirectories and files
-    directories = {}
-
-    # Get all members (files and directories)
-    for member in tar.getmembers():
-        # Split the member's name into parts, treating '/' as directory separator
-        parts = member.name.split('/')
-        
-        # Reconstruct directory structure by iterating over parts
-        for i in range(1, len(parts)):
-            dir_path = '/'.join(parts[:i])  # Get the directory path
-            if dir_path not in directories:
-                directories[dir_path] = []
-
-        # Store the file under its directory
-        dir_path = '/'.join(parts[:-1])  # Get the directory of the current file
-        if dir_path not in directories:
-            directories[dir_path] = []
-        directories[dir_path].append(parts[-1])  # Add the file itself
-
-    # Now iterate over directories and their files, similar to os.walk
-    for dir_path, files in directories.items():
-        yield dir_path, [], files
 
 def remove_argument(parser: ArgumentParser, name_or_flag: str):
     """Remove an argument by its dest name or option string."""
