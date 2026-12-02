@@ -9,10 +9,10 @@ It identifies configurations where a ring is pierced by a bond and resolves each
 - a **glycan** ring speared by a **protein side chain** is cleared by rotating the *glycan branch
   carrying the pierced ring* off the side chain (the glycan is the model-built partner, so it moves
   first); failing that, the piercing **side chain** itself is rotated about its chi bonds;
-- a pierced **lipid** ring deletes a segment, chosen by ``delete``: ``piercee``, ``piercer``, ``both`` (the piercee plus the piercer when it too is a lipid, for inter-threaded lipids), or ``none`` (report and stop);
+- a pierced **lipid** ring is first rotated, spun or slid free; only one that no move clears deletes a segment, chosen by ``delete``: ``piercee``, ``piercer``, ``both`` (the piercee plus the piercer when it too is a lipid, for inter-threaded lipids), or ``none`` (report and stop, the default);
 - anything that no available rotation clears stops the build with the residue named.
 
-Which segtypes are checked is set by ``segtypes`` (there is no default, so it must be given explicitly).
+Which segtypes are checked is set by ``segtypes`` (default ``[lipid, glycan, protein]``).
 Usage is described in the :ref:`config_ref tasks ring_check` documentation.
 """
 import glob
@@ -107,7 +107,7 @@ class RingCheckTask(BaseTask):
 
     def do(self):
         state: StateArtifacts = self.get_current_artifact('state')
-        cutoff: float = self.specs.get('cutoff', 3.5)
+        cutoff: float = self.specs.get('cutoff', 4.0)   # the schema default
         segtypes: list = self.specs.get('segtypes', []) or []
         delete_these: str = self.specs.get('delete', 'none')   # the schema default
         max_ring_size: int = self.specs.get('max_ring_size', 7)
@@ -387,7 +387,7 @@ class RingCheckTask(BaseTask):
     def _cleanup_declash_scratch(self):
         """Remove the transient files written during rotation resolution: the per-candidate
         trial PDBs (``<taskname>-declash-<seg>-<resid>-chi{1,2}_<deg>.pdb`` and
-        ``...-glycan.pdb``) and the VMD gen scripts/logs (``...-gen.tcl``/``...-gen.log``).
+        ``...-glycan.pdb``), and any other ``<taskname>-declash-*`` scratch.
         The accepted pose has already been copied to the registered ``<basename>.pdb``
         artifact, so all of these are scratch."""
         for f in glob.glob(f'{self.taskname}-declash-*'):

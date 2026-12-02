@@ -361,7 +361,7 @@ class TestDetectorArguments(_DoCase):
 
     def test_the_defaults_are_the_documented_ones(self):
         self._run([])
-        self.assertEqual(self.checks[0]['cutoff'], 3.5)
+        self.assertEqual(self.checks[0]['cutoff'], 4.0)   # base.yaml ring_check.cutoff
         self.assertEqual(self.checks[0]['max_ring_size'], 7)
 
     def test_the_requested_segtypes_reach_the_detector(self):
