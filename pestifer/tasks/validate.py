@@ -267,10 +267,16 @@ class ValidateTask(VMDTask):
         # here we insert the commands to extract values of desired variables
         vt.writescript()
         self.register(self.basename, key = 'tcl', artifact_type=VMDScriptArtifact)
-        vt.runscript()
+        script_result = vt.runscript()
         log_artifact = self.register(self.basename, key='log', artifact_type=VMDLogFileArtifact)
+        if script_result != 0:
+            logger.error(f'{self.taskname}: the validation script failed (code {script_result}); '
+                         f'see {log_artifact.name}')
+            self.extra_message = 'validation script failed'
+            return script_result
         self.log = VMDLogParser.from_file(log_artifact.name)
         results = self.log.collect_validation_results()
+        ntests = len(self.attribute_tests) + len(self.connection_tests) + len(self.residue_tests)
         npass = 0
         nfail = 0
         if not results:
@@ -282,5 +288,11 @@ class ValidateTask(VMDTask):
             self.register(dict(npass=npass, nfail=nfail), key='validation_results')
             logger.debug(f'Validation results: \x1b[32m\x1b[1m{npass} passing\x1b[0m, \x1b[31m\x1b[1m{nfail} failing\x1b[0m>')
             self.extra_message = f"\x1b[32m\x1b[1mpass: {npass}\x1b[0m, \x1b[31m\x1b[1mfail: {nfail}\x1b[0m"
-        # here we would parse the resulting log file
+        if npass + nfail < ntests:
+            # every test writes exactly one PASS or FAIL line; a missing one is a test that did not
+            # run, and "nothing failed" must not be reported for a check nobody made
+            logger.error(f'{self.taskname}: {ntests} test(s) requested but only {npass + nfail} '
+                         f'reported a result; see {log_artifact.name}')
+            self.extra_message = f'{ntests - npass - nfail} of {ntests} test(s) reported no result'
+            return max(nfail, 1)
         return nfail
