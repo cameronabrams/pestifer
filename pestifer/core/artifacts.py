@@ -371,7 +371,7 @@ class ArtifactDict(Artifact):
     
     def pop(self, key, default = None) -> Artifact:
         """
-        Remove and return an arbitrary artifact from the dictionary.
+        Remove and return the artifact under ``key``, or ``default`` if there is none.
         """
         return self.data.pop(key, default)
 
@@ -518,17 +518,18 @@ class FileArtifact(Artifact, ABC):
 
     def diff(self, other: FileArtifact | Path) -> str:
         """
-        Compare this file artifact with another for equality.
+        Unified diff of this file artifact against another (or a path).
 
         Parameters
         ----------
-        other : FileArtifact
-            The other file artifact to compare against.
+        other : FileArtifact or Path
+            The file to compare against.
 
         Returns
         -------
-        bool
-            True if the artifacts are equal, False otherwise.
+        str
+            The unified diff, empty when the files are identical, or a message when the files
+            cannot be compared (binary, or not pytestable).  :meth:`compare` turns this into a bool.
         """
         if self.mime_type == 'application/octet-stream':
             return f'Cannot compare binary files' # only compare text files

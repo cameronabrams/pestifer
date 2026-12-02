@@ -653,8 +653,8 @@ class BaseObjList(UserList[T], Generic[T], metaclass=GenericListMeta):
 
         Returns
         -------
-        BaseObjList
-            A new BaseObjList containing only the objects for which func returned True.
+        list[int]
+            The indices of the items for which ``func`` returned True.
         """
         return [i for i, item in enumerate(self.data) if func(item)]
 

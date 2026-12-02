@@ -476,14 +476,16 @@ class ExampleManager:
             The short name of the example to update (without extension).
         title : str
             A title of the example; overrides value of 'title' in the <name>.yaml if it exists.
-        pdbID : str
-            The PDB ID (or Alphafold ID) associated with the example; overrides value of 'id' or 'alphafold' in the <name>.yaml if it exists.
+        db_id : str
+            The PDB ID (or UniProt accession, for an AlphaFold model) associated with the example; overrides value of 'id' or 'alphafold' in the <name>.yaml if it exists.
         author_name : str
             The name of the author of the example; overrides the name in the # Author line of <name>.yaml if it exists.
         author_email : str
             The email of the author of the example; overrides the email in the # Author line of <name>.yaml if it exists.
-        companion_files : list, optional
-            A list of companion files associated with the example; defaults to an empty list.
+        auxiliary_inputs : list, optional
+            Auxiliary input files to add to the example's inputs.
+        outputs : list, optional
+            Output files to add to the example.
         skip_sphinx : bool, optional
             If True, skip updating the Sphinx documentation for this example.
 

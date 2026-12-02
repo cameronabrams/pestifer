@@ -182,7 +182,7 @@ class Config(Yclept):
         Parameters
         ----------
         scripter_name : str
-            The name of the scripter to retrieve. Must be one of 'psfgen', 'namd', 'tcl', 'data', or 'vmd'.
+            The name of the scripter to retrieve: 'psfgen', 'namd', 'namd_colvar', 'tcl', 'data' or 'vmd'.
 
         Returns
         -------
