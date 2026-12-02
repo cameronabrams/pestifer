@@ -89,3 +89,38 @@ class TestSSRestraintsOptIn(unittest.TestCase):
         for specs, should_build in [({}, False), ({'enabled': False}, False),
                                     ({'enabled': True}, True), ({'sel': 'protein'}, False)]:
             self.assertEqual(bool(specs.get('enabled', False)), should_build)
+
+
+class TestMinimizeRecordsItsCycles(unittest.TestCase):
+    """A minimize runs `minimize` cycles; `nsteps` is unused there.  The outcome summed nsteps,
+    so every minimize was recorded -- and reported in the methods text -- as 2000 steps, nsteps'
+    default, whatever it ran."""
+
+    def test_recorded_steps_are_the_minimize_cycles(self):
+        import os, shutil, tempfile
+        from pestifer.core.artifacts import (PDBFileArtifact, PSFFileArtifact, StateArtifacts)
+        from pestifer.core.config import Config
+        from pestifer.core.pipeline import PipelineContext
+        from pestifer.tasks.mdtask import MDTask
+        inputs = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'inputs'))
+        config = Config().configure_new()
+        cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                shutil.copy(os.path.join(inputs, 'existing.psf'), 'sys.psf')
+                shutil.copy(os.path.join(inputs, 'existing.pdb'), 'sys.pdb')
+                task = MDTask(specs=dict(ensemble='minimize', minimize=137, temperature=310,
+                                         nsteps=2000, dcdfreq=0, xstfreq=0),
+                              taskname='md', index=0)
+                task.provision(dict(controller_index=0, pipeline=PipelineContext(),
+                                    resource_manager=config.RM, scripters=config.scripters,
+                                    namd_global_config=config['user']['namd']))
+                task.register(dict(psf=PSFFileArtifact('sys.psf'), pdb=PDBFileArtifact('sys.pdb'),
+                                   coor=None, xsc=None, vel=None),
+                              key='state', artifact_type=StateArtifacts)
+                task.next_basename()
+                task.namdrun(script_only=True)
+            finally:
+                os.chdir(cwd)
+        self.assertEqual(task.outcome['steps'], 137)

@@ -182,6 +182,13 @@ class TestBudgetAccounting(_LoopTestCase):
         self.assertGreater(sum(t.ran_chunks), 5000,
                            'inherited firsttimestep starved the run of its budget')
 
+    def test_outcome_steps_exclude_an_inherited_firsttimestep(self):
+        """outcome['steps'] once recorded the absolute step the run stopped at, so a run starting
+        at step 50,000 reported 50,000 more steps than it ran."""
+        t = _StubTask(self.tmpdir, verdicts=[(False, False), (False, True)], firsttimestep=50_000)
+        t.do()
+        self.assertEqual(t.outcome['steps'], sum(t.ran_chunks))
+
     def test_outcome_records_what_actually_ran(self):
         t = _StubTask(self.tmpdir, verdicts=[(False, False), (False, False), (False, True)])
         t.do()

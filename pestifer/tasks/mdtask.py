@@ -260,7 +260,10 @@ class MDTask(VMDTask):
         self.record_outcome(ensemble=ens, seed=seed or None,
                             temperature=float(temperature) if temperature is not None else None,
                             pressure=(float(pressure) if ens in ('npt', 'npgt') else None))
-        self.outcome['steps'] = int(self.outcome.get('steps', 0)) + int(nsteps or 0)
+        # a minimize runs specs['minimize'] cycles; nsteps is unused there (and defaults to 2000,
+        # which is what every minimize used to be recorded as)
+        ran = specs['minimize'] if ens == 'minimize' else nsteps
+        self.outcome['steps'] = int(self.outcome.get('steps', 0)) + int(ran or 0)
         self.outcome['namd_runs'] = int(self.outcome.get('namd_runs', 0)) + 1
         params['structure'] = state.psf.name
         params['coordinates'] = state.pdb.name

@@ -202,7 +202,8 @@ class ChunkedEquilibrateTask(MDTask):
         # it stopped, are decided here at run time and appear nowhere in the config.
         self.record_outcome(adaptive=True, converged=self.converged,
                             stopped_because=stop_reason, chunks=n_chunk)
-        self.outcome['steps'] = int(total_steps)
+        # steps this run took; total_steps is the absolute NAMD step it stopped at
+        self.outcome['steps'] = int(total_steps - start_step)
         self._write_outputs(stop_reason)
         return 0
 

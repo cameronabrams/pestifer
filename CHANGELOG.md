@@ -58,6 +58,11 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   density_equilibrate after a minimize and NVT (examples 3-6), example 17's second calibration
   patch, and the top-level membrane stages of examples 16 and 17. Those runs could certify
   convergence earlier than their floors allow. This changes those examples' builds.
+- **`run-record.json` and the methods report now give the steps a stage actually ran.** Every
+  minimize was recorded as 2000 steps, the unused `nsteps` default, instead of its `minimize`
+  cycles. Every adaptive equilibration was recorded at the absolute step it stopped at, so one
+  starting at step 50,000 reported 50,000 extra steps. Structures were unaffected, but the
+  reported numbers were wrong for every example.
 
 ### Documentation
 
