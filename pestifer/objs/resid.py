@@ -46,7 +46,8 @@ class ResID(BaseObj):
         return str(self)
 
     def __hash__(self):
-        return hash((self.resseqnum, self.insertion))
+        # Must agree with __eq__, which treats a None and an empty insertion code as the same.
+        return hash((self.resseqnum, self.insertion or ''))
 
     @classmethod
     def _adapt(cls, *args, **kwargs) -> dict:
@@ -112,11 +113,7 @@ class ResID(BaseObj):
         """
         Checks if self is less than or equal to other
         """
-        if self.resseqnum <= other.resseqnum:
-            return True
-        if self.resseqnum == other.resseqnum and (self.insertion or '') <= (other.insertion or ''):
-            return True
-        return False
+        return self < other or self == other
 
     def __eq__(self, other: ResID | dict) -> bool:
         """
@@ -149,7 +146,7 @@ class ResID(BaseObj):
             return ResID(resseqnum=self.resseqnum, insertion='A')
         else:
             new_ord = ord(self.insertion) + 1
-            if new_ord == 64:
+            if new_ord == 91:  # past 'Z': continue with lowercase
                 new_ord = 97
             elif new_ord > 122:
                 raise ValueError(f"Insertion code cannot exceed '{chr(122)}'")
