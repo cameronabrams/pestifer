@@ -116,8 +116,8 @@ tasks:
   # voids and relaxes the lateral area under tensionless NPgT, stopping once both
   # the box density and the lateral area have converged (replacing the old fixed
   # NPT-condense + NPgT-area ladder). Weak CA restraints hold the protein steady
-  # while the box relaxes and are released only on the final stage, on which the
-  # pressure profile is computed.
+  # while the box relaxes; they are released for the final membrane_equilibrate, and
+  # the pressure profile is sampled in the md stage after it.
   - md:
       ensemble: NVT
       nsteps: 1000

@@ -4,10 +4,11 @@
 #
 # Membrane-embedded build of HIV-1 gp41 MPER-TM trimer (6e8w)
 #
-# The asymmetric viral bilayer is built with the grid packer: two symmetric
-# calibration patches (one per leaflet composition) are relaxed to measure each
-# leaflet's preferred area-per-lipid, then the membrane is gridded directly at
-# stress-free per-leaflet counts and sized to the protein footprint.
+# The asymmetric viral bilayer is tiled: two symmetric calibration patches (one per
+# leaflet composition) are placed on the grid and relaxed, then each leaflet of the
+# membrane is tiled from its relaxed patch, sized to the protein footprint, with the
+# leaflet counts set by leaflet_ratio.  (quilt_method is left at its default, auto,
+# which tiles an asymmetric bilayer.)
 #
 # NOTE: This example uses NAMD's on-the-fly pressureProfile calculation in the
 # post-equilibration NPgT stage and the packaged production run. CUDA-enabled
@@ -142,13 +143,11 @@ tasks:
                 # (non-square) box, locking Lx:Ly makes the tensionless stage over-condense along the
                 # short axis instead of settling.  Let the flexible cell relax x and y independently.
                 constant_ratio: false
-          # The asymmetric quilt is gridded ~15% loose (placement clearance for the rigid,
-          # cholesterol-rich leaflets); a self-terminating two-stage membrane_equilibrate replaces the
-          # fixed NPT-condense + NPgT ladder. Stage 1 settles density at constant lateral area (excess
-          # z-void leaves from z only), then stage 2 relaxes the ~15%-loose lateral area down to the
-          # per-leaflet preferred APL under tensionless NPgT, stopping when both density and the lateral
-          # area have converged. A larger max_steps than the default covers the bigger loose-build
-          # contraction.
+          # The asymmetric quilt is tiled from the two relaxed calibration patches at leaflet_ratio;
+          # a self-terminating two-stage membrane_equilibrate replaces the fixed NPT-condense + NPgT
+          # ladder. Stage 1 settles density at constant lateral area (excess z-void leaves from z
+          # only), then stage 2 relaxes the tiled quilt's lateral area under tensionless NPgT,
+          # stopping when both density and the lateral area have converged.
           quilt:
             - md:
                 ensemble: minimize
@@ -246,8 +245,8 @@ tasks:
   # voids (stage 1, constant lateral area) and relaxes the lateral area at zero tension
   # (stage 2, tensionless NPgT), stopping once both the box density and the lateral area
   # have converged -- replacing the old fixed NPT-condense + NPgT-area ladder. Weak CA
-  # restraints hold the protein steady while the box relaxes and are released only on the
-  # final stage, on which the pressure profile is computed.
+  # restraints hold the protein steady while the box relaxes; they are released for the final
+  # membrane_equilibrate, and the pressure profile is sampled in the md stage after it.
   # COLD, SOFT PROLOGUE -- this exists to make a RATTLE failure impossible here, not to
   # equilibrate anything.  The 410 K pass below is the hottest stage in the pipeline and it ran
   # on the most complex system in the example set, at 2 fs with `rigidbonds all`, directly on
