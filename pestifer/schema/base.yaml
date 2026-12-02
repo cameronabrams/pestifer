@@ -1,4 +1,3 @@
-# Pestifer v 1.19
 # (c) 2023-2026 Cameron F. Abrams, cfa22@drexel.edu
 #
 # Ycleptic-format specification for a user's YAML-format pestifer configuration file
@@ -130,7 +129,7 @@ attributes:
         attributes:
           - name: rtf
             type: list
-            text: Default CHARMM force-field topology files (.rst extension)
+            text: Default CHARMM force-field topology files (.rtf extension)
             required: True
             default:
               - top_all36_prot.rtf
@@ -646,7 +645,7 @@ attributes:
                 text: name of output file to write a mapping of CIF chain-residue number to author chain-residue number-insertion
                 type: str
               - name: include
-                text: Logical expressions involving atom attributess used in series to specify those atoms to be included
+                text: Logical expressions involving atom attributes used in series to specify those atoms to be included
                 type: list
                 required: False
                 docs:
@@ -712,7 +711,7 @@ attributes:
                     type: bool
                     default: False
                   - name: fix_conflicts 
-                    text: Specifies whether or not sequence differences w.r.t. a sequence database and which are labeled as "conflicts"s are reverted to their database values
+                    text: Specifies whether or not sequence differences w.r.t. a sequence database and which are labeled as "conflicts" are reverted to their database values
                     type: bool
                     default: False          
                   - name: loops
@@ -875,7 +874,7 @@ attributes:
                 type: list
                 docs:
                   text: |
-                    irotations are a set of internal-coordinate dihedral rotations (formerly named ``crotations``, still accepted as an alias).  Allowable irotations are PHI, PSI, OMEGA for backbones, CHI1 and CHI2 for sidechains, ANGLEIJK for generic angles, ALPHA for folding backbones into alpha helices, and GLYCAN_PENDANT for glycan pendant rotations.
+                    irotations are a set of internal-coordinate dihedral rotations (formerly named ``crotations``, still accepted as an alias).  Allowable irotations are PHI, PSI, OMEGA for backbones, CHI1 and CHI2 for sidechains, and ALPHA for folding backbones into alpha helices.  (ANGLEIJK and GLYCAN_PENDANT are not supported; for a rigid-body rotation of a segment about an axis, use a ``transrot`` AXISANGLE.)
                   example:
                     irotations:
                       - psi,E,661,693,60
@@ -961,7 +960,7 @@ attributes:
                 type: float
                 default: 2
               - name: nsteps
-                text: number of MD time steps for steeering
+                text: number of MD time steps for steering
                 type: int
                 default: 1000
               - name: dcdfreq
@@ -969,7 +968,7 @@ attributes:
                 type: int
                 default: 100
               - name: xstfreq
-                text: number of time steps between cell size output to DCD file (only used if ensemble is NPT)
+                text: number of time steps between cell size output to the .xst file (NPT/NPgT only)
                 type: int
                 default: 100
               - name: temperature
@@ -1240,7 +1239,7 @@ attributes:
             default: False
           - name: basename
             type: str
-            text: Baseame of image/CSV file(s) to generate
+            text: Basename of image/CSV file(s) to generate
             default: myplot
           - name: output_dir
             type: str
@@ -1564,7 +1563,7 @@ attributes:
                     default: 100
               - name: composition
                 type: dict
-                text: Alternate way of expressing bilayer composition; supercedes memgen-format 'lipids', 'mole_fractions', and 'lipid_conformers'
+                text: Alternate way of expressing bilayer composition; supersedes memgen-format 'lipids', 'mole_fractions', and 'lipid_conformers'
                 attributes:
                   - name: upper_leaflet
                     type: list
@@ -1593,6 +1592,21 @@ attributes:
                 text: extra gap between hydrophobic tails in bilayer during packing, Angstroms
                 type: float
                 default: 1.0
+              - name: rotation_pm
+                text: >-
+                  Tilt, in degrees, assumed for the longest lipid when reserving each leaflet's
+                  slab in the initial box: the reserved thickness is cos(rotation_pm) times that
+                  lipid's maximum length. It sets only the first-cut box height; lipid head groups
+                  are placed independently of it, so it does not change the built bilayer.
+                type: float
+                default: 10.0
+              - name: xy_aspect_ratio
+                text: >-
+                  Target box aspect ratio Ly/Lx for a gridded patch or membrane. The lattice is
+                  chosen to come as close to it as an integer orthohexagonal grid allows. An
+                  embedded membrane takes its aspect from the protein footprint instead.
+                type: float
+                default: 1.0
               - name: solvents
                 text: string in memgen format SOL1:SOL2:...
                 type: str
@@ -1609,9 +1623,6 @@ attributes:
                 text: estimate of surface area per lipid (Å²) for building initial patches
                 type: float
                 default: 75.0
-              - name: dims
-                text: box dimensions in x, y, and z in Å; must be specified for a bilayer-only system
-                type: list
               - name: npatch
                 text: box dimensions in number of patches in x and y
                 type: list
@@ -1639,7 +1650,9 @@ attributes:
                   relying on the relaxation MD to resolve the initial overlaps. The packer writes a
                   lipid-only system; the extra-membrane water chambers are then filled at true liquid
                   density by a VMD solvate/autoionize step after the lipid psfgen, not by a lattice.
-                  (The former 'packmol' packer has been removed.)
+                  (The former 'packmol' packer has been removed.) Informational only: with one
+                  choice there is nothing to select, and no code reads this key; it is kept so
+                  that configurations that set it still validate.
                 type: str
                 choices: [grid]
                 default: grid
@@ -2221,10 +2234,6 @@ attributes:
             text: revert to cpu version of namd3
             type: bool
             default: False
-          - name: vacuum
-            text: if true, namd will run on a single node even if multiple nodes are allocated
-            type: bool
-            default: False
           - name: ensemble
             text: Name of ensemble to run in; note that NPT can only be performed on a solvated system
             type: str
@@ -2263,7 +2272,7 @@ attributes:
             type: int
             default: 1000
           - name: nsteps
-            text: Number of MD time steps; ingored if ensemble is 'minimize' (used with the 'run' command)
+            text: Number of MD time steps; ignored if ensemble is 'minimize' (used with the 'run' command)
             type: int
             default: 2000
           - name: dcdfreq
@@ -2271,7 +2280,7 @@ attributes:
             type: int
             default: 100
           - name: xstfreq
-            text: number of time steps between cell size output to DCD file
+            text: number of time steps between cell size output to the .xst file (NPT/NPgT only)
             type: int
             default: 100
           - name: temperature
@@ -2287,7 +2296,7 @@ attributes:
             text: list of additional parameter files to be included in the NAMD run
             default: []
           - name: other_parameters
-            text: key:value pairs for other namd2 configuration file statements
+            text: key:value pairs for other NAMD configuration file statements
             type: dict
           - name: constraints
             text: Parameters controlling position constraints
@@ -2753,9 +2762,6 @@ attributes:
             text: Desired name of the file describing all chain mapping
             type: str
             default: chainmap.yaml
-          - name: statefile
-            text: Desired name of the file describing the current state
-            type: str
           - name: test_standards
             text: Directives regarding generating or testing against standard files
             type: dict
@@ -2789,7 +2795,7 @@ attributes:
                   type: int
                   default: 1000
                 - name: nsteps
-                  text: Number of MD time steps; ingored if ensemble is 'minimize' (used with the 'run' command)
+                  text: Number of MD time steps; ignored if ensemble is 'minimize' (used with the 'run' command)
                   type: int
                   default: 2000
                 - name: outputenergies
@@ -2801,7 +2807,7 @@ attributes:
                   type: int
                   default: 1000
                 - name: xstfreq
-                  text: number of time steps between cell size output to DCD file
+                  text: number of time steps between cell size output to the .xst file (NPT/NPgT only)
                   type: int
                   default: 1000
                 - name: temperature
@@ -2817,7 +2823,7 @@ attributes:
                   text: list of additional parameter files to be included in the NAMD run
                   default: []
                 - name: other_parameters
-                  text: key:value pairs for other namd2 configuration file statements
+                  text: key:value pairs for other NAMD configuration file statements
                   type: dict
                 - name: constraints
                   text: Parameters controlling position constraints

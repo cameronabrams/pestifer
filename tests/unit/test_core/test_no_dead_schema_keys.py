@@ -13,6 +13,8 @@ exist.  Three have been found by hand --
   scripter, so naming your own stream there validated, built, and loaded nothing;
 * ``...constraints.consfile`` in seven places, where the code reads ``consref`` -- the
   documented name did nothing and the working name could not be set at all.
+* ``tasks.terminate.statefile``, whose only "mention" was a commented-out line, which this
+  sweep counted as a read until it learned to skip whole-line comments.
 
 -- and each was found only because somebody happened to look.  This is that look, run
 every time.
@@ -70,11 +72,15 @@ class TestNoDeadSchemaKeys(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.leaves = sorted(set(_leaf_paths(yaml.safe_load(_SPEC.read_text()))))
+        # Whole-line comments are dropped: a commented-out read is not a read, and
+        # ``terminate.statefile`` survived this sweep for months on exactly one such line.
         cls.source = '\n'.join(
-            f.read_text(errors='replace')
+            line
             for pat in ('**/*.py', '**/*.tcl')
             for f in _CODE.glob(pat)
-            if 'schema' not in f.parts)
+            if 'schema' not in f.parts
+            for line in f.read_text(errors='replace').splitlines()
+            if not line.lstrip().startswith('#'))
 
     def test_the_corpus_was_actually_read(self):
         """Positive control.  An empty corpus would make every key look dead; a corpus
