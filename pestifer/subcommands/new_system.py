@@ -49,7 +49,9 @@ class NewSystemSubcommand(Subcommand):
         if interactive:
             from ..core.system_inspector import make_prompter
             if make_prompter()('\nLaunch this build now?', False):
-                _launch_build(outputfilename)
+                rc = _launch_build(outputfilename)
+                if rc:
+                    return rc
             else:
                 logger.info(f'Config written to {outputfilename}; run it later with `pestifer run {outputfilename}`.')
         return True
@@ -65,18 +67,27 @@ class NewSystemSubcommand(Subcommand):
         return self.parser
 
 
-def _launch_build(configname: str):
-    """Run the just-written config through the normal build pipeline (as `pestifer run` would)."""
+def _launch_build(configname: str) -> int:
+    """Run the just-written config through the normal build pipeline (as `pestifer run` would).
+    Returns the build's exit code: 0 on success, nonzero if it failed."""
     from ..core.controller import Controller
     from ..core.config import Config
     logger.info(f'Launching build from {configname} ...')
     try:
         config = Config(userfile=configname).configure_new()
-        Controller().configure(config).do_tasks()
-        logger.info('Build complete.')
+        C = Controller().configure(config)
+        C.do_tasks()
     except Exception as e:
         logger.error(f'Build failed: {e}. The config remains at {configname}; '
                      f'fix and re-run with `pestifer run {configname}`.')
+        return 1
+    # a failed task sets C.exit_code rather than raising, so success has to be read from it
+    if C.exit_code:
+        logger.error(f'Build failed (exit code {C.exit_code}). The config remains at '
+                     f'{configname}; fix and re-run with `pestifer run {configname}`.')
+        return C.exit_code
+    logger.info('Build complete.')
+    return 0
 
 
 def _inspect(db_id: str):
