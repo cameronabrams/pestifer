@@ -311,7 +311,7 @@ class Link(BaseObj):
         self.patchname=''
         self.patchhead=1
         logger.debug(f'patch assignment for link {str(self)}')
-        if not self.residue1 and not self.residue2:
+        if not self.residue1 or not self.residue2:
             logger.debug(f'missing residue')
             logger.debug(f'1 {self.residue1}')
             logger.debug(f'2 {self.residue2}')

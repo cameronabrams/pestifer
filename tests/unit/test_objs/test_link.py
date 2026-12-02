@@ -526,3 +526,16 @@ class TestPatchAtomnamesFromPsfRemarks(unittest.TestCase):
     def test_heme_histidine_patch_is_a_link(self):
         L = self._link('REMARKS patch PHEM A:93 H:1')
         self.assertEqual((L.name1, L.name2), ('NE2', 'FE'))
+
+
+class TestSetPatchnameNeedsBothResidues(unittest.TestCase):
+    """set_patchname returns quietly when either partner is unassigned, not only when both are."""
+
+    def test_missing_second_residue(self):
+        r1 = Residue(chainID='A', segname='A', resid=ResID(10), resname='ASN', atoms=AtomList([]),
+                     segtype='protein', resolved=True)
+        L = Link(chainID1='A', resid1=ResID(10), name1='ND2', resname1='ASN', segtype1='protein',
+                 chainID2='C', resid2=ResID(1), name2='C1', resname2='BGLCNA', segtype2='glycan')
+        L.residue1 = r1
+        L.set_patchname()
+        self.assertEqual(L.patchname, '')
