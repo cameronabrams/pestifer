@@ -26,3 +26,15 @@ class TestBioAssemb(unittest.TestCase):
         ba = BioAssemb()
         ba.set_parent_molecule(m)
         self.assertEqual(ba.parent_molecule, m)
+
+
+class TestBioAssembRejectsUnknownArguments(unittest.TestCase):
+    """An argument BioAssemb cannot interpret is an error, not a warning that leaves no transforms."""
+
+    def test_unknown_single_argument(self):
+        with self.assertRaises(TypeError):
+            BioAssemb(42)
+
+    def test_too_many_positional_arguments(self):
+        with self.assertRaises(TypeError):
+            BioAssemb('a', 'b', 'c')

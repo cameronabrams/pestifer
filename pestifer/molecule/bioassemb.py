@@ -86,12 +86,12 @@ class BioAssemb:
             elif isinstance(args[0], dict):
                 self.transforms = args[0].get('transforms', TransformList.identity(1))
             else:
-                logger.warning(f'I do not know how to initialize BioAssemb with {args[0]} (type{type(args[0])})')
+                raise TypeError(f'cannot initialize BioAssemb from {args[0]!r} (type {type(args[0]).__name__})')
         elif len(args) == 2:
             self.name = args[0]
             self.transforms = args[1]
         else:
-            logger.warning(f'I really do not know how to initialize BioAssemb with {args[0]} (type{type(args[0])})')
+            raise TypeError(f'cannot initialize BioAssemb from {len(args)} positional arguments')
         self.parent_molecule = None
 
     def set_parent_molecule(self, mol: 'Molecule'):
