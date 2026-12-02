@@ -71,19 +71,19 @@ tasks:
         # whose upper-leaflet (Lo) patch orders too slowly to give the same ratio twice: three
         # seeds built 0.98, 1.03 and 1.06 from one setting (2026-11-09).
         #
-        # 1.056 is NOT YET CHECKED on a chemically correct membrane.  It was fitted to Dgammas read
-        # straight after the quilt, on builds made before the C=C fixes (one had 156/225 oleoyl
-        # bonds trans), and the tensionless stage there certifies after ~0.1 ns while the area is
-        # still relaxing with tau ~3 ns.  Relaxed (20-30 ns more on a V100, then a 2 ns
-        # pressure-profile pass with the PME term replayed; second halves), three builds each:
-        #   0.986: +30.5, +69.6, +78.9 mN/m, mean +59.7 +/- 14.8 (2026-11-28, 6fbce354, cis
-        #          checked) -- the only clean measurement, and far from the target
-        #   1.056: -29.7, -36.4, -10.3 mN/m, mean -25.5 +/- 7.8 (2026-11-18) -- builds WITH trans
-        #          oleoyl bonds, so not a valid check of this value
+        # 1.056 was first fitted to Dgammas read straight after the quilt, on builds made before
+        # the C=C fixes (one had 156/225 oleoyl bonds trans), and the tensionless stage there
+        # certifies after ~0.1 ns while the area is still relaxing with tau ~3 ns.  Relaxed (20-30
+        # ns more on a V100, then a 2 ns pressure-profile pass with the PME term replayed; second
+        # halves), three builds each, cis checked on every one:
+        #   0.986: +30.5, +69.6, +78.9 mN/m, mean +59.7 +/- 14.8 (2026-11-28, 6fbce354)
+        #   1.056: +14.2,  -8.6,  -3.6 mN/m, mean  +0.7 +/-  6.9 (2026-12-02, v3.32.0 sweep,
+        #          seeds 27021972-74)
         # CHARMM-GUI's build of this composition, relaxed and measured the same way, reads
-        # -19.7 +/- 3.1.  0.986 was the correction an unrelaxed fit (K_A ~370, also on pre-fix
-        # builds) suggested; it overshot.  A clean relaxed measurement at 1.056 is pending
-        # (requested with the 3.32.0 sweep, 2026-11-30); until then this value is the 3.31.0 one.
+        # -19.7 +/- 3.1, so 1.056 still leaves about +20.  0.986 was the correction an unrelaxed
+        # fit (K_A ~370, on pre-fix builds) suggested; it overshot.  The two clean points give a
+        # slope of ~860 mN/m.  (Earlier 1.056 numbers, -25.5 +/- 7.8 from 2026-11-18, came from
+        # builds WITH trans oleoyl bonds and are void.)
         leaflet_ratio: 1.056
         relaxation_protocols:
           # asymmetric grid: the patch protocol relaxes the two symmetric calibration patches (one per

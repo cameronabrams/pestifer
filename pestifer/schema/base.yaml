@@ -1714,8 +1714,7 @@ attributes:
                   The leaflet count ratio n_upper/n_lower to build, in place of the stress-free
                   ratio the calibration patches imply; unset (the default) keeps theirs. A leaflet
                   does not pack in an asymmetric bilayer as it did in its own symmetric patch, so
-                  even a converged calibration can leave a differential stress (example 17
-                  measured Dgamma = -26.5 mN/m at 319/283), and a slow-ordering leaflet's
+                  even a converged calibration can leave a differential stress, and a slow-ordering leaflet's
                   calibration varies from seed to seed. Setting the ratio outright makes the counts
                   reproducible. A tiled membrane trims the leaflet that must lose lipids and then
                   enlarges the box so the other gains, keeping the membrane near the requested

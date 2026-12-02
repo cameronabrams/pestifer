@@ -4,6 +4,18 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+### Documentation
+
+- **Example 17's `leaflet_ratio` of 1.056 is now measured on chemically correct builds.** Three
+  v3.32.0 builds, relaxed 20 ns and measured as before, read Dgamma +0.7 +/- 6.9 mN/m, against
+  CHARMM-GUI's -19.7 +/- 3.1. Together with the clean 0.986 point (+59.7 +/- 14.8), they give
+  this composition an area-modulus slope near 860 mN/m, stiffer than the default of 500. The docs,
+  the example's config comment and the schema text now say so. The schema's `leaflet_ratio` text
+  no longer quotes a -26.5 mN/m reading from a build made before the C=C fixes.
+- The tracked copy of the generated configuration reference (`docs/source/config_ref`) is
+  regenerated; it had lagged the schema since 2026-10-23. Read the Docs regenerates it at build time,
+  so the published pages were already current.
+
 ## [3.32.0] - 2026-11-30
 
 ### Added

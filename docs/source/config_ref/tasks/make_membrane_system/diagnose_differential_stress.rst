@@ -3,19 +3,23 @@
 ``diagnose_differential_stress``
 ================================
 
-After assembling a stress-free asymmetric membrane, run a short tensionless pressure-profile pass and report the residual per-leaflet surface tensions, their difference (the differential stress), and the leaflet-count adjustment that would null it. Diagnostic only: the membrane is neither rebuilt nor advanced -- the state that goes on to be embedded is the convergence-gated one this pass measured, not the pass's own final frame. Requires a CPU (non-CUDA) NAMD build. The profile is first checked against NAMD's own PRESSURE; if its slab average is more than 2000 bar away, as happens with a NAMD build that writes wrong pressure profiles, nothing is reported from it.
+After assembling a stress-free asymmetric membrane, run a short tensionless pressure-profile pass and report the residual per-leaflet surface tensions, their difference (the differential stress), and the leaflet-count adjustment that would null it. Diagnostic only: the membrane is neither rebuilt nor advanced -- the state that goes on to be embedded is the convergence-gated one this pass measured, not the pass's own final frame. Requires a CPU (non-CUDA) NAMD build. The pass runs with fullElectFrequency 1 and writes a DCD and its pressure tensor; the PME reciprocal term, which NAMD leaves out of the ordinary profile, is then replayed from the DCD and added frame by frame, and the complete profile must reproduce the pass's own pressure tensor in every component or nothing is reported from it. The leaflets are split at the bilayer midplane measured from the lipid coordinates in each frame (the methyl trough), and each leaflet is integrated out to the middle of the water. Dgamma is averaged over the pass's second half and reported with a standard error from contiguous blocks of at least 100 ps; with fewer than five such blocks it gets no error bar, and no leaflet-count change is suggested unless Dgamma lies outside the 95% Student-t interval of zero. Dgamma wanders slowly -- on a symmetric DMPC patch its 100-ps averages scattered by about 20 mN/m -- so the default pass is long enough to measure the tensions but too short to act on: advice needs nsteps of at least 1 ns (500000 steps at 2 fs), and resolving a Dgamma below about 10 mN/m takes several.
 
 Single-valued attributes:
 
   * ``enabled``: turn on the differential-stress diagnostic for asymmetric builds (default: False)
 
-  * ``nsteps``: number of MD steps in the tensionless pressure-profile pass (default: 100000)
+  * ``reciprocal``: add the PME reciprocal-space term by replaying the pass's trajectory with pressureProfileEwald; it differs between the leaflets by up to ~13 mN/m on example 17, so with this off the tensions are reported real-space only and no leaflet-count change is suggested (default: True)
+
+  * ``nsteps``: number of MD steps in the tensionless pressure-profile pass; the default reports the tensions but is too short for a lipid-count suggestion, which needs at least 1 ns (default: 100000)
 
   * ``slabs``: number of z-slabs for the pressure profile (pressureProfileSlabs) (default: 40)
 
   * ``freq``: steps between pressure-profile samples (pressureProfileFreq) (default: 500)
 
-  * ``area_modulus``: assumed per-leaflet area-compressibility modulus K_A (mN/m), used to convert the residual differential stress into a suggested leaflet-count change (default: 250.0)
+  * ``area_modulus``: assumed per-leaflet area-compressibility modulus K_A (mN/m), used to convert the residual differential stress into a suggested leaflet-count change. It is the slope -dDgamma/d ln(n_upper/n_lower), so Dgamma measured at two leaflet ratios gives it. The default errs stiff: too soft a value suggests too large a move and overshoots, too stiff a one approaches from one side. Fluid monolayers sit near 120-250; cholesterol-rich ones run several times stiffer. (default: 500.0)
+
+  * ``area_rate_tol``: Largest lateral-area drift (percent per ns, 95% upper bound over the whole pass) at which the pass's Dgamma is acted on. Above it the membrane was still relaxing, so neither a leaflet-count change nor a "balanced" verdict is reported; the tensions are still printed. On example 17 the area straight after the quilt drifted with bounds of 1.08-2.25 %/ns, and 20 ns later 0.16-0.60; the unrelaxed Dgammas read 20-45 mN/m more positive. 0 disables the check. (default: 0.75)
 
   * ``temperature``: Temperature (K) for the pressure-profile pass. Leave unset to inherit the temperature the quilt's own relaxation protocol ended at, which is almost always what you want: the pass must sample at the state point the membrane was equilibrated at. A mismatch does not fully cancel in the reported difference of leaflet tensions, because the two leaflets of an asymmetric bilayer do not share a thermal expansivity.
 
@@ -24,5 +28,5 @@ Single-valued attributes:
 .. raw:: html
 
    <div class="autogen-footer">
-     <p>This page was generated by ycleptic v2.4.4 on 2026-10-23.</p>
+     <p>This page was generated by ycleptic v2.4.4 on 2026-12-02.</p>
    </div>
