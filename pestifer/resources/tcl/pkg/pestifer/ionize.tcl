@@ -15,6 +15,17 @@ namespace eval ::PestiferIonize:: {
     namespace export *
 }
 
+# shuffled LIST -- a copy of LIST in random order (Fisher-Yates)
+proc ::PestiferIonize::shuffled {lst} {
+    for {set i [expr {[llength $lst] - 1}]} {$i > 0} {incr i -1} {
+        set j [expr {int(($i + 1) * rand())}]
+        set tmp [lindex $lst $i]
+        lset lst $i [lindex $lst $j]
+        lset lst $j $tmp
+    }
+    return $lst
+}
+
 # ionize_by_replacement psf pdb -solvent RESN -keyatom NAME -ions {RESN N ...} -topology FILE
 #                        [-o PREFIX] [-from D] [-between D] [-seg NAME] [-maxtries N]
 #
@@ -46,18 +57,19 @@ proc ::PestiferIonize::ionize_by_replacement {psf pdb args} {
     set molid [mol new $psf type psf waitfor all]
     mol addfile $pdb type pdb waitfor all molid $molid
 
-    # pick nIons solvent key atoms that are >from from the solute and >between from each other
+    # pick nIons solvent key atoms that are >from from the solute and >between from each other.
+    # Each try walks the candidates ONCE, in a fresh random order, accepting every one that is
+    # clear of those already accepted.  The walk must be bounded: redrawing at random until the
+    # list fills never ends when fewer than nIons mutually separated candidates exist, and the
+    # -maxtries error below would then be unreachable.
+    set sel [atomselect $molid "name $keyatom and resname $solvent and not (within $from of (not resname $solvent))"]
+    set candIndex [$sel get index]
+    $sel delete
     set nTries 0
     set ionList {}
     while {1} {
         set ionList {}
-        set sel [atomselect $molid "name $keyatom and resname $solvent and not (within $from of (not resname $solvent))"]
-        set candIndex [$sel get index]
-        $sel delete
-        set candSize [llength $candIndex]
-        while {[llength $ionList] < $nIons} {
-            if {$candSize == 0} { break }
-            set thisIon [lindex $candIndex [expr {int($candSize * rand())}]]
+        foreach thisIon [::PestiferIonize::shuffled $candIndex] {
             set clash 0
             if {[llength $ionList]} {
                 set tempsel [atomselect $molid "index [concat $ionList] and within $between of (index $thisIon)"]
@@ -65,6 +77,7 @@ proc ::PestiferIonize::ionize_by_replacement {psf pdb args} {
                 $tempsel delete
             }
             if {$clash == 0} { lappend ionList $thisIon }
+            if {[llength $ionList] == $nIons} { break }
         }
         if {[llength $ionList] == $nIons} { break }
         incr nTries
