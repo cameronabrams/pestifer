@@ -185,7 +185,7 @@ def _moves_atoms(task):
 def _is_dynamics(task):
     """True for a task that integrates equations of motion (not a minimization)."""
     name = getattr(task, 'taskname', '')
-    if name == 'membrane_equilibrate':
+    if name in ('membrane_equilibrate', 'density_equilibrate'):   # both run NPT dynamics
         return True
     if name != 'md':
         return False
