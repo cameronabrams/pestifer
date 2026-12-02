@@ -408,7 +408,7 @@ class PsfgenScripter(VMDScripter):
         # continues past the previous end rather than colliding with the base chain's numbering.
         cfusion_next_resid = (segment.residues[-1].resid.resid + 1) if len(segment.residues) else 1
         for sf in seg_Cfusions.data:
-            self.write_cfusion_presegment(sf, cfusion_next_resid, segment)
+            self.write_cfusion_presegment(sf, cfusion_next_resid, segment, image_seglabel, transform)
             cfusion_next_resid += sf.resid2.resid - sf.resid1.resid + 1
         for i, b in enumerate(segment.subsegments.data):
             if b.state == 'RESOLVED':
@@ -492,7 +492,7 @@ class PsfgenScripter(VMDScripter):
             if patch.use_after_regenerate:
                 self.addpostregenerateline(f'patch {patch.patchname} {image_seglabel}:{patch.resid.resid}')
         for sc in seg_Cfusions:
-            self.write_cfusion_postsegment(sc)
+            self.write_cfusion_postsegment(sc, image_seglabel)
         self.banner('Intra-segmental terminal patches')
         if segtype == 'protein':
             for i, b in enumerate(segment.subsegments):
@@ -714,7 +714,8 @@ class PsfgenScripter(VMDScripter):
             a.segname = G.graft_segname
         self._write_segment_pdb(movers, G.segfile)
 
-    def write_cfusion_presegment(self, C: Cfusion, newstart: int, segment: Segment):
+    def write_cfusion_presegment(self, C: Cfusion, newstart: int, segment: Segment,
+                                 image_seglabel: str | None = None, transform: Transform | None = None):
         """
         Author the oriented fusion-domain PDB for a Cfusion, in pure Python (no VMD).
 
@@ -734,8 +735,19 @@ class PsfgenScripter(VMDScripter):
         segment : Segment
             The base segment being built; its parent molecule's asymmetric unit supplies the
             attachment residue's backbone coordinates.
+        image_seglabel : str, optional
+            The segname this copy of the segment is built under.  When it differs from the
+            segment's own name, this is a biological-assembly image: the fusion is oriented onto
+            the asymmetric-unit chain as usual, then moved by ``transform`` and relabeled, and it
+            is written to a file of its own -- every image's file must survive until psfgen runs,
+            so they cannot share one name.
+        transform : Transform, optional
+            The image transform; applied only for an image copy.
         """
-        C.segfile = f'Cfusion{C.obj_id}_{C.sourceseg}_{C.resid1.resid}_to_{C.resid2.resid}.pdb'
+        image_seglabel = image_seglabel or segment.segname
+        is_image = image_seglabel != segment.segname
+        image_tag = f'_{image_seglabel}' if is_image else ''
+        C.segfile = f'Cfusion{C.obj_id}_{C.sourceseg}_{C.resid1.resid}_to_{C.resid2.resid}{image_tag}.pdb'
 
         # Parse the donor and select the whole fusion domain over the residue range on the source
         # chain, excluding solvent/ions -- mirrors VMD's `chain S and resid a to b and not water
@@ -786,6 +798,12 @@ class PsfgenScripter(VMDScripter):
                 base_C=[bC.x, bC.y, bC.z], base_CA=[bCA.x, bCA.y, bCA.z], base_O=[bO.x, bO.y, bO.z])
         else:
             logger.warning(f'Could not orient Cfusion {C.sourcefile}:{C.sourceseg}; using raw donor coordinates')
+        if is_image:
+            # oriented against the AU chain above; an image copy then moves with its chain
+            for a in fusres:
+                a.segname = image_seglabel
+                a.chainID = image_seglabel
+            transform.apply(fusres)
         self._write_segment_pdb(fusres, C.segfile)
 
     def write_cfusion_insegment(self, C: Cfusion):
@@ -799,7 +817,7 @@ class PsfgenScripter(VMDScripter):
         """
         self.addline(f'    pdb {C.segfile}')
 
-    def write_cfusion_postsegment(self, C: Cfusion):
+    def write_cfusion_postsegment(self, C: Cfusion, image_seglabel: str | None = None):
         """
         Writes the Tcl commands to finalize the fusion segment in the Psfgen script.
 
@@ -807,8 +825,12 @@ class PsfgenScripter(VMDScripter):
         ----------
         C : Cfusion
             The Cfusion object representing the fusion segment to be finalized.
+        image_seglabel : str, optional
+            The segname the fusion was built into; for a biological-assembly image this is the
+            image's segname, not the asymmetric-unit chain the Cfusion names.  Defaults to
+            ``C.chainID``.
         """
-        self.addline(f'coordpdb {C.segfile} {C.chainID}')
+        self.addline(f'coordpdb {C.segfile} {image_seglabel or C.chainID}')
 
     @staticmethod
     def _first_built_resname(segment: Segment, mutations: MutationList) -> str:
