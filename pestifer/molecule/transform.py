@@ -324,5 +324,5 @@ class TransformList(BaseObjList[Transform]):
         """
         Creates a TransformList containing a `length` identity transformations.
         """
-        return cls([Transform.identity()] * length)
+        return cls([Transform.identity() for _ in range(length)])
 
