@@ -89,6 +89,14 @@ class TestCharmmffContent(unittest.TestCase):
         self.assertIs(self.C.pdbrepository, before)
         self.assertIn('CHL1', self.C.residues)
 
+    def test_copying_a_non_charmm_file_warns_instead_of_raising(self):
+        # charmmff_filetype() is None for an unknown extension, and filenamemap[None] raised
+        # KeyError before the not-found warning the method promises
+        with self.assertLogs('pestifer.charmmff.charmmffcontent', level='WARNING') as cm:
+            self.assertEqual(self.C.copy_charmmfile_local('notes.txt'), 'notes.txt')
+        self.assertIn('not found', ''.join(cm.output))
+        self.assertFalse(os.path.exists('notes.txt'))
+
     def test_charmmffcontent_initialized(self):
         self.C.clean_local_charmmff_files()
         self.assertTrue(self.C != None)
@@ -366,3 +374,17 @@ class TestAddCustomDirectory(unittest.TestCase):
         finally:
             import shutil
             shutil.rmtree(d1); shutil.rmtree(d2)
+
+
+class TestParseConditionalScript(unittest.TestCase):
+
+    def test_a_short_if_line_passes_through(self):
+        # tokens[2] was read on any line starting with `if`, so a two-token `if` raised IndexError
+        from pestifer.charmmff.charmmffcontent import parse_conditional_script
+        out = parse_conditional_script('set a 1\nif a\nread rtf card')
+        self.assertEqual(out['parsed'].splitlines(), ['set a 1', 'if a', 'read rtf card'])
+
+    def test_an_eq_block_is_still_resolved(self):
+        from pestifer.charmmff.charmmffcontent import parse_conditional_script
+        out = parse_conditional_script('set m 1\nif m eq 1\nkeep\nendif\nif m eq 2\ndrop\nendif')
+        self.assertEqual(out['parsed'].splitlines(), ['set m 1', 'keep'])

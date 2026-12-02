@@ -75,7 +75,7 @@ def parse_conditional_script(script_text):
                 vars[var] = value.strip('"')
             output.append(line)
 
-        elif tokens[0] == "if" and tokens[2] == 'eq':
+        elif tokens[0] == "if" and len(tokens) >= 4 and tokens[2] == 'eq':
             var, op, value = tokens[1], tokens[2], tokens[3]
             if value.isdigit():
                 value = int(value)
@@ -706,7 +706,7 @@ class CHARMMFFContent(CacheableObject):
                         else:
                             f.write('! commented out by pestifer:\n')
                             f.write(f'! {l}' + '\n')
-        elif basename in self.filenamemap[ext]:
+        elif ext is not None and basename in self.filenamemap[ext]:
             logger.debug(f'found {basename} in at {self.filenamemap[ext][basename]} in tarball')
             stem, dum = os.path.splitext(basename)
             longname = self.filenamemap[ext][basename]
