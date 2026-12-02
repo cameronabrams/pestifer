@@ -73,9 +73,8 @@ proc PestiferUtil::shuffle_list {list} {
 }
 
 proc PestiferUtil::ess { count } {
-   # returns the number of elements in a list
-   # if count is zero, returns 1
-   if { $count > 1 } {
+   # returns the plural suffix for count: "" for exactly one, "s" otherwise (including zero)
+   if { $count != 1 } {
       return "s"
    } else {
       return ""
@@ -123,10 +122,7 @@ proc PestiferUtil::wrap_domain { x xlo xhi } {
    }
    return $y
 }
-proc PestiferUtil::getcellvec { pad } {
-   if {![info exists pad]} {
-      set pad 0.1
-   }
+proc PestiferUtil::getcellvec { {pad 0.1} } {
    set sel [atomselect top all]
    $sel frame 0
    set mm [measure minmax $sel]
@@ -174,7 +170,7 @@ proc PestiferUtil::resequence { badsel goodsel } {
    set goodresids [lsort -unique -integer [$goodsel get resid]]
    foreach br $badresids gr $goodresids {
       if { $br != $gr } {
-         vmdcon info "Cannot resequence; selections do not have the same set of resids"
+         vmdcon -info "Cannot resequence; selections do not have the same set of resids"
          return $badsel
       }
    }
@@ -396,7 +392,7 @@ proc PestiferUtil::IsIntersectionEmpty { list1 list2 } {
 }
 
 proc PestiferUtil::deprotect_str_arg { arg } {
-# replaces underscores with spaces
-   set arg [string map { _ " " } $arg]
+# decodes pestifer.util.util.protect_str_arg: %20 -> space, %25 -> %.  Underscores pass through.
+   set arg [string map { %20 " " %25 % } $arg]
    return $arg
 }

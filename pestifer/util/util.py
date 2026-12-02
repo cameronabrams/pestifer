@@ -182,8 +182,13 @@ def is_periodic(xsc: Path | str):
 
 def protect_str_arg(arg: str | None):
     """
-    Returns a string with spaces replaced by underscores.
-    
+    Encode a string as one whitespace-free command-line token for a pestifer Tcl script, which
+    decodes it with ``PestiferUtil::deprotect_str_arg``.
+
+    ``%`` becomes ``%25`` and each space ``%20``.  (Spaces used to become underscores, which the
+    Tcl side turned back into spaces -- every underscore, so a selection naming, say,
+    ``resname SB3_10`` arrived as ``resname SB3 10``.)
+
     Parameters
     ----------
     arg : str or None
@@ -192,11 +197,11 @@ def protect_str_arg(arg: str | None):
     Returns
     -------
     str
-        The processed string with spaces replaced by underscores.
+        The encoded string.
     """
     if arg is None or not isinstance(arg, str):
         return ''
-    return arg.replace(' ','_')
+    return arg.replace('%', '%25').replace(' ', '%20')
 
 def reduce_intlist(L: list[int]) -> str:
     """

@@ -15,11 +15,10 @@
 ##
 ##  ``getssbonds``: Extracts disulfide bonds from a specified molecule.
 ##
-##  The links are formatted as "C1_RRR1_A1-C2_RRR2_A2" and
-##  disulfide bonds as "C1_RRR1_A1-C2_RRR2_A2",
-##  where C1 and C2 are the atoms involved in the link,
-##  RRR1 and RRR2 are the residue numbers, and
-##  A1 and A2 are the chain identifiers.
+##  The links and disulfide bonds are formatted as "CH1_RRR1_AT1-CH2_RRR2_AT2",
+##  where CH1 and CH2 are the chain identifiers, RRR1 and RRR2 the residue
+##  numbers (with any insertion code appended), and AT1 and AT2 the names of
+##  the bonded atoms.
 package provide PestiferGetLinks 1.0
 
 namespace eval ::PestiferGetLinks:: {
@@ -76,7 +75,7 @@ proc PestiferGetLinks::getlinks { molid } {
     set gc1_resid [$gc1 get resid]
     set gc1_insertion [$gc1 get insertion]
     set gc1bl [$gc1 getbonds]
-    # C1_RRR1_A1-C2_RRR2_A2
+    # CH1_RRR1_AT1-CH2_RRR2_AT2
     set links [list]
     foreach c1 $gc1_ndx ch $gc1_ch resid $gc1_resid ins $gc1_insertion neighbors $gc1bl {
         if {[llength $ins] > 0} {
@@ -97,7 +96,9 @@ proc PestiferGetLinks::getlinks { molid } {
             set nre [lindex $nid 1]
             set nins [lindex $nid 2]
             set nan [lindex $nid 3]
-            if { $resid != $nre } {
+            # a different residue: same resid in another chain (or with another insertion
+            # code) is still a different residue
+            if { $resid != $nre || $ch ne $nch || $ins ne $nins } {
                 if {[llength $nins] > 0} {
                     set at2 "${nch}_${nre}${nins}_${nan}"
                 } else {

@@ -351,9 +351,17 @@ class TestDetectorArguments(_DoCase):
         self.assertEqual(self.checks[0]['max_ring_size'], 6)
 
     def test_the_defaults_are_the_documented_ones(self):
+        """The code's fallbacks are the schema's defaults (cutoff fell back to 3.5 against a
+        documented 4.0 until 2026-12-02)."""
+        import yaml
+        from importlib.resources import files as pkg_files
+        base = yaml.safe_load(open(str(pkg_files('pestifer.schema').joinpath('base.yaml'))))
+        tasks = next(a for a in base['attributes'] if a['name'] == 'tasks')
+        ring_check = next(a for a in tasks['attributes'] if a['name'] == 'ring_check')
+        defaults = {a['name']: a.get('default') for a in ring_check['attributes']}
         self._run([])
-        self.assertEqual(self.checks[0]['cutoff'], 3.5)
-        self.assertEqual(self.checks[0]['max_ring_size'], 7)
+        self.assertEqual(self.checks[0]['cutoff'], defaults['cutoff'])
+        self.assertEqual(self.checks[0]['max_ring_size'], defaults['max_ring_size'])
 
     def test_the_requested_segtypes_reach_the_detector(self):
         self._run([], segtypes=['lipid'])

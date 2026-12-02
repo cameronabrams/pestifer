@@ -871,7 +871,7 @@ class PsfgenTask(LoopClosureMixin, CoordModsMixin, VMDTask):
         pg: PsfgenScripter = self.scripters['psfgen']
         required_topology_files = list(set(self.patch_topologies() + self.resi_topologies()
                                            + self.mutation_topologies()))
-        pg.newscript(self.basename, packages=['PestiferCRot'], additional_topologies=required_topology_files)
+        pg.newscript(self.basename, additional_topologies=required_topology_files)
         pg.set_molecule(self.base_molecule, altcoords=self.specs.get('source', {}).get('altcoords', None))
         pg.describe_molecule(self.base_molecule)
         pg.writescript(self.basename)

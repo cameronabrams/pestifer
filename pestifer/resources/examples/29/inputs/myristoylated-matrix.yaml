@@ -18,7 +18,7 @@
 #     pestifer writes `first none` for that segment itself.
 #   - GLYM's topology loads automatically, but one of its parameters does not: the C-CTL2-CTL2
 #     angle at the acyl carbonyl lives in toppar_all36_lipid_sphingo.str, which has no other
-#     reason to be loaded.  It is listed below; entries under charmmff.standard.str are ADDED to
+#     reason to be loaded.  It is listed below; entries under charmmff.files are ADDED to
 #     the default set, not substituted for it.  Leave it out and the build stops before NAMD runs,
 #     naming GLYM A2 and every unresolved term.
 #   - A self-terminating density_equilibrate task settles the box density

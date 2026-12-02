@@ -3,10 +3,8 @@
 # Lines beginning with `##` are considered docstrings to be processed
 # by Sphinx and included in the HTML documentation.
 #
-## This is a VMD startup script for pestifer-managed VMD sessions or
-## VMD sessions if initiated with the Tcl command
-##
-## ``pestifer_init``
+## This is a VMD startup script for pestifer-managed VMD sessions (pestifer passes it to VMD
+## with ``-startup``, followed by ``-args --tcl-root <dir>``).
 ##
 ## This makes sure that the Pestifer Tcl packages are available and
 ## that the appropriate atomselect macros are updated from the VMD defaults.
@@ -23,7 +21,6 @@ if {[info exists argv]} {
       set PESTIFER_TCLROOT [lindex $argv $a]
     }
     if { $arg == "--verbose" } {
-      incr a
       set quiet 0
     }
   }

@@ -44,11 +44,11 @@ proc format_tmat { tmat biomtnum } {
 
 ## make_au_from_aligning
 ##
-## This procedure will generate a new PDB file containing a asymmetric
+## This procedure will generate a new PDB file containing an asymmetric
 ## unit and appropriate BIOMT operations to build a complex based
 ## on aligning the *base* chains onto congruent chains of any other
 ## subunits.  For example, if you have a molecule with chains A, B, and C
-## where there is quasi symmetry among the three, you can build a
+## where there is quasi symmetry among the three, you can build
 ## a new pdb containing just A and the BIOMT transformations that will
 ## allow for replicating A and putting it in the place of B and C via
 ## alignment.
@@ -60,7 +60,7 @@ proc format_tmat { tmat biomtnum } {
 ##    the base chain(s).
 ##  - resids: string of resid range description for an atomselection
 ##    to use as an alignment basis
-##  - outpub: string name of output pdb file to be generated
+##  - outpdb: string name of output pdb file to be generated
 ##
 ## Example:
 ##   Suppose you have a system (molid 0) with three protomers: 
@@ -124,7 +124,7 @@ proc PestiferAUTools::overlay_protomers { molid protomer_chains resids } {
         set p [atomselect $molid "(protein or glycan) and chain $c"]
         set pga [atomselect $molid "(protein or glycan) and chain $c and resid $resids"]
         $p move [measure fit $pga $r_p1]
-        lappend rmsd [measure rmsd $pga $r_pi]
+        lappend rmsd [measure rmsd $pga $r_p1]
     }
     return $rmsd
 }

@@ -631,7 +631,7 @@ class MakeMembraneSystemTask(BaseTask):
         of mass) and emitted through the shared VMD scripter.
         The oriented protein structure is then saved as a new PDB file and registered as an artifact.
         """
-        if self.embed_specs.get('no_orient', True):
+        if self.embed_specs.get('no_orient', False):
             logger.debug('Skipping orientation of protein as per embed specs')
             return
 
@@ -770,9 +770,9 @@ class MakeMembraneSystemTask(BaseTask):
                 # still complete a near-threading the pass before did not see, so the check
                 # after it genuinely finds new ones -- it is the second half of a loop, not an
                 # assertion.  If it fires, something nascent survived the pass before it.
-                # cutoff 4.0 A: the piercing test accepts a bond only within ~3.5 A of the ring
-                # center, so a slightly larger link-cell radius finds every piercing without the
-                # ~10x cost of the schema default (10.0).
+                # cutoff 4.0 A (the schema default): the piercing test accepts a bond only within
+                # ~3.5 A of the ring center, so a slightly larger link-cell radius finds every
+                # piercing while keeping the scan cheap.
                 guarded.append(self._ring_check_stage())
                 # RELAX: that check may have rotated, and a rotation leaves new heavy-atom
                 # clashes nothing has relieved.  Take the step count from the protocol's own
@@ -976,7 +976,7 @@ class MakeMembraneSystemTask(BaseTask):
         """Lateral (Lx, Ly) the gridded membrane must span to embed the oriented protein:
         the protein's xy extent plus ``embed.xydist`` margin on each side (the same sizing
         the quilt uses, but applied directly so no patch tiling is needed)."""
-        margin = self.embed_specs.get('xydist', 10.0)
+        margin = self.embed_specs.get('xydist', 15.0)
         state: StateArtifacts = self.get_current_artifact('state')
         xs, ys = [], []
         with open(state.pdb.name) as fh:
@@ -1942,7 +1942,7 @@ class MakeMembraneSystemTask(BaseTask):
         Lx, Ly = float(box[0][0]), float(box[1][1])
         pro_Lx, pro_Ly = self._protein_xy
         clear_x, clear_y = (Lx - pro_Lx) / 2.0, (Ly - pro_Ly) / 2.0
-        margin = self.embed_specs.get('xydist', 10.0)
+        margin = self.embed_specs.get('xydist', 15.0)
         # log what was actually compared: the original failure was undiagnosable partly because the
         # check was silent unless it tripped, so there was no way to tell which box it had read
         logger.info(f'embed_protein: membrane box {Lx:.1f} x {Ly:.1f} A (from {st.xsc.name}) vs '
