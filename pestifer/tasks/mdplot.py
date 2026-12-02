@@ -31,6 +31,17 @@ from ..core.artifacts import *
 
 logger = logging.getLogger(__name__)
 
+#: How many of each pressure unit make one bar, the unit NAMD's pressure profile is plotted in.
+#: Multiplying a value in bar by the factor converts it.
+_PRESSURE_PER_BAR = {
+    'bar': 1.0,
+    'Pa': 1.0e5, 'pascal': 1.0e5,
+    'kPa': 1.0e2, 'kilopascal': 1.0e2,
+    'MPa': 0.1, 'megapascal': 0.1,
+    'GPa': 1.0e-4, 'gigapascal': 1.0e-4,
+    'atm': 1.0 / 1.01325,
+}
+
 # beyond this many stages the labels overlap into noise; the rules alone still carry the story
 _MAX_LABELED_STAGES = 8
 # a label needs this fraction of the x range clear of the previous one to stay readable
@@ -897,20 +908,13 @@ class MDPlotTask(BaseTask):
                     unitspec = self.specs.get('units', {}).get('pressure', 'bar')
                     if unitspec == '*':
                         units = 1.0
+                    elif unitspec in _PRESSURE_PER_BAR:
+                        # the profile is in bar; this many of the requested unit make one bar
+                        units = _PRESSURE_PER_BAR[unitspec]
                     else:
-                        if unitspec in ['bar', 'atm']:
-                            units = 1.0
-                        elif unitspec in ['Pa', 'pascal']:
-                            units = 1e-5
-                        elif unitspec in ['kPa', 'kilopascal']:
-                            units = 1e-2
-                        elif unitspec in ['MPa', 'megapascal']:
-                            units = 1.0
-                        elif unitspec in ['GPa', 'gigapascal']:
-                            units = 1e3
-                        else:
-                            logger.debug(f'Unitspec "{unitspec}" not recognized.')
-                            units = 1.0
+                        raise PestiferBuildError(
+                            f'mdplot: pressure unit "{unitspec}" not recognized; use one of '
+                            f'{", ".join(_PRESSURE_PER_BAR)} or "*" (no conversion)')
                     figsize = self.specs.get('figsize') or (21, 6)
                     fig, ax = plt.subplots(1, 3, figsize=figsize, sharey=True)
                     ax[0].set_xlabel(r'$\frac{1}{2}$($P_{xx} + P_{yy}$) '+f'({unitspec})')

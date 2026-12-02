@@ -207,6 +207,34 @@ class TestPressureProfiles(unittest.TestCase):
                 self.assertIn('plt-pressureprofile.png',
                               self.replot(profiles=['pressure'], units={'pressure': unit}))
 
+    def _plotted(self, unit):
+        """The x data of the first curve on each panel, captured before mdplot clears the figure."""
+        from unittest import mock
+        got = {}
+        real = plt.savefig
+        def capture(*a, **k):
+            got['x'] = [ax.lines[0].get_xdata().copy() for ax in plt.gcf().axes]
+            return real(*a, **k)
+        with mock.patch('pestifer.tasks.mdplot.plt.savefig', side_effect=capture):
+            self.replot(profiles=['pressure'], units={'pressure': unit})
+        return got['x']
+
+    def test_pressure_units_convert_from_bar(self):
+        import numpy as np
+        bar = self._plotted('bar')
+        for unit, per_bar in (('Pa', 1.0e5), ('kPa', 1.0e2), ('MPa', 0.1), ('GPa', 1.0e-4),
+                              ('atm', 1.0 / 1.01325)):
+            with self.subTest(unit=unit):
+                other = self._plotted(unit)
+                for b, o in zip(bar, other):
+                    np.testing.assert_allclose(o, b * per_bar, rtol=1e-9,
+                                               err_msg=f'a profile in bar is mis-converted to {unit}')
+
+    def test_an_unknown_pressure_unit_is_an_error(self):
+        with self.assertRaises(Exception) as cm:
+            self.replot(profiles=['pressure'], units={'pressure': 'psi'})
+        self.assertIn('pressure unit "psi" not recognized', str(cm.exception))
+
     def test_an_unknown_profile_is_ignored(self):
         self.assertEqual(self.replot(profiles=['nosuchprofile']), [])
 
