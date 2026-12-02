@@ -136,3 +136,19 @@ exit
         self.assertEqual(orig[0],0)
         self.assertEqual(orig[1],0)
         self.assertEqual(orig[2],0)
+
+
+class TestCharmmffVersionIgnoresNonMonthDirs(unittest.TestCase):
+    """A directory named like a release key but not a month ('xyz12') made the date sort raise,
+    and the banner fell back to 'unknown'."""
+
+    def test_a_stray_directory_does_not_hide_the_release(self):
+        import tempfile
+        from unittest import mock
+        import pestifer.resources as res
+        from pestifer.util.stringthings import _discover_charmmff_version
+        with tempfile.TemporaryDirectory() as d:
+            for name in ('feb26', 'xyz12', 'custom'):
+                os.makedirs(os.path.join(d, 'charmmff', name))
+            with mock.patch.object(res, '__file__', os.path.join(d, '__init__.py')):
+                self.assertEqual(_discover_charmmff_version(), 'February 2026')

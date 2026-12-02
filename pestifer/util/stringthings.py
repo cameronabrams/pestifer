@@ -130,7 +130,8 @@ def _discover_charmmff_version() -> str:
             yr = 2000 + int(d.name[3:])
             return datetime.date(yr, mon, 1)
         version_dirs = sorted(
-            [d for d in charmmff_dir.iterdir() if d.is_dir() and re.match(r'^[a-z]{3}\d{2}$', d.name)],
+            [d for d in charmmff_dir.iterdir() if d.is_dir() and re.match(r'^[a-z]{3}\d{2}$', d.name)
+             and d.name[:3] in _month_num],   # a non-month name would make date(yr, 0, 1) raise
             key=_key_to_date
         )
         if not version_dirs:
