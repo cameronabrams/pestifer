@@ -4,8 +4,9 @@ TcL scripts and packages for pestifer
 Base-level scripts:
 
 - macros.tcl
-    Defines several convenient VMD atomselect macros (created
-    automatically from the ycleptic base.yaml via pestifer inittcl)
+    Defines several convenient VMD atomselect macros (generated
+    from pestifer.core.labels by
+    `pestifer modify-package charmmff update-atomselect-macros`)
 - vmdrc.tcl
     A general VMD startup script that defines a lot of
     useful stuff
