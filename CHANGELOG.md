@@ -63,6 +63,10 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   cycles. Every adaptive equilibration was recorded at the absolute step it stopped at, so one
   starting at step 50,000 reported 50,000 extra steps. Structures were unaffected, but the
   reported numbers were wrong for every example.
+- **Ions are labeled with the right element when their MASS card has no element column.**
+  The fallback was the atom type's first letter, which made SOD sulfur, CLA carbon, POT
+  phosphorus and CAL carbon: 40 ion and halogen types in the release were wrong. The element now
+  comes from the mass. It feeds residue formulas and the MASS records written for solvent boxes.
 
 ### Documentation
 

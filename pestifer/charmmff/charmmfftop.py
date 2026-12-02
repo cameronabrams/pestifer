@@ -17,6 +17,36 @@ from ..util.stringthings import linesplit, my_logger
 
 logger=logging.getLogger(__name__)
 
+#: Standard atomic weights for the elements a CHARMM MASS card can carry.
+_ELEMENT_MASSES = {
+    'H': 1.008, 'LI': 6.94, 'B': 10.81, 'C': 12.011, 'N': 14.007, 'O': 15.999, 'F': 18.998,
+    'NA': 22.990, 'MG': 24.305, 'AL': 26.982, 'SI': 28.085, 'P': 30.974, 'S': 32.06,
+    'CL': 35.45, 'K': 39.098, 'CA': 40.078, 'MN': 54.938, 'FE': 55.845, 'CO': 58.933,
+    'NI': 58.693, 'CU': 63.546, 'ZN': 65.38, 'SE': 78.971, 'BR': 79.904, 'RB': 85.468,
+    'SR': 87.62, 'AG': 107.868, 'CD': 112.414, 'I': 126.904, 'CS': 132.905, 'BA': 137.327,
+    'PT': 195.084, 'AU': 196.967, 'HG': 200.592, 'PB': 207.2,
+    'HE': 4.0026, 'BE': 9.0122, 'NE': 20.180, 'AR': 39.948, 'SC': 44.956, 'TI': 47.867,
+    'V': 50.942, 'CR': 51.996, 'GA': 69.723, 'GE': 72.630, 'AS': 74.922, 'KR': 83.798,
+    'Y': 88.906, 'ZR': 91.224, 'MO': 95.95, 'RU': 101.07, 'RH': 102.906, 'PD': 106.42,
+    'IN': 114.818, 'SN': 118.710, 'SB': 121.760, 'TE': 127.60, 'XE': 131.293, 'LA': 138.905,
+    'CE': 140.116, 'PR': 140.908, 'ND': 144.242, 'SM': 150.36, 'EU': 151.964, 'GD': 157.25,
+    'TB': 158.925, 'DY': 162.500, 'HO': 164.930, 'ER': 167.259, 'TM': 168.934, 'YB': 173.045,
+    'LU': 174.967, 'HF': 178.49, 'W': 183.84, 'IR': 192.217, 'TL': 204.38, 'BI': 208.980,
+    'PM': 145.0, 'RA': 226.0, 'U': 238.029, 'PU': 244.0, 'AM': 243.0, 'TH': 232.038,
+}
+
+
+def _element_from_mass(mass: float) -> str:
+    """The element whose standard atomic weight is nearest ``mass``, or ``'?'`` if none is within
+    0.6 amu (dummies, lone pairs, Drude particles, repartitioned hydrogens).
+
+    Used for a MASS card with no element column.  The fallback used to be the first letter of the
+    atom type, which named SOD sulfur, CLA carbon, POT phosphorus and CAL carbon.
+    """
+    sym, m = min(_ELEMENT_MASSES.items(), key=lambda kv: abs(kv[1] - mass))
+    return sym if abs(m - mass) <= 0.6 else '?'
+
+
 @dataclass
 class CharmmMass:
     """ 
@@ -39,14 +69,7 @@ class CharmmMass:
         tokens = [t.strip() for t in tok.split()]
         atom_type = tokens[2].upper()
         atom_mass = float(tokens[3])
-        atom_element = '?'
-        try:
-            atom_element = tokens[4]
-        except:
-            for c in atom_type[0]:
-                if not c.isdigit():
-                    atom_element = c.upper()
-                    break
+        atom_element = tokens[4] if len(tokens) > 4 else _element_from_mass(atom_mass)
         return cls(
             atom_type=atom_type,
             atom_mass=atom_mass,
