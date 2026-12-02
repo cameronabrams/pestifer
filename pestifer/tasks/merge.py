@@ -36,6 +36,7 @@ import os
 
 import numpy as np
 
+from .basetask import topology_files_from_psf
 from .psfgen import PsfgenTask
 from ..core.artifacts import *
 from ..core.errors import PestiferBuildError
@@ -559,20 +560,5 @@ class MergeTask(PsfgenTask):
 
     @staticmethod
     def _stream_files_from_psf(psf_filename: str) -> list[str]:
-        """Return the list of ``.str`` stream-file basenames recorded in a
-        PSF's REMARKS section.
-
-        Mirrors the logic in :class:`ContinuationTask`.
-        """
-        stream_files = []
-        with open(psf_filename, 'r') as f:
-            for line in f:
-                line = line.strip()
-                if '!NATOM' in line:
-                    break
-                if line.startswith('REMARKS topology'):
-                    tokens = line.split()
-                    name = os.path.basename(tokens[-1])
-                    if name.endswith('.str') and name not in stream_files:
-                        stream_files.append(name)
-        return stream_files
+        """The ``.str`` stream-file basenames recorded in a PSF's REMARKS section."""
+        return [name for name in topology_files_from_psf(psf_filename) if name.endswith('.str')]

@@ -57,6 +57,27 @@ def parse_basename_task_index(name) -> int | None:
     return int(m.group(2)) if m else None
 
 
+def topology_files_from_psf(psf_filename: str) -> list[str]:
+    """The topology files a PSF records, as basenames, in order and without repeats.
+
+    psfgen writes one ``REMARKS topology <path>`` line per topology/stream file it read; this reads
+    them from the header (stopping at ``!NATOM``).  Callers that want only stream files filter on
+    ``.str``.  The one parser of these remarks for the tasks that resume from a PSF -- continuation,
+    merge and psfgen's readpsf-preserve mode used to carry a copy each.
+    """
+    names = []
+    with open(psf_filename, 'r') as f:
+        for line in f:
+            line = line.strip()
+            if '!NATOM' in line:
+                break
+            if line.startswith('REMARKS topology'):
+                name = os.path.basename(line.split()[-1])
+                if name not in names:
+                    names.append(name)
+    return names
+
+
 def restore_chain_ids_from_reference(target_pdb: str, reference_pdb: str) -> None:
     """
     Overwrite the chainID column of ``target_pdb`` in place with the chain each atom held

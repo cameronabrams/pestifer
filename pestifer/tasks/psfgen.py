@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import ClassVar
 
 
-from .basetask import VMDTask
+from .basetask import VMDTask, topology_files_from_psf
 from .loopclosure import LoopClosureMixin
 from .manipulate import CoordModsMixin
 from ..molecule.chainidmanager import ChainIDManager
@@ -269,17 +269,11 @@ class PsfgenTask(LoopClosureMixin, CoordModsMixin, VMDTask):
             return [fa.name for fa in arts if os.path.exists(fa.name)]
         CC = self.resource_manager.charmmff_content
         streamfiles = []
-        with open(psf) as f:
-            for line in f:
-                line = line.strip()
-                if line.startswith('REMARKS topology'):
-                    toponame = os.path.basename(line.split()[-1])
-                    if toponame.endswith('.str') and toponame not in streamfiles:
-                        CC.copy_charmmfile_local(toponame)
-                        if os.path.exists(toponame):
-                            streamfiles.append(toponame)
-                if '!NATOM' in line:
-                    break
+        for toponame in topology_files_from_psf(psf):
+            if toponame.endswith('.str'):
+                CC.copy_charmmfile_local(toponame)
+                if os.path.exists(toponame):
+                    streamfiles.append(toponame)
         return streamfiles
 
     def _psfgen_preserve(self) -> int:
