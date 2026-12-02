@@ -5,7 +5,7 @@ report-methods
 
 Drafts a Methods section, and its bibliography, from what a build actually did.  The analogue of
 ``gmx report-methods``, with more to say: a pestifer build knows not only the final system but how
-it was produced — which entry it started from, what was modelled in, which force field, what
+it was produced — which entry it started from, what was modeled in, which force field, what
 equilibration actually ran, under which software versions, from which seed.
 
 .. code-block:: console
@@ -67,7 +67,7 @@ constrain it:
 * **Every sentence traces to a recorded fact from the run that produced it.**  Nothing is inferred
   from your config where the run could have diverged from it.
 * **Pestifer never describes what it did not do.**  It prepared a system; it did not run your
-  production simulation, choose the ensemble for your science, or analyse anything.  Those arrive
+  production simulation, choose the ensemble for your science, or analyze anything.  Those arrive
   as visible ``\TODO`` markers, never as prose.
 * **Nothing is stated that the record does not support.**  A build that stopped at its step ceiling
   is reported as having stopped at its step ceiling, with a ``\TODO`` telling you to say so or

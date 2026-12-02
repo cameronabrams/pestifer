@@ -121,7 +121,7 @@ Two things make these tests worth their runtime.
 unrelated changes and tells you nothing about *why*.  A physical invariant survives refactors and
 states what is actually required.  The existing tests are the model: a BIOMT image must superpose
 onto its asymmetric-unit chain (it is a rigid copy) *and* sit far from it in place (the transform
-moved it); a modelled loop's junction must be a real peptide bond; every intra-glycan bond must be
+moved it); a modeled loop's junction must be a real peptide bond; every intra-glycan bond must be
 a plausible covalent distance.
 
 **Assert that the test exercised its path.**  A test that silently checks nothing is worse than no
@@ -151,7 +151,7 @@ Two parameters matter:
 ``unminimized=True``
     For a build that stops at psfgen with no relaxation.  psfgen *guesses* coordinates for
     hydrogens it adds, and an unrelaxed guess can legitimately sit 3 Å from its parent or on top
-    of a neighbour.  This mode skips the contact check and applies the bond-length check to heavy
+    of a neighbor.  This mode skips the contact check and applies the bond-length check to heavy
     atoms only — which is what mis-wiring corrupts, so the check that matters is retained.
 
 ``max_bond``

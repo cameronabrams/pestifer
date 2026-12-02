@@ -3,7 +3,7 @@
 A drafted Methods section, generated from what a build actually did.
 
 Analogue of ``gmx report-methods``, with more to say: a pestifer build knows not only the final
-system but how it was produced -- which entry it started from, what was modelled in, which force
+system but how it was produced -- which entry it started from, what was modeled in, which force
 field, what equilibration actually ran, under which software versions, from which seed.
 
 **The register here is deliberately machine-generated.** Short declarative sentences, no

@@ -74,7 +74,7 @@ chased to 20.0 by folding, so one reseed is usually enough and three is cheap in
 
 
 _TRANS_CC_RISE = 1.27
-"""Axial rise per C-C bond in an all-trans acyl chain (A).  Normalises a chain's descent by what
+"""Axial rise per C-C bond in an all-trans acyl chain (A).  Normalizes a chain's descent by what
 that chain could achieve if fully extended, so one threshold serves every chain length."""
 
 _MIN_CHAIN_EXTENSION = 0.25
