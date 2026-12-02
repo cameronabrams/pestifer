@@ -36,11 +36,11 @@ class NAMDConfig:
             self.rawlines = f.read().split('\n')
         self.lines = []
         for n, l in enumerate(self.rawlines):
-            if len(l) == 0:
+            if len(l.strip()) == 0:
                 linedict = dict(number=n, ltype='blank')
             elif l[0] == '#':
                 if l.count('#') > 1:
-                    linedict = dict(number=n, ltype='banner', contents=l.replace('#', ''))
+                    linedict = dict(number=n, ltype='banner', contents=l.replace('#', ''), raw=l)
                 else:
                     linedict = dict(
                         number = n,
@@ -72,7 +72,7 @@ class NAMDConfig:
         self.varscited = []
         for command in [x for x in self.lines if x.get('ltype', None) == 'command']:
             for arg in command['commandargs']:
-                if arg.startswith('$'):
+                if arg.startswith('$') and len(arg) > 1:
                     if arg[1] == r'{' and arg[-1] == r'}':
                         arg = arg[1:-1]
                     command['varname'] = arg[1:]
@@ -96,7 +96,11 @@ class NAMDConfig:
         W.filename = filename
         W.banner('pestifer NAMD restart')
         for line in self.lines:
-            if line['ltype'] == 'comment':
+            if line['ltype'] == 'blank':
+                W.addline('')
+            elif line['ltype'] == 'banner':
+                W.addline(line['raw'])
+            elif line['ltype'] == 'comment':
                 W.comment(line['comment'])
             elif line['ltype'] == 'varassign':
                 W.addline(f'set {line["varname"]} {line["varval"]}')
@@ -104,7 +108,7 @@ class NAMDConfig:
                 if len(line["commandargs"]) > 0:
                     W.addline(f'{line["commandname"]} {" ".join(line["commandargs"])}')
                 else:
-                    W.addline(f'{line["commandname"]} {line["commandargs"]}')
+                    W.addline(line["commandname"])
         W.banner('thanks for using pestifer!')
         W.writefile()
 
@@ -138,10 +142,19 @@ class NAMDConfig:
         else:
             logger.warning(f'Cannot back-resolve {oldvarname}')
 
+    def _command_lines(self, commandname: str) -> list[dict]:
+        """The command lines named ``commandname`` (case-insensitive), in file order."""
+        return [x for x in self.lines if x.get('ltype', None) == 'command'
+                and x.get('commandname', 'fake').lower() == commandname.lower()]
+
     def replace_command(self, commandname: str, args: list[str]):
         """
         Replace a command in the NAMD configuration with a new command and its arguments.
-        
+        If the configuration has no such command, it is inserted before the first ``run`` or
+        ``minimize`` (NAMD reads its startup parameters there), or appended if there is neither.
+        A first run started from PDB coordinates commonly has no ``bincoordinates``,
+        ``binvelocities``, ``extendedsystem`` or ``firsttimestep``.
+
         Parameters
         ----------
         commandname : str
@@ -150,7 +163,15 @@ class NAMDConfig:
             A list of arguments to be passed to the command. The arguments can include variable references (starting with `$`).
             If an argument starts with `$`, it is treated as a variable reference and will be back-resolved to its value.
         """
-        commandline = [x for x in self.lines if x.get('ltype', None) == 'command' and x.get('commandname', 'fake').lower() == commandname.lower()][0]
+        matches = self._command_lines(commandname)
+        if not matches:
+            newline = dict(ltype='command', number=None, commandname=commandname,
+                           commandargs=[str(a) for a in args])
+            at = next((k for k, x in enumerate(self.lines) if x.get('ltype', None) == 'command'
+                       and x.get('commandname', '').lower() in ('run', 'minimize')), len(self.lines))
+            self.lines.insert(at, newline)
+            return
+        commandline = matches[0]
         newargs = []
         for o, n in zip(commandline['commandargs'], args):
             if o.startswith('$'):
@@ -158,7 +179,22 @@ class NAMDConfig:
                 self.var_backresolve(o, n)
             else:
                 newargs.append(n)
+        # arguments beyond the ones the original line carried are kept, not truncated
+        newargs.extend(args[len(commandline['commandargs']):])
         commandline['commandargs'] = newargs
+
+    def remove_command(self, commandname: str):
+        """
+        Remove every command line named ``commandname`` (case-insensitive).  Variable
+        assignments are left alone.
+
+        Parameters
+        ----------
+        commandname : str
+            The name of the command to remove.
+        """
+        doomed = self._command_lines(commandname)
+        self.lines = [x for x in self.lines if not any(x is d for d in doomed)]
 
 def make_namd_restart_subcommand(args: ap.Namespace):
     """
@@ -198,7 +234,10 @@ def make_namd_restart_subcommand(args: ap.Namespace):
         resstr = ''
         oldconfig.replace_command('run', [f'{run}'])
     else:
-        remaining_timesteps = requested_timesteps - last_timestep
+        # ``Running for`` counts steps from this run's own first timestep; the restart step is
+        # absolute.  A run that was itself a restart starts at firsttimestep > 0.
+        first_timestep = oldlog.metadata.get('first_timestep', 0)
+        remaining_timesteps = requested_timesteps - (last_timestep - first_timestep)
         oldconfig.replace_command('run', [f'{remaining_timesteps}'])
         resstr = '.restart'
 
@@ -209,6 +248,8 @@ def make_namd_restart_subcommand(args: ap.Namespace):
             oldconfig.replace_command(cmd, [outputfile[ext]])
         else:
             raise FileNotFoundError(f'{outputfile[ext]} not found.')
+    # NAMD refuses a config that sets both binvelocities and temperature
+    oldconfig.remove_command('temperature')
 
     oldconfig.replace_command('firsttimestep', [f'{last_timestep}'])
 
