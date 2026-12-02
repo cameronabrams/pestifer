@@ -130,3 +130,12 @@ class TestObjManager(unittest.TestCase):
         post_expel_counts = O.counts_by_header()
         self.assertEqual(post_expel_counts['mutations'], 20)
         self.assertEqual(post_expel_counts['deletions'], 25)
+
+
+class TestUnknownObjectKey(unittest.TestCase):
+    """An unknown key in a mods dict reached ``Cls._objcat`` with ``Cls`` None and died with
+    an AttributeError that named no key."""
+
+    def test_unknown_key_is_named(self):
+        with self.assertRaisesRegex(ValueError, 'mutashuns'):
+            ObjManager().ingest({'mutashuns': []})
