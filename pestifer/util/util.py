@@ -205,6 +205,11 @@ def reduce_intlist(L: list[int]) -> str:
 
     [1,2,3,4,5,7,8,9,10,12] -> '1 to 5 7 to 10 12'
 
+    Every integer appears exactly once in the result, in input order.  (An earlier version
+    dropped, duplicated or invented members -- ``[5,6,8]`` gave ``'5 6'`` and ``[1,3,4]`` gave
+    ``'1 to 4'`` -- and its output is a VMD ``serial`` selection, so the wrong atoms were
+    selected.)
+
     Parameters
     ----------
     L : list
@@ -217,24 +222,21 @@ def reduce_intlist(L: list[int]) -> str:
     """
     if not L:
         return ''
-    ret = f'{L[0]}'
-    if len(L) == 2:
-        ret += f' {L[1]}'
-        return ret
-    inrun = False
-    for l, r in zip(L[1:-1], L[2:]):
-        adj = (r - l) == 1
-        if adj and not inrun:
-            inrun = True
-            ret += f' to '
-        elif not adj and inrun:
-            ret += f'{l} {r}'
-            inrun = False
-        elif not inrun:
-            ret += f' {l}'
-    if inrun:
-        ret += f'{r}'
-    return ret
+    runs = [[L[0], L[0]]]
+    for x in L[1:]:
+        if x == runs[-1][1] + 1:
+            runs[-1][1] = x
+        else:
+            runs.append([x, x])
+    out = []
+    for a, b in runs:
+        if a == b:
+            out.append(f'{a}')
+        elif b == a + 1:
+            out.append(f'{a} {b}')
+        else:
+            out.append(f'{a} to {b}')
+    return ' '.join(out)
 
 # def inspect_package_dir(dirname, key=' ', use_yaml_headers_as_keys=False):
 #     """

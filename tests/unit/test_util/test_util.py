@@ -60,6 +60,24 @@ exit
         l.remove(75)
         L=reduce_intlist(l)
         self.assertEqual(L,'0 to 22 24 to 72 76 to 99')
+
+    def test_reduce_intlist_round_trips(self):
+        # the output is a VMD `serial` selection: expanding it must give back exactly the input
+        import random
+        def expand(s):
+            t, out, k = s.split(), [], 0
+            while k < len(t):
+                if k + 2 < len(t) and t[k + 1] == 'to':
+                    out += range(int(t[k]), int(t[k + 2]) + 1); k += 3
+                else:
+                    out.append(int(t[k])); k += 1
+            return out
+        for case in ([5, 6, 8], [1, 3, 4], [1, 2, 3, 10, 20], [7], [7, 8], [1, 3], [2, 3, 5, 6]):
+            self.assertEqual(expand(reduce_intlist(case)), case, case)
+        rng = random.Random(27021972)
+        for _ in range(500):
+            case = sorted(rng.sample(range(60), rng.randint(1, 40)))
+            self.assertEqual(expand(reduce_intlist(case)), case, case)
         l=[1,2]
         L=reduce_intlist(l)
         self.assertEqual(L,'1 2')

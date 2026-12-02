@@ -28,6 +28,10 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   config named `consref`/`conskfile`, but the tarball lacked the file, because the code looked
   for `constraints` in the terminate specs instead of under `package.namd`. No example packages
   constraints.
+- **`reduce_intlist` no longer drops, duplicates or invents integers.** `[5,6,8]` came out as
+  `'5 6'` and `[1,3,4]` as `'1 to 4'`. Its output is the VMD `serial` selection that relabels
+  chains and residue numbers on mmCIF inputs, so a bad list relabels the wrong atoms. Every
+  selection in examples 8-11 was checked and happened to be correct.
 
 ### Documentation
 
