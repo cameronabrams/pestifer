@@ -528,6 +528,25 @@ class TestAtomTypeMatchingIsCaseInsensitive(unittest.TestCase):
         self.assertEqual(len(out.bonds), 0)
         self.assertEqual(len(out.nonbonded), 1)
 
+    def test_nonbonded_records_differing_only_in_case_are_one_type(self):
+        # every other section's merge key is upper-cased; the nonbonded dict was keyed by the
+        # file's spelling, so ON2b and ON2B survived a merge as two records for one type
+        other = CharmmParamFile.from_text(
+            'NONBONDED nbxmod  5 atom cdiel fshift vatom vdistance vfswitch -\n'
+            'cutnb 14.0 ctofnb 12.0 ctonnb 10.0 eps 1.0 e14fac 1.0 wmin 1.5\n'
+            'ON2B  0.0  -0.2000  1.80\n\nEND\n')
+        combined = CharmmParamFile()
+        combined.merge(self.p)
+        combined.merge(other)
+        on2 = [nb for nb in combined.nonbonded.values() if nb.atomtype.upper() == 'ON2B']
+        self.assertEqual(len(on2), 1)
+        self.assertAlmostEqual(on2[0].epsilon, -0.2, places=4)   # last wins
+        self.assertIn('ON2B', combined.nonbonded)
+
+    def test_nonbonded_is_looked_up_by_the_upper_cased_type(self):
+        self.assertIn('ON2B', self.p.nonbonded)
+        self.assertEqual(self.p.nonbonded['ON2B'].atomtype, 'ON2b')   # written as spelled
+
 
 class TestShippedFilesRoundTripExactly(unittest.TestCase):
     """Writing a parameter set and reading it back must not change one value.

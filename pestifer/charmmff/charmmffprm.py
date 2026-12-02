@@ -163,6 +163,8 @@ class CharmmParamFile:
         self.dihedrals: list[CharmmDihedralParam] = []
         self.impropers: list[CharmmImproperParam] = []
         self.nonbonded: dict[str, CharmmNonbondedParam] = {}
+        """Keyed by the UPPER-CASED atom type (CHARMM types are case-insensitive); each record
+        keeps the type as the file spelled it, for writing."""
         self.nbfix: list[CharmmNBFixParam] = []
         self.cmaps: list[CharmmCMAPParam] = []
         # Preserved header line for NONBONDED section (controls cutoffs, etc.)
@@ -393,7 +395,7 @@ class CharmmParamFile:
                         ignored14    = float(tokens[4])
                         epsilon14    = float(tokens[5])
                         Rmin_half14  = float(tokens[6])
-                    self.nonbonded[tokens[0]] = CharmmNonbondedParam(
+                    self.nonbonded[tokens[0].upper()] = CharmmNonbondedParam(  # keyed case-insensitively, as CHARMM matches types
                         atomtype=tokens[0],
                         ignored=float(tokens[1]),
                         epsilon=float(tokens[2]),
