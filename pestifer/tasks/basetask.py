@@ -122,6 +122,11 @@ class BaseTask(ABC):
         self.specs: dict = specs if specs else {}
         self.taskname: str = kwargs.get('taskname', f'{self._yaml_header}')
         self.index: int = kwargs.get('index', None)
+        #: Where this task sits in its controller's task list (0-based).  Equal to ``index`` except in
+        #: a branch pipeline, whose indices are offset to continue the parent's numbering (see
+        #: ``taskcollections._branch_index_offset``); the provisioned ``tasknames``/``taskspecs``
+        #: lists are positional, so they must be sliced by this, never by ``index``.
+        self.position: int | None = kwargs.get('position', None)
         self.provisions: dict = None
         self.subcontroller: 'Controller' = None
         self.prior: BaseTask = None
@@ -170,10 +175,16 @@ class BaseTask(ABC):
         self.controller_index: int = self.provisions.get('controller_index', 0)
         self.pipeline: PipelineContext = self.provisions.get('pipeline', None)
 
+    def list_position(self) -> int:
+        """This task's position in its controller's task list: ``position`` when the task list
+        recorded it, else ``index`` (the two agree for every pipeline but a branch)."""
+        position = getattr(self, 'position', None)
+        return position if position is not None else self.index
+
     def followed_by(self, taskname: str) -> bool:
         """Whether a ``taskname`` task runs later in this task's controller."""
         names = (getattr(self, 'provisions', None) or {}).get('tasknames', [])
-        return bool(names) and taskname in names[self.index + 1:]
+        return bool(names) and taskname in names[self.list_position() + 1:]
 
     def next_specs(self, taskname: str) -> dict | None:
         """The specs of the next ``taskname`` task after this one in its controller, or None."""
@@ -181,7 +192,7 @@ class BaseTask(ABC):
         specs = (getattr(self, 'provisions', None) or {}).get('taskspecs', [])
         if not names:
             return None
-        for i in range(self.index + 1, min(len(names), len(specs))):
+        for i in range(self.list_position() + 1, min(len(names), len(specs))):
             if names[i] == taskname:
                 return specs[i]
         return None

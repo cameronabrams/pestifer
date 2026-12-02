@@ -78,3 +78,44 @@ class TestBranchNumbering(unittest.TestCase):
             t.next_basename()
         self.assertEqual([t.basename for t in tl],
                          ['00-02-000_continuation', '00-03-000_md', '00-04-000_solvate'])
+
+
+class TestBranchLookaheadIsPositional(unittest.TestCase):
+    """The provisioned ``tasknames``/``taskspecs`` lists are positional, so a task looking ahead in
+    its controller must slice them by its list position, not by its (offset) index."""
+
+    def _branch(self, *rest):
+        tl = TaskList.from_yaml([{'continuation': {'psf': 'x.psf', 'pdb': '00-05-00_md.pdb'}}, *rest])
+        names = [t.taskname for t in tl]
+        specs = [t.specs for t in tl]
+        for t in tl:
+            t.provisions = {'tasknames': names, 'taskspecs': specs}
+        return tl
+
+    def test_followed_by_sees_later_tasks_in_a_branch(self):
+        tl = self._branch({'md': {}}, {'ligate': {'method': 'ccd'}})
+        self.assertEqual(tl[1].index, 6)
+        self.assertTrue(tl[1].followed_by('ligate'),
+                        'a ligate later in a branch pipeline is invisible to followed_by')
+        self.assertFalse(tl[2].followed_by('ligate'))
+
+    def test_next_specs_in_a_branch(self):
+        tl = self._branch({'md': {}}, {'ligate': {'method': 'ccd'}})
+        self.assertEqual(tl[0].next_specs('ligate'), {'method': 'ccd'})
+
+    def test_first_minimize_after_psfgen_in_a_branch(self):
+        tl = self._branch({'psfgen': {}}, {'md': {}})
+        self.assertTrue(tl[2]._first_minimize_after_psfgen('minimize'),
+                        'the minimize right after psfgen in a branch is the first after it')
+
+
+class TestAutoTerminateInABranch(unittest.TestCase):
+
+    def test_auto_terminate_takes_the_next_index(self):
+        from pestifer.core.config import Config
+        from pestifer.core.controller import Controller
+        C = Controller().configure(Config().configure_new(), validate=False, userspecs={'tasks': [
+            {'continuation': {'psf': 'x.psf', 'pdb': '00-05-00_md.pdb'}}, {'md': {}}]})
+        self.assertEqual([t.taskname for t in C.tasks], ['continuation', 'md', 'terminate'])
+        self.assertEqual([t.index for t in C.tasks], [5, 6, 7],
+                         'the auto-appended terminate reuses an earlier task index')

@@ -108,7 +108,7 @@ class MDTask(VMDTask):
         """Whether this is a minimize and no md task has run since the last psfgen in this controller:
         the stage where modeled residues are pushed hardest, and where every stereochemistry defect
         pestifer made in the 3.29.8 example sweep was made."""
-        names = (self.provisions or {}).get('tasknames', [])[:self.index]
+        names = (self.provisions or {}).get('tasknames', [])[:self.list_position()]
         if ens != 'minimize' or 'psfgen' not in names:
             return False
         last = len(names) - 1 - names[::-1].index('psfgen')
