@@ -83,8 +83,10 @@ proc PestiferEnviron::write_psfgen { molid {segtypes {lipid ion water}}
             set gf [expr {$segtype eq "lipid" ? "resid" : "residue"}]
             set ridx [lsort -integer -unique [$a get $gf]]
             set nres [llength $ridx]
-            set nseg [expr $nres / $maxr_per_seg + 1]
-            set mm [expr $nres % $nseg]
+            # ceiling division: an exact multiple of maxr_per_seg fills its last segment, and must
+            # not get an empty one after it (whose selection "$gf " is a syntax error)
+            set nseg [expr {($nres + $maxr_per_seg - 1) / $maxr_per_seg}]
+            set mm [expr {$nres % $maxr_per_seg}]
             vmdcon -info "[$a num] $segtype atoms $nres residues divide into $nseg segment[ess $nseg]"
             if { $mm > 0 } {
                 vmdcon -info "the last of which has $mm residues"
@@ -123,7 +125,8 @@ proc PestiferEnviron::write_psfgen { molid {segtypes {lipid ion water}}
                 coordpdb ${segname}_tmp.pdb $segname
                 $segsel delete
             }
-            lappend new_segidx [expr $seg + $idx]
+            # the next unused index: this segtype used idx .. idx+nseg-1
+            lappend new_segidx [expr {$idx + $nseg}]
         } else {
             lappend new_segidx $idx
         }
