@@ -327,6 +327,9 @@ class CHARMMFFContent(CacheableObject):
         # self._report()
         self._initialize_resi_to_topfile_map()
         self.provisioned = False
+        self.provisioned_resnames: set[str] | None = None
+        """The residue names the current provisioning was restricted to, or ``None`` if it
+        exposes everything (or nothing is provisioned)."""
         """ Items below are created by provisioning at run-time """
         self.residues = CharmmResiDict({})
         self.patches = CharmmResiDict({})
@@ -527,11 +530,30 @@ class CHARMMFFContent(CacheableObject):
             self.patches.update(self.resitopcollection.patches)
 
     def provision(self, force_rebuild: bool = False, resnames: list[str] = []):
+        """Expose residue topologies and PDB-repository entries.
+
+        With no ``resnames`` every residue and patch is exposed; with a list, only those.
+        One content object serves every task of a run, so a later call must not be answered
+        by what an earlier one exposed: when it asks for anything the current provisioning
+        lacks -- a name outside a narrowed set, or everything after a narrowed provision --
+        the content is re-provisioned to cover both requests.  Asking for a subset of what is
+        already exposed changes nothing.
+        """
         if self.provisioned:
-            return
+            held = self.provisioned_resnames
+            if held is None:  # everything is already exposed
+                return
+            if resnames and set(resnames) <= held:
+                return
+            wanted = sorted(held | set(resnames)) if resnames else []
+            logger.debug(f'Re-provisioning CHARMMFFContent with '
+                         f'{wanted if wanted else "all residues/patches"}')
+            self.deprovision()
+            resnames = wanted
         self.provision_pdbrepository(force_rebuild=force_rebuild, resnames=resnames)
         self.provision_residueobjects(force_rebuild=force_rebuild, resnames=resnames)
         self.provisioned = True
+        self.provisioned_resnames = set(resnames) if resnames else None
 
     def deprovision(self):
         if not self.provisioned:
@@ -539,6 +561,7 @@ class CHARMMFFContent(CacheableObject):
         self.pdbrepository = None
         self.residues.clear()
         self.patches.clear()
+        self.provisioned_resnames = None
         self.provisioned = False
 
     def get_filename(self, shortname):

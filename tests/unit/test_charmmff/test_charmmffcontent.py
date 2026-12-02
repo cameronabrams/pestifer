@@ -62,6 +62,33 @@ class TestCharmmffContent(unittest.TestCase):
         self.assertTrue('DOPC' in self.C.residues)
         self.assertTrue('NNEU' in self.C.patches)
 
+    def test_provision_all_after_a_narrowed_provision_exposes_everything(self):
+        # A membrane build narrows the shared content to its composition (Bilayer.__init__);
+        # a later solvate with a non-water solvent then calls provision() with no names and
+        # must get the solvent's RESI, not the membrane's narrowed set.
+        self.C.deprovision()
+        self.C.provision(resnames=['POPC', 'TIP3'])
+        self.assertNotIn('LYS', self.C.residues)
+        self.C.provision()
+        self.assertIsNotNone(self.C.get_resi('LYS'))
+        self.assertEqual(len(self.C.residues), 3875)
+
+    def test_provision_with_new_names_adds_to_a_narrowed_provision(self):
+        self.C.deprovision()
+        self.C.provision(resnames=['POPC'])
+        self.C.provision(resnames=['CHL1'])
+        self.assertIn('CHL1', self.C.residues)
+        self.assertIn('POPC', self.C.residues)  # the earlier request is still served
+        self.assertIn('CHL1', self.C.pdbrepository)
+
+    def test_provision_with_a_subset_changes_nothing(self):
+        self.C.deprovision()
+        self.C.provision(resnames=['POPC', 'CHL1'])
+        before = self.C.pdbrepository
+        self.C.provision(resnames=['POPC'])
+        self.assertIs(self.C.pdbrepository, before)
+        self.assertIn('CHL1', self.C.residues)
+
     def test_charmmffcontent_initialized(self):
         self.C.clean_local_charmmff_files()
         self.assertTrue(self.C != None)
