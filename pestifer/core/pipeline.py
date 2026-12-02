@@ -35,7 +35,7 @@ class PipelineContext:
     def __repr__(self):
         return f"PipelineContext(controller_index={self.controller_index})"
 
-    def register(self, data: object, key: str, requestor: object, artifact_type: type = Artifact | ArtifactList | ArtifactDict, **kwargs) -> Artifact:
+    def register(self, data: object, key: str, requestor: object, artifact_type: type, **kwargs) -> Artifact:
         """
         Artifact registrar.  If an artifact with the requested key already exists, and the data is the same, the existing artifact
         is stamped with the requestor and returned.  If the data is different, the existing artifact is moved to history and a new artifact
@@ -54,15 +54,15 @@ class PipelineContext:
                 self.history.append(existing_artifact)
                 logger.debug(f'Artifact with key {key} already exists with different data; moved to history.')
         # create new artifact
-        new_aritifact = artifact_type(data=data, key=key, **kwargs).stamp(requestor)
-        self.head[key] = new_aritifact
-        msg = f'Registered \'{key}\' (type {type(new_aritifact)}) from {requestor.__class__.__name__}'
+        new_artifact = artifact_type(data=data, key=key, **kwargs).stamp(requestor)
+        self.head[key] = new_artifact
+        msg = f'Registered \'{key}\' (type {type(new_artifact)}) from {requestor.__class__.__name__}'
         if len(kwargs) > 0:
             msg += f' with options {kwargs}'
         logger.debug(msg)
-        return new_aritifact
+        return new_artifact
     
-    def register_if_exists(self, data: object, requestor: object, artifact_type: type = FileArtifact, **kwargs) -> FileArtifact | None:
+    def register_if_exists(self, data: object, requestor: object, artifact_type: type, **kwargs) -> FileArtifact | None:
         """
         Artifact registrar that only registers the artifact if it exists (for file artifacts).
         If an artifact with the requested key already exists, and the data is the same, the existing artifact
@@ -79,7 +79,7 @@ class PipelineContext:
         requestor : object
             The object that is requesting the registration of the artifact. This can be used for logging or tracking purposes.
         artifact_type : type
-            The type of artifact to create (default is FileArtifact).
+            The FileArtifact subclass to create (required).
         **kwargs : dict
             Additional keyword arguments to pass to the artifact constructor.
 
@@ -190,7 +190,7 @@ class PipelineContext:
             The value of the artifact, or None if not found.
         """
         artifact = self.get_current_artifact(key)
-        if artifact:
+        if artifact is not None:   # an empty list artifact is falsy but present
             return artifact.data
         return None
 
@@ -214,7 +214,7 @@ class PipelineContext:
         """
         series = ArtifactList([h for h in self.history if h.key == key])
         current = self.get_current_artifact(key)
-        if current:
+        if current is not None:
             series.append(current)  # most recent at end
         if all([isinstance(x, FileArtifact) for x in series]):
             return FileArtifactList(series)
@@ -316,7 +316,7 @@ class PipelineContext:
             The key under which to stash the current artifact.
         """
         artifact = self.head.pop(key, None)
-        if artifact:
+        if artifact is not None:
             self.history.append(artifact)
 
     def import_artifacts(self, other: PipelineContext):
