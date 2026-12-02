@@ -15,8 +15,6 @@ Single-valued attributes:
 
   * ``chainmapfile``: Desired name of the file describing all chain mapping (default: chainmap.yaml)
 
-  * ``statefile``: Desired name of the file describing the current state
-
 
 
 Subattributes:
