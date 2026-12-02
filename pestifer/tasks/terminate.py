@@ -39,8 +39,8 @@ def canonical_param_order(standard_files, artifact_files):
     ``NAMDScripter`` must agree on it, or the parameter file shipped in the package is not the
     one the system was simulated with.
 
-    ``NAMDScripter.newscript`` loads ``standard['prm'] + standard['str']``, then ``custom``, then
-    any additional files -- which is what ``fetch_standard_charmm_parameters`` returns, in that
+    ``NAMDScripter.newscript`` loads the parameter files in ``charmmff.files`` order, then any
+    additional files -- which is what ``fetch_standard_charmm_parameters`` returns, in that
     order.  This task used to merge its *registered artifacts* first and append the standard set
     afterwards, so whenever the standard files had not already been staged -- a build with no MD
     step, the case documented in ``generate_minimal_params`` -- every ``.prm`` landed after the

@@ -289,9 +289,9 @@ class TestOrientationAlign(unittest.TestCase):
 class TestMakeMembraneSystem(unittest.TestCase):
 
     # A CONTROLLER PER TEST, not per class.  `Bilayer.__init__` calls
-    # `charmmffcontent.provision(resnames=...)`, and provisioning with an explicit list REPLACES
-    # what the content object exposes rather than adding to it -- right for a build, which has one
-    # composition, and wrong for a shared fixture.  With one controller for the class, the first
+    # `charmmffcontent.provision(resnames=...)`, and provisioning with an explicit list used to
+    # REPLACE what the content object exposes rather than add to it (since 3.33.0 a later request
+    # widens it; the per-test controller is kept as plain isolation).  With one controller for the class, the first
     # membrane test to run narrowed its CHARMM content to its own lipids and the next one died
     # with `Cannot find residue POPC in CHARMMFFContent`.  Ordering decides which test that is
     # (unittest runs them alphabetically), so the failure moves whenever a test is added or
