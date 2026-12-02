@@ -538,9 +538,10 @@ class LoopClosureMixin:
         """
         Connect the loop termini using the specified ``LINK`` patch.
         """
-        logger.debug(f'Connect specs: {connect_specs} (unused)')
+        logger.debug(f'Connect specs: {connect_specs}')
         self.write_connect_patches()
-        result = self.connect_gaps()
+        # ligate.connect.cleanup: keep psfgen's temporary files when False (for debugging)
+        result = self.connect_gaps(cleanup=(connect_specs or {}).get('cleanup', True))
         return result
 
     def write_connect_patches(self):
@@ -559,7 +560,7 @@ class LoopClosureMixin:
         writer.writefile()
         self.register(self.basename, key='connect_patches_input', artifact_type=InputFileArtifact)
 
-    def connect_gaps(self):
+    def connect_gaps(self, cleanup: bool = True):
         """
         Connect the gaps in the loop termini.
         This method uses the psfgen scripter to create a script that connects the gaps in the loop termini
@@ -567,6 +568,12 @@ class LoopClosureMixin:
         and the connection patches defined in the data file. The script is then executed, and if successful,
         the resulting PSF and PDB files are saved in the current state.
         
+        Parameters
+        ----------
+        cleanup : bool
+            ``ligate.connect.cleanup``: remove psfgen's temporary files after the run (default);
+            False keeps them.
+
         Returns
         -------
         int
@@ -587,7 +594,7 @@ class LoopClosureMixin:
         pg.addline(f'source {patchfile.name}')
         pg.writescript(self.basename, guesscoord=True, regenerate=True)
         self.register(self.basename, key='connect_gaps_tcl', artifact_type=PsfgenInputScriptArtifact)
-        result = pg.runscript()
+        result = pg.runscript(keep_tempfiles=not cleanup)
         if result == 0:
             self.pdb_to_coor(f'{self.basename}.pdb')
             self.register(dict(
