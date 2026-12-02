@@ -83,7 +83,7 @@ class PSFAtom(BaseObj):
     def isH(self):
         """
         Check if the atom is a hydrogen atom.
-        Returns True if the atom's type is 'H', otherwise False.
+        Returns True if the atom's mass (``atomicwt``) is below 1.1 amu, otherwise False.
         """
         return self.atomicwt < 1.1
 
@@ -114,7 +114,7 @@ class PSFAtom(BaseObj):
 class PSFAtomList(BaseObjList[PSFAtom]):
     """
     A class representing a list of :class:`PSFAtom` objects.
-    This class inherits from :class:`PSFTopoElementList <.psftopoelement.PSFTopoElementList>` and provides methods for managing a collection of atoms in a PSF topology file.
+    This class inherits from :class:`BaseObjList <pestifer.core.baseobj.BaseObjList>` and provides methods for managing a collection of atoms in a PSF topology file.
     """
 
     def describe(self) -> str:
@@ -141,7 +141,10 @@ class PSFAtomList(BaseObjList[PSFAtom]):
         """
         Apply inclusion logic expressions to filter the atom list.
         This method filters the atom list based on a list of inclusion logic expressions.
-        Atoms that match any of the expressions are retained in the list.
+        Atoms that match any of the expressions are retained, once each and in their original
+        order; if none match, none are retained.  (This must agree with
+        :meth:`AtomList.apply_inclusion_logics <pestifer.molecule.atom.AtomList.apply_inclusion_logics>`,
+        which ``AsymmetricUnit`` checks it against.)
 
         Parameters
         ----------
@@ -155,16 +158,10 @@ class PSFAtomList(BaseObjList[PSFAtom]):
         """
         if len(inclusion_logics) == 0:
             return 0
-        kept_atom_count = 0
         total_atom_count = len(self.data)
-        keep_atoms = PSFAtomList([])
-        for expression in inclusion_logics:
-            filter_func = parse_filter_expression(expression)
-            keep_atoms.extend(list(filter(filter_func, self.data)))
-        kept_atom_count = len(keep_atoms)
-        if kept_atom_count > 0:
-            self.data = keep_atoms
-        return total_atom_count - kept_atom_count
+        filter_funcs = [parse_filter_expression(expression) for expression in inclusion_logics]
+        self.data = [a for a in self.data if any(f(a) for f in filter_funcs)]
+        return total_atom_count - len(self.data)
 
     def apply_exclusion_logics(self, exclusion_logics: list[str] = []) -> int:
         """

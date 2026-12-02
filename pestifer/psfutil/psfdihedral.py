@@ -1,10 +1,10 @@
 # Author: Cameron F. Abrams, <cfa22@drexel.edu>
 """
-# Definition of the :class:`PSFDihedral` and :class:`PSFDihedralList` classes for handling dihedrals in PSF topology files.
-# These classes are used to represent dihedrals formed by four atoms in a molecular structure, as defined in PSF files.
-# The :class:`PSFDihedral` class represents a single dihedral, while the :class:`PSFDihedralList` class is a collection of such dihedrals.
-# These are descendants of the :class:`PSFTopoElement <.psftopoelement.PSFTopoElement>` and :class:`PSFTopoElementList <.psftopoelement.PSFTopoElementList>` classes, respectively,
-# which provide a framework for representing and manipulating generic PSF topology elements.
+Definition of the :class:`PSFDihedral` and :class:`PSFDihedralList` classes for handling dihedrals in PSF topology files.
+These classes are used to represent dihedrals formed by four atoms in a molecular structure, as defined in PSF files.
+The :class:`PSFDihedral` class represents a single dihedral, while the :class:`PSFDihedralList` class is a collection of such dihedrals.
+These are descendants of the :class:`PSFTopoElement <.psftopoelement.PSFTopoElement>` and :class:`PSFTopoElementList <.psftopoelement.PSFTopoElementList>` classes, respectively,
+which provide a framework for representing and manipulating generic PSF topology elements.
 """
 
 import logging

@@ -137,7 +137,7 @@ class PSFTopoElement(Namespace):
             A boolean indicating whether all points are in the same image. If all points are within half the box length in each dimension, it returns `True`; otherwise, it returns `False`.
         """
         boxlen = np.array([box[i][i] for i in [0, 1, 2]])
-        in_same_img = np.linalg.norm(self.P - self.COM) < (boxlen / 2)
+        in_same_img = np.abs(self.P - self.COM) < (boxlen / 2)
         self.same_image = np.all(in_same_img)
         return self.same_image
 

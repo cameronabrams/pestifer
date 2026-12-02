@@ -46,6 +46,22 @@ class TestPSFContents(unittest.TestCase):
         self.assertEqual(psfcontents.segments[0].segname, 'A')
         self.assertEqual(psfcontents.segments[1].segname, 'B')
 
+    def test_atom_include_logic_overlap_and_no_match(self):
+        """An atom matched by two inclusion expressions was kept twice, and an inclusion that
+        matched nothing kept every atom while reporting them all as ignored."""
+        source = 'test.psf'
+        psfcontents = PSFContents(source)
+        n_A = len([a for a in psfcontents.atoms if a.segname == 'A'])
+        total = len(psfcontents.atoms)
+        ignored = psfcontents.atoms.apply_inclusion_logics(['segname == "A"', 'segname == "A"'])
+        self.assertEqual(len(psfcontents.atoms), n_A)
+        self.assertEqual(ignored, total - n_A)
+        serials = [a.serial for a in psfcontents.atoms]
+        self.assertEqual(serials, sorted(set(serials)))
+        ignored = psfcontents.atoms.apply_inclusion_logics(['segname == "NOSUCHSEG"'])
+        self.assertEqual(ignored, n_A)
+        self.assertEqual(len(psfcontents.atoms), 0)
+
     def test_psf_atomcount(self):
         source='test.psf'
         c=Command(r'grep "\!NATOM" '+f'{source}')
