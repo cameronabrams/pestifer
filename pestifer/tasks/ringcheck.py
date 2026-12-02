@@ -107,7 +107,7 @@ class RingCheckTask(BaseTask):
 
     def do(self):
         state: StateArtifacts = self.get_current_artifact('state')
-        cutoff: float = self.specs.get('cutoff', 3.5)
+        cutoff: float = self.specs.get('cutoff', 4.0)   # the schema default
         segtypes: list = self.specs.get('segtypes', []) or []
         delete_these: str = self.specs.get('delete', 'none')   # the schema default
         max_ring_size: int = self.specs.get('max_ring_size', 7)
