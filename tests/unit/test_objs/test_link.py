@@ -503,3 +503,26 @@ class TestAssignResiduesReturnsEveryIgnoredGroup(unittest.TestCase):
                          [('C', 1), ('C', 2), ('D', 1)])
         self.assertEqual(len(residues), 0)
         self.assertEqual(len(ignored_links), 2)
+
+
+class TestPatchAtomnamesFromPsfRemarks(unittest.TestCase):
+    """
+    A PSF ``REMARKS patch`` line names its residues in the PRES's order, so the atom names the
+    table gives must follow it: ZNHD is ``BOND 1ND1 2ZN``, ZNHE ``1NE2 2ZN``, PHEM ``1NE2 2FE``.
+    """
+
+    def _link(self, line):
+        from pestifer.psfutil.psfremark import PSFPatchRemark
+        remark = PSFPatchRemark._from_remarkline(line)
+        self.assertIsInstance(remark.data, PSFLinkPatch, f'{line!r} was not parsed as a link')
+        return Link(remark.data)
+
+    def test_zinc_histidine_patches(self):
+        L = self._link('REMARKS patch ZNHE A:94 Z:1')
+        self.assertEqual((L.name1, L.name2), ('NE2', 'ZN'))
+        L = self._link('REMARKS patch ZNHD A:96 Z:1')
+        self.assertEqual((L.name1, L.name2), ('ND1', 'ZN'))
+
+    def test_heme_histidine_patch_is_a_link(self):
+        L = self._link('REMARKS patch PHEM A:93 H:1')
+        self.assertEqual((L.name1, L.name2), ('NE2', 'FE'))

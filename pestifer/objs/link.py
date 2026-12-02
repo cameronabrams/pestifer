@@ -168,8 +168,10 @@ class Link(BaseObj):
         'SA26AT':['O6','C2'],
         'SA28AA':['O8','C2'],
         'SA29AT':['O9','C2'],
-        'ZNHE':['ZN','NE2'],
-        'ZNHD':['ZN','ND2']
+        # partner order is the PRES's: residue 1 is the histidine (BOND 1NE2 2ZN, 1ND1 2ZN, 1NE2 2FE)
+        'ZNHE':['NE2','ZN'],
+        'ZNHD':['ND1','ZN'],
+        'PHEM':['NE2','FE'],
     }
     """
     A dictionary mapping atom names to their corresponding CHARMM36 patch names.
