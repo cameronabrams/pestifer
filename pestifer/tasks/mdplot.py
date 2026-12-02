@@ -425,7 +425,7 @@ class MDPlotTask(BaseTask):
             axis_labels = self.specs.get('axis-labels', {})
             ax.set_ylabel(', '.join([to_latex_math(axis_labels.get(n, n)) + ' (' + u + ')' for n, u in zip(tracelist, unitspecs)]))
             # Legend on what was drawn, not on what was requested: asking for a legend over
-            # zero labelled artists is what emits matplotlib's "No artists with labels" warning.
+            # zero labeled artists is what emits matplotlib's "No artists with labels" warning.
             if legend and plotted > 1:
                 ax.legend()
             if grid:
@@ -803,17 +803,12 @@ class MDPlotTask(BaseTask):
                     logger.debug(f'For some reason, I could not read this csv file')
                     logger.debug(f'{csvname} does not exist or is not a valid csv file')
                     continue
-                # logger.debug(f'newdf shape: {newdf.shape}')
-                # show the range of the first column
-                # if not newdf.empty:
-                #     logger.debug(f' -> first column range: {newdf.iloc[:,0].min()} - {newdf.iloc[:,0].max()}')
                 if not self.dataframes[tst].empty and any(col in newdf.columns for col in self.running_sums):
                     # shift any columns designated as running sums by the final value of the previous dataframe
                     for col in self.running_sums:
                         if col in newdf.columns:
                             newdf[col] = newdf[col] + self.dataframes[tst][col].iloc[-1]
                 if not self.dataframes[tst].empty and self.dataframes[tst].iloc[-1,0] == newdf.iloc[0,0]:
-                    # logger.debug(f'Dropping first row of newdf to avoid duplicate time step {newdf.iloc[0,0]}')
                     # drop the first row of newdf to avoid duplicate time step
                     newdf = newdf.iloc[1:,:]
                 self.dataframes[tst] = pd.concat([self.dataframes[tst], newdf], ignore_index=True)

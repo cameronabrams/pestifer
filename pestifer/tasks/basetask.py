@@ -485,7 +485,6 @@ class BaseTask(ABC):
         taskname : str
             The new task name to set.
         """
-        # logger.debug(f'Overriding task name {self.taskname} to {taskname}')
         self.taskname = taskname
 
     def __str__(self):
@@ -986,7 +985,6 @@ class VMDTask(BaseTask, ABC):
         vm: VMDScripter = self.get_scripter('vmd')
         state: StateArtifacts = self.get_current_artifact('state')
         pdb: Path = state.pdb
-        # 'namd_global_config': self.config['user']['namd'],
         force_constant = specs.get('k', self.namd_global_config['harmonic']['spring_constant'])
         constrained_atoms_def = specs.get('atoms', 'all')
         logger.debug(f'constraint spec: {constrained_atoms_def}')

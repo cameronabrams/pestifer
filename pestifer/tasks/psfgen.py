@@ -50,17 +50,17 @@ def _resid_seqnum(r):
 
 
 class PsfgenTask(LoopClosureMixin, CoordModsMixin, VMDTask):
-    _closure_tag = 'psfgen'
-    """ 
+    """
     A class for handling invocations of psfgen which create a molecule from a base PDB/mmCIF file
     or from a PSF file generated previously by psfgen
-    This class is a descendant of the :class:`BaseTask <pestifer.tasks.basetask.BaseTask>` class, and as such it has two parameters.
+    This class is a descendant of the :class:`BaseTask <pestifer.tasks.basetask.BaseTask>` class, and as such it has one parameter.
 
     Parameters
     ----------
     config_specs : dict
         Configuration specifications for the task.
     """
+    _closure_tag = 'psfgen'
 
     _yaml_header: ClassVar[str] = 'psfgen'
     """
@@ -158,7 +158,7 @@ class PsfgenTask(LoopClosureMixin, CoordModsMixin, VMDTask):
         passed.
 
         The force field is the authority and it is already indexed: ``lookup_resname`` reports
-        ``kind == 'patch (PRES)'`` and covers ``user_custom`` files as well as the standard set,
+        ``kind == 'patch (PRES)'`` and covers every file in ``charmmff.files``, a user's own included,
         so a user's own stream is validated on the same terms.  Names are only rejected when the
         index is actually available; a lookup that cannot answer is not evidence of a typo.
         """
@@ -1413,8 +1413,6 @@ class PsfgenTask(LoopClosureMixin, CoordModsMixin, VMDTask):
             format = self.source_specs['file_format'],
             transform_reserves = self.source_specs.get('transform_reserves', {}),
             remap = self.source_specs.get('remap_chainIDs', {}))
-        # if 'vmdatomselections' in self.source_specs['exclude']:
-        #     self.apply_vmdexclusions()
         self.base_molecule = Molecule(source = self.source_specs,
                                       objmanager = self.objmanager,
                                       chainIDmanager = self.chainIDmanager).activate_biological_assembly(self.source_specs['biological_assembly'])
@@ -1426,7 +1424,7 @@ class PsfgenTask(LoopClosureMixin, CoordModsMixin, VMDTask):
             if self.source_specs.get('cif_residue_map_file', ''):
                 write_residue_map(self.base_molecule.asymmetric_unit.residues.cif_residue_map(), self.source_specs['cif_residue_map_file'])
                 self.register(Path(self.source_specs['cif_residue_map_file']), key='cif_residue_map', artifact_type=CSVDataFileArtifact)
-            logger.debug(f'Base molecule has {self.base_molecule.num_atoms()} atoms in {self.base_molecule.num_residues()} residues; {self.base_molecule.num_segments()} segments.')
+        logger.debug(f'Base molecule has {self.base_molecule.num_atoms()} atoms in {self.base_molecule.num_residues()} residues; {self.base_molecule.num_segments()} segments.')
 
     def update_molecule(self):
         """

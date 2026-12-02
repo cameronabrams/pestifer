@@ -100,7 +100,7 @@ class MergeTask(PsfgenTask):
         if len(systems_specs) < 2:
             raise PestiferBuildError('merge task requires at least 2 systems')
 
-        # Normalise each spec: convert coor → pdb if needed, validate files.
+        # Normalize each spec: convert coor → pdb if needed, validate files.
         systems = []
         for i, spec in enumerate(systems_specs):
             psf = spec.get('psf', '')
@@ -145,8 +145,6 @@ class MergeTask(PsfgenTask):
         # passing the name on anyway would emit a 'topology <missing>' line that aborts
         # psfgen with "Unable to open topology file".  The merge uses readpsf, so the full
         # structure comes from the input PSFs and a missing template is safe to skip.
-        # The merge uses readpsf, so the full structure comes from the input PSFs and a
-        # missing template is safe to skip.
         all_streamfiles, dropped_streamfiles = CC.stage_streamfiles_locally(
             all_streamfiles, context='merge')
 
@@ -536,7 +534,7 @@ class MergeTask(PsfgenTask):
                 if '!NATOM' in line:
                     break
                 if line.startswith('REMARKS patch'):
-                    # Normalise whitespace while preserving seg:resid tokens.
+                    # Normalize whitespace while preserving seg:resid tokens.
                     remarks.append(' '.join(line[len('REMARKS '):].split()))
         return remarks
 

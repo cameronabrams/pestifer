@@ -1,4 +1,4 @@
-# Author: Cameron F. Abrams, <cfa2@drexel.edu>
+# Author: Cameron F. Abrams, <cfa22@drexel.edu>
 """
 Definition of the :class:`MakeMembraneSystemTask` class for building lipid bilayer systems, optionally embedding a protein into the bilayer.
 
@@ -13,7 +13,6 @@ from pathlib import Path
 from scipy.stats import t as student_t
 
 from .basetask import BaseTask
-# from .terminate import TerminateTask
 
 from ..charmmff.charmmffcontent import CHARMMFFContent
 
@@ -770,9 +769,9 @@ class MakeMembraneSystemTask(BaseTask):
                 # still complete a near-threading the pass before did not see, so the check
                 # after it genuinely finds new ones -- it is the second half of a loop, not an
                 # assertion.  If it fires, something nascent survived the pass before it.
-                # cutoff 4.0 A: the piercing test accepts a bond only within ~3.5 A of the ring
-                # center, so a slightly larger link-cell radius finds every piercing without the
-                # ~10x cost of the schema default (10.0).
+                # cutoff 4.0 A (the schema default): the piercing test accepts a bond only within
+                # ~3.5 A of the ring center, so a slightly larger link-cell radius finds every
+                # piercing without the cost of a wider search.
                 guarded.append(self._ring_check_stage())
                 # RELAX: that check may have rotated, and a rotation leaves new heavy-atom
                 # clashes nothing has relieved.  Take the step count from the protocol's own
@@ -1224,12 +1223,11 @@ class MakeMembraneSystemTask(BaseTask):
         grid_slack = float(bs.get('quilt_grid_slack', 1.05))   # small placement clearance (~5% area)
         box_SAPL = grid_slack * target_area / max(n_upper, n_lower)
         # Say where each number CAME FROM, not just what it is.  This line used to read
-        # "Calibrated preferred APL: ... (from relaxed symmetric patches)" unconditionally, which
-        # was true only because nothing can currently supply an APL.  A per-leaflet override was
-        # built and reverted (ea2fb6d1 / 705a56d3) and would sit upstream of this line, so the
-        # summary a reader greps for would have called a hand-supplied number calibrated --
-        # worse than silent.  The provenance is carried per leaflet so that if an override does
-        # return, the label follows it instead of having to be remembered.
+        # "Calibrated preferred APL: ... (from relaxed symmetric patches)" unconditionally.  A
+        # per-leaflet override (bilayer.leaflet_apl, _apply_leaflet_apl_override above) replaces
+        # the calibrated value after the convergence gate, so that label would call a
+        # hand-supplied number calibrated -- worse than silent.  The provenance is carried per
+        # leaflet so the label follows whichever source each number actually came from.
         _src = (f"upper {apl_upper:.2f} ({apl_source['upper']}), "
                 f"lower {apl_lower:.2f} ({apl_source['lower']})")
         logger.info(f'Preferred APL: {_src} {sA2_}')
@@ -1320,7 +1318,7 @@ class MakeMembraneSystemTask(BaseTask):
         # never read it.  Some of a temperature mismatch cancels in a DIFFERENCE of leaflet
         # tensions, but only insofar as the two leaflets share a thermal expansivity, which is
         # exactly what a compositionally asymmetric bilayer does not do -- so it injected an
-        # artefact into the one observable this pass exists to report.  (Reported against 3.25.1,
+        # artifact into the one observable this pass exists to report.  (Reported against 3.25.1,
         # 2026-10-07.)
         # An absent quilt protocol is not an unknown: `equilibrate_bilayer` then runs
         # `default_relaxation_protocol()`, so that is what the membrane actually experienced.
@@ -1735,7 +1733,6 @@ class MakeMembraneSystemTask(BaseTask):
             step its own sampling frame in place of the convergence-gated membrane.
         """
         self.next_basename(f'equilibration-{bilayer_name}')
-        # user_dict=deepcopy(self.config['user'])
         state: StateArtifacts = self.get_current_artifact(f'{bilayer_name}_state')
         logger.debug(f'Bilayer area before equilibration: {bilayer.area:.3f} {sA2_}')
         if not relaxation_protocol:
@@ -1830,16 +1827,13 @@ class MakeMembraneSystemTask(BaseTask):
         tasklist_user.extend(guarded_protocol)
         tasklist_user.extend([
             {'mdplot': dict(timeseries=timeseries, profiles=profiles, legend=True, grid=True, basename=self.basename)},
-            # {'terminate': dict(basename=self.basename, cleanup=False, chainmapfile=f'{self.basename}-chainmap.yaml', statefile=f'{self.basename}-state.yaml')}
         ])
         subcontroller = self.subcontroller
         subcontroller.config['user']['title'] = f'Bilayer equilibration from {self.basename}'
         subcontroller.reconfigure_tasks(tasklist_user)
         for task in subcontroller.tasks:
-            save_task_name = task.taskname
             task_name = f'{self.taskname}-{task.taskname}-{bilayer_name}'
             task.override_taskname(task_name)
-            # logger.debug(f'Subcontroller overrides task name {save_task_name} with {task.taskname}')
         subcontroller.do_tasks()
         self.record_substage_outcomes(subcontroller.tasks)
         last_task = subcontroller.tasks[-1]

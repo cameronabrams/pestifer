@@ -93,7 +93,7 @@ class MDTask(VMDTask):
 
     def do(self):
         """
-        Execute the MD task; special messaging is handled here, and do() is stubbed out.
+        Run the NAMD stage, then the stereochemistry and double-bond checks.
         """
         self.result = self.namdrun()
         if self.result == 0:
@@ -442,8 +442,6 @@ class MDTask(VMDTask):
                 self.register(f'{self.basename}-{key}', artifact_type=CSVDataFileArtifact, key=f'{key}-csv')
                 csv_keys.append(key)
         self.record_md_run(ensemble=ens, psf=state.psf, csv_keys=csv_keys)
-        if result != 0:
-            return -1
 
         if ens != 'minimize':
             self.register(firsttimestep+nsteps, key='firsttimestep')

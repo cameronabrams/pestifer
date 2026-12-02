@@ -359,9 +359,10 @@ class MembraneEquilibrateTask(ChunkedEquilibrateTask):
         drawn from the smaller sample; it is wrong, and it pointed the remedy in the opposite
         direction from where the data points.
 
-        This is still reported rather than gated on, but the decision it feeds is now a concrete
-        one: a rate threshold near 0.2 %/100k is reachable, at a calibration cost of roughly 2.5M
-        steps per patch instead of the 50k-300k at which the gate currently fires.
+        It is gated (through :meth:`_area_rate_bound`, which regresses the same late half) when
+        ``area_rate_tol > 0``, as it is by default for calibration patches; otherwise it is only
+        reported.  A rate threshold near 0.2 %/100k is reachable, at a calibration cost of roughly
+        2.5M steps per patch instead of the 50k-300k at which the plateau gate alone fires.
         """
         import numpy as np
         # NEVER RAISES.  This is an advisory observable -- reported, not gated -- and this module

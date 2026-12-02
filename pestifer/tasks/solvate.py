@@ -269,10 +269,6 @@ class SolvateTask(VMDTask):
         """
         self.next_basename()
         state: StateArtifacts = self.get_current_artifact('state')
-        # psf: Path = self.get_current_artifact_path('psf')
-        # pdb: Path = self.get_current_artifact_path('pdb')
-        # xsc: Path = self.get_current_artifact_path('xsc')
-        # self.stash_current_artifact('vel')
         use_minmax = True
         if state.xsc is not None:
             box, origin = cell_from_xsc(state.xsc.name)
