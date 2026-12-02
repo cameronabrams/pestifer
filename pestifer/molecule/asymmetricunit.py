@@ -602,9 +602,7 @@ class AsymmetricUnit:
         """
         atoms = AtomList([Atom(p) for p in altstruct[Atom.PDB_keyword]])
         atoms.extend([Hetatm(p) for p in altstruct.get(Hetatm.PDB_keyword, [])])
-        # ters = TerList([Ter(p) for p in altstruct.get(Ter.PDB_keyword, [])])
         atoms.reserialize()
-        # atoms.adjustSerials(ters)
         altRes = ResidueList(atoms)
         overwrites = []
         for ar in altRes:

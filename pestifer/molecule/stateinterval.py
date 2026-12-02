@@ -173,16 +173,4 @@ class StateIntervalList(BaseObjList[StateInterval]):
                     return
             raise ValueError("No suitable member found to insert the interval into.")
 
-    def num_items(self) -> int:
-        """
-        Returns the number of items in the bounds list based on index calculation
-        
-        Returns
-        -------
-        int :
-            The number of items in the bounds list.
-        """
-        for interval in self.data:
-            item_count += interval.num_items()
-        return item_count
     
