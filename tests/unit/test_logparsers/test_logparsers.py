@@ -194,3 +194,14 @@ def test_psfgen_log_totals():
     assert l.metadata['number_of_impropers'] == 4876
     assert l.metadata['number_of_exclusions'] == 0
     assert l.metadata['number_of_cross_terms'] == 1649
+
+
+def test_namd_timing_line_keeps_ns_per_day():
+    """NAMD 3 TIMING lines carry ns/days; it was parsed and then left out of the record."""
+    l = NAMDLogParser()
+    l.update('TIMING: 19000  CPU: 130.551, 0.025328/step  Wall: 140.3    , 0.0272845/step , '
+             '6.33326 ns/days       , 0.0621481 hours remaining, 0.000000 MB of memory in use.\n')
+    rec = l.time_series_data['timing'][-1]
+    assert rec['steps'] == 19000
+    assert rec['ns_per_day'] == 6.33326
+    assert rec['hours_remaining'] == 0.0621481

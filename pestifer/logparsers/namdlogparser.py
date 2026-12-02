@@ -474,7 +474,7 @@ class NAMDLogParser(LogParser):
             if not tokens[0].replace('.', '', 1).isdigit():
                 logger.debug(f'process_timing_line: {line} first token is not a digit: {tokens[0]}')
                 return
-            ns_per_day = float(tokens[0])  # orphaned
+            ns_per_day = float(tokens[0])
         #     process element[4] "0.0621481 hours remaining"
             tokens = [x.strip() for x in elements[4].replace('hours remaining', '').split()]  # [0.0621481]
             if len(tokens) != 1:
@@ -514,7 +514,7 @@ class NAMDLogParser(LogParser):
             memory_in_use = float(tokens[0])
         if not 'timing' in self.time_series_data:
             self.time_series_data['timing'] = []
-        self.time_series_data['timing'].append({
+        record = {
             'steps': TS,
             'cpu_time': cpu_time,
             'cpu_per_step': cpu_per_step,
@@ -522,7 +522,10 @@ class NAMDLogParser(LogParser):
             'wall_per_step': wall_per_step,
             'hours_remaining': hours_remaining,
             'memory_in_use': memory_in_use,
-        })
+        }
+        if hasnsperday:
+            record['ns_per_day'] = ns_per_day
+        self.time_series_data['timing'].append(record)
 
     def process_line(self, line: str):
         """
