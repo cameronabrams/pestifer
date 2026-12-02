@@ -3,6 +3,8 @@ import shutil
 import tarfile
 import tempfile
 import unittest
+
+import pytest
 from unittest import mock
 
 from pestifer.core.artifacts import (CharmmffParFileArtifact, FileArtifactList, NAMDCoorFileArtifact,
@@ -163,7 +165,18 @@ class TestPackagedConfigIsSelfContained(unittest.TestCase):
                  if l.split() and l.split()[0].casefold() == 'outputenergies']
         self.assertEqual(lines, [['outputenergies', '1000']])
 
-    def _package(self, **namd_extra):
+    @pytest.mark.needs_tools
+    def test_a_constrained_package_ships_its_constraints_pdb(self):
+        """`package.namd.constraints` puts consref/conskfile in the config; the PDB they name was
+        written but never packaged, because the code looked for `constraints` in the terminate
+        specs rather than under `package.namd`."""
+        packaged, cfgname, cfg = self._package(real_pdb=True,
+                                               constraints=dict(atoms='all', k=1.0))
+        names = {l.split()[0].lower() for l in cfg.splitlines() if l.split()}
+        self.assertIn('consref', names, 'the config must actually name a constraints file')
+        self._check_files(packaged, cfgname, cfg)
+
+    def _package(self, real_pdb=False, **namd_extra):
         config = Config().configure_new()
         base, pkg = 'mysys', 'prod_mysys'
         with tempfile.TemporaryDirectory() as tmp:
@@ -173,6 +186,8 @@ class TestPackagedConfigIsSelfContained(unittest.TestCase):
                 shutil.copy(PSF, f'{base}.psf')
                 for ext in ('pdb', 'coor', 'vel'):
                     open(f'{base}.{ext}', 'w').write('dummy\n')
+                if real_pdb:      # the constraints PDB is written by VMD from the state's PDB
+                    shutil.copy(PSF.replace('.psf', '.pdb'), f'{base}.pdb')
                 open(f'{base}_minimal.prm', 'w').write('* minimal\n*\n\nEND\n')
 
                 task = TerminateTask(

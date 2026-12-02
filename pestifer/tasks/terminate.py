@@ -288,9 +288,11 @@ class TerminateTask(MDTask):
             result = self.namdrun(script_only=True, skip_standard_params=(min_artifact is not None))
             self.specs = save_specs
             TarballContents.append(self.get_current_artifact('namd'))
-            constraints = self.specs.get('constraints', {})
-            if constraints:
-                self.make_constraint_pdb(constraints, statekey='consref')
+            # namdrun wrote the constraints PDB the config names (consref/conskfile) and
+            # registered it; ship that file.  The constraints live under package.namd -- reading
+            # them from the terminate specs, as this once did, never found any, so a constrained
+            # package named a PDB its tarball did not contain.
+            if md_specs.get('constraints'):
                 TarballContents.append(self.get_current_artifact('consref'))
         else:
             logger.debug(f'No NAMD configuration is included in the package.')

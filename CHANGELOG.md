@@ -24,6 +24,10 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   with no error. psfgen now uses the same numpy applier as the `manipulate` task, and an unknown
   coordinate mod fails the task. No example used them. `VMDScripter.write_rottranslist`, which
   only that path called, is removed.
+- **A package with `package.namd.constraints` now ships its constraints PDB.** The packaged
+  config named `consref`/`conskfile`, but the tarball lacked the file, because the code looked
+  for `constraints` in the terminate specs instead of under `package.namd`. No example packages
+  constraints.
 
 ### Documentation
 
