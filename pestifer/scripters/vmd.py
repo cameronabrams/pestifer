@@ -136,7 +136,7 @@ class VMDScripter(TcLScripter):
             mol.set_coords(altcoords)
             self.addline(f'mol addfile {altcoords} waitfor all')
             self.addline(f'set nf [molinfo ${self.molid_varname} get numframes]')
-            self.addline(r'animate delete beg 0 end [expr $nf - 2] $'+self.molid_varname+r' }')
+            self.addline(r'if { $nf > 1 } { animate delete beg 0 end [expr $nf - 2] $'+self.molid_varname+r' }')
         if mol.rcsb_file_format == 'mmCIF':
             # VMD appends a "1" to any two-letter chain ID from a CIF file,
             # so let's undo that
