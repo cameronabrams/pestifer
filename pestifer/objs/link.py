@@ -607,8 +607,8 @@ class LinkList(BaseObjList[Link]):
             link.canonicalize_glycan_orientation()
             try:
                 link.residue1.link_to(link.residue2, link)
-            except:
-                raise ValueError(f'Bad residue in link')
+            except Exception as e:
+                raise ValueError(f'Bad residue in link') from e
             if link.patchname is not None and len(link.patchname) > 0:
             # this link was most likely created when reading in patch records from a set of REMARKS in a pre-built psf file.
             # we need to get the precise atom names for this patch
@@ -616,23 +616,21 @@ class LinkList(BaseObjList[Link]):
 
             link.atom1 = link.residue1.atoms.get(lambda x: x.name == link.name1 and x.altloc == link.altloc1)
             link.atom2 = link.residue2.atoms.get(lambda x: x.name == link.name2 and x.altloc == link.altloc2)
-            link.segtype1 = link.residue1.segtype
-            link.segtype2 = link.residue2.segtype
-            # shortcodes don't provide resnames, so set them here
-            if link.residue1 is not None and link.resname1 is None:
-                link.resname1 = link.residue1.resname
-            if link.residue2 is not None and link.resname2 is None:
-                link.resname2 = link.residue2.resname
             link.set_patchname()
         # do cross-assignment to find true orphan links and dangling links
         orphan_1 = ignored_by_ptnr1.assign_objs_to_attr('residue2', Residues, chainID='chainID2', resid='resid2')
         orphan_2 = ignored_by_ptnr2.assign_objs_to_attr('residue1', Residues, chainID='chainID1', resid='resid1')
         orphans = orphan_1 + orphan_2
+        # each link whose first partner is absent orphans its second partner and everything
+        # downstream of it; collect every such group, not just the last one
         rlist = []
         for link in ignored_by_ptnr1:
-            rlist, list = link.residue2.get_down_group()
-            rlist.insert(0, link.residue2)
-            for r in rlist:
+            grp, _ = link.residue2.get_down_group()
+            grp.insert(0, link.residue2)
+            for r in grp:
+                if any(r is x for x in rlist):
+                    continue
+                rlist.append(r)
                 Residues.remove(r)
         return Residues.__class__(rlist), self.__class__(ignored_by_ptnr1 + ignored_by_ptnr2)
 

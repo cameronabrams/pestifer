@@ -478,3 +478,28 @@ class TestOGlycanSugarCodes(unittest.TestCase):
         self.assertEqual(_identity_label(NS(resname='BGC'), '1'), 'b')
         self.assertEqual(_identity_label(NS(resname='XYP'), '1'), 'b')
         self.assertEqual(_identity_label(NS(resname='BGC'), '3'), 'b')
+
+
+class TestAssignResiduesReturnsEveryIgnoredGroup(unittest.TestCase):
+    """
+    Links whose first partner is absent (an excluded protein chain) orphan the glycans hanging
+    off them.  assign_residues removes each such glycan, root and branches, and must return all
+    of them -- the PSF path removes exactly the returned residues from the PSF.
+    """
+
+    def test_every_orphaned_glycan_is_returned(self):
+        def res(chainID, resseq, resname):
+            return Residue(chainID=chainID, segname=chainID, resid=ResID(resseq), resname=resname,
+                           atoms=AtomList([]), segtype='glycan', resolved=True)
+        c1, c2, d1 = res('C', 1, 'NAG'), res('C', 2, 'NAG'), res('D', 1, 'NAG')
+        residues = ResidueList([c1, c2, d1])
+        links = LinkList([
+            Link(chainID1='A', resid1=ResID(10), name1='ND2', resname1='ASN', chainID2='C', resid2=ResID(1), name2='C1'),
+            Link(chainID1='C', resid1=ResID(1), name1='O4', chainID2='C', resid2=ResID(2), name2='C1'),
+            Link(chainID1='A', resid1=ResID(20), name1='ND2', resname1='ASN', chainID2='D', resid2=ResID(1), name2='C1'),
+        ])
+        removed, ignored_links = links.assign_residues(residues)
+        self.assertEqual(sorted((r.chainID, r.resid.resid) for r in removed),
+                         [('C', 1), ('C', 2), ('D', 1)])
+        self.assertEqual(len(residues), 0)
+        self.assertEqual(len(ignored_links), 2)
