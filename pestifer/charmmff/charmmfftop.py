@@ -652,7 +652,7 @@ class CharmmDelete:
         instance.error_code = 0
         card, instance.comment = linesplit(card)
         toks = [x.strip() for x in card.split()]
-        if len(toks) < 3 or not toks[0].upper().startswith('DELETE'):
+        if len(toks) < 3 or not toks[0].upper().startswith('DELE'):
             instance.error_code = -1
         instance.atomname = toks[2].upper()
         return instance
@@ -790,7 +790,7 @@ class CharmmResi:
             IC = CharmmIC.from_card(card)
             # For PRES (patches), ICs may reference atoms from the base residue
             # that aren't defined in the patch itself; skip the atomdict check.
-            if atomdict and any([x not in atomdict.keys() for x in IC.atoms]):
+            if key != 'PRES' and atomdict and any([x not in atomdict.keys() for x in IC.atoms]):
                 error_code = -5
             else:
                 ic_atom_names.extend(IC.atoms)
@@ -798,7 +798,7 @@ class CharmmResi:
         logger.debug(f'{resname}: {len(ICs)} ICs processed')
         for i in ICs:
             logger.debug(f'  IC: {i}')
-        isDelete = [d.startswith('DELETE') for d in datacards]
+        isDelete = [d.startswith('DELE') for d in datacards]  # CHARMM reads four characters: DELE == DELETE
         deletecards = compress(datacards, isDelete)
         Delete = CharmmDeleteList([])
         for card in deletecards:
