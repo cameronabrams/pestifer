@@ -527,3 +527,41 @@ class TestAtomTypeMatchingIsCaseInsensitive(unittest.TestCase):
         self.assertEqual(len(out.angles), 1)          # only CA CA CA survives
         self.assertEqual(len(out.bonds), 0)
         self.assertEqual(len(out.nonbonded), 1)
+
+
+class TestShippedFilesRoundTripExactly(unittest.TestCase):
+    """Writing a parameter set and reading it back must not change one value.
+
+    The consolidated `_minimal.prm` every NAMD run reads is written by `CharmmParamFile.write`,
+    which used fixed decimals: CMAP at 2 (1,852 Pro/Gly entries in par_all36m_prot.prm changed),
+    dihedral Kchi at 4 (CGenFF has 5).  Checked against the real release files, every field.
+    """
+
+    FILES = ('toppar/par_all36m_prot.prm', 'toppar/par_all36_cgenff.prm', 'toppar/par_all36_lipid.prm')
+
+    @staticmethod
+    def _records(p):
+        from dataclasses import astuple
+        return {sec: [astuple(r)[:-1] if hasattr(r, 'comment') else astuple(r) for r in recs]
+                for sec, recs in (('bonds', p.bonds), ('angles', p.angles),
+                                  ('dihedrals', p.dihedrals), ('impropers', p.impropers),
+                                  ('nbfix', p.nbfix), ('cmaps', p.cmaps),
+                                  ('nonbonded', list(p.nonbonded.values())))}
+
+    def test_release_files_round_trip(self):
+        import tarfile, tempfile
+        from importlib import resources
+        tgz = resources.files('pestifer') / 'resources' / 'charmmff' / 'feb26' / 'toppar_c36_feb26.tgz'
+        with tarfile.open(str(tgz)) as tf, tempfile.TemporaryDirectory() as d:
+            for member in self.FILES:
+                text = tf.extractfile(member).read().decode(errors='replace')
+                original = CharmmParamFile.from_text(text)
+                out = os.path.join(d, 'rt.prm')
+                original.write(out)
+                reread = CharmmParamFile.from_file(out)
+                a, b = self._records(original), self._records(reread)
+                for sec in a:
+                    self.assertEqual(len(a[sec]), len(b[sec]), f'{member} {sec}')
+                    bad = [(x, y) for x, y in zip(a[sec], b[sec]) if x != y]
+                    self.assertEqual(bad[:3], [], f'{member} {sec}: {len(bad)} records changed')
+                self.assertGreater(len(original.cmaps) + len(original.dihedrals), 0)

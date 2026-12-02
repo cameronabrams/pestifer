@@ -133,6 +133,17 @@ _PARAM_SECTION_KEYWORDS = frozenset([
 _END_SECTION_KEYWORDS = frozenset(['ATOMS', 'HBOND', 'END'])
 
 
+def _num(v: float, width: int) -> str:
+    """A parameter value right-aligned in *width*, in its shortest form that reads back exactly.
+
+    The writer once used fixed decimals (CMAP at 2, Kchi at 4), which rounded the CHARMM
+    release's own values in the consolidated file every NAMD run reads: 1,852 of the 4-decimal
+    Pro/Gly CMAP entries in par_all36m_prot.prm changed.  ``repr`` of a float is the shortest
+    string that parses back to the same float, so a value read from text is written as it was.
+    """
+    return f'{repr(float(v)):>{width}s}'
+
+
 class CharmmParamFile:
     """
     Parses, merges, filters, and writes CHARMM parameter files.
@@ -556,7 +567,7 @@ class CharmmParamFile:
             lines.append('BONDS')
             for b in self.bonds:
                 lines.append(
-                    f'{b.type1:<6s} {b.type2:<6s}  {b.Kb:10.3f}  {b.b0:8.4f}{_comment(b.comment)}'
+                    f'{b.type1:<6s} {b.type2:<6s}  {_num(b.Kb, 10)}  {_num(b.b0, 8)}{_comment(b.comment)}'
                 )
             lines.append('')
 
@@ -564,9 +575,9 @@ class CharmmParamFile:
         if self.angles:
             lines.append('ANGLES')
             for a in self.angles:
-                ub = (f'  {a.Kub:8.3f}  {a.S0:8.4f}' if a.Kub is not None else '')
+                ub = (f'  {_num(a.Kub, 8)}  {_num(a.S0, 8)}' if a.Kub is not None else '')
                 lines.append(
-                    f'{a.type1:<6s} {a.type2:<6s} {a.type3:<6s}  {a.Ktheta:10.3f}  {a.Theta0:8.4f}'
+                    f'{a.type1:<6s} {a.type2:<6s} {a.type3:<6s}  {_num(a.Ktheta, 10)}  {_num(a.Theta0, 8)}'
                     f'{ub}{_comment(a.comment)}'
                 )
             lines.append('')
@@ -577,7 +588,7 @@ class CharmmParamFile:
             for d in self.dihedrals:
                 lines.append(
                     f'{d.type1:<6s} {d.type2:<6s} {d.type3:<6s} {d.type4:<6s}  '
-                    f'{d.Kchi:10.4f}  {d.n:1d}  {d.delta:8.2f}{_comment(d.comment)}'
+                    f'{_num(d.Kchi, 10)}  {d.n:1d}  {_num(d.delta, 8)}{_comment(d.comment)}'
                 )
             lines.append('')
 
@@ -587,7 +598,7 @@ class CharmmParamFile:
             for i in self.impropers:
                 lines.append(
                     f'{i.type1:<6s} {i.type2:<6s} {i.type3:<6s} {i.type4:<6s}  '
-                    f'{i.Kpsi:10.4f}  {i.n:1d}  {i.psi0:8.2f}{_comment(i.comment)}'
+                    f'{_num(i.Kpsi, 10)}  {i.n:1d}  {_num(i.psi0, 8)}{_comment(i.comment)}'
                 )
             lines.append('')
 
@@ -599,7 +610,7 @@ class CharmmParamFile:
                 # Write grid data in lines of 5 values (CHARMM convention)
                 for i in range(0, len(c.data), 5):
                     chunk = c.data[i:i + 5]
-                    lines.append(''.join(f'{v:9.2f}' for v in chunk))
+                    lines.append(' '.join(_num(v, 10) for v in chunk))
                 lines.append('')
 
         # NONBONDED
@@ -609,11 +620,11 @@ class CharmmParamFile:
                 nb14 = ''
                 if nb.ignored14 is not None:
                     nb14 = (
-                        f'  {nb.ignored14:8.4f}  {nb.epsilon14:12.6f}  {nb.Rmin_half14:10.6f}'
+                        f'  {_num(nb.ignored14, 8)}  {_num(nb.epsilon14, 12)}  {_num(nb.Rmin_half14, 10)}'
                     )
                 lines.append(
-                    f'{nb.atomtype:<8s}  {nb.ignored:8.4f}  {nb.epsilon:12.6f}  '
-                    f'{nb.Rmin_half:10.6f}{nb14}{_comment(nb.comment)}'
+                    f'{nb.atomtype:<8s}  {_num(nb.ignored, 8)}  {_num(nb.epsilon, 12)}  '
+                    f'{_num(nb.Rmin_half, 10)}{nb14}{_comment(nb.comment)}'
                 )
             lines.append('')
 
@@ -622,7 +633,7 @@ class CharmmParamFile:
             lines.append('NBFIX')
             for n in self.nbfix:
                 lines.append(
-                    f'{n.type1:<8s} {n.type2:<8s}  {n.Emin:12.6f}  {n.Rmin:10.6f}{_comment(n.comment)}'
+                    f'{n.type1:<8s} {n.type2:<8s}  {_num(n.Emin, 12)}  {_num(n.Rmin, 10)}{_comment(n.comment)}'
                 )
             lines.append('')
 
