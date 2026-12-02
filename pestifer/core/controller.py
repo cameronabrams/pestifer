@@ -7,10 +7,6 @@ the tasks.
 import logging
 import os
 
-from dataclasses import dataclass
-
-from pestifer.tasks.validate import ValidateTask
-
 from .config import Config
 from .errors import PestiferBuildError
 from .pipeline import PipelineContext
@@ -18,11 +14,9 @@ from ..tasks.taskcollections import TaskList
 from ..tasks import TerminateTask
 from ..tasks.pipeline_contract import validate_pipeline
 from ..util.stringthings import plu, my_logger
-from ..util.util import running_under_pytest
 
 logger = logging.getLogger(__name__)
 
-@dataclass
 class Controller:
     """ 
     Controller class for managing the execution of tasks in the Pestifer runtime.
