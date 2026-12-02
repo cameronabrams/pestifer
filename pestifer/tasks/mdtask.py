@@ -361,6 +361,11 @@ class MDTask(VMDTask):
                 params['extraBonds'] = 'on'
                 params['extraBondsFile'] = eb_file
 
+        # NAMD keywords are case-insensitive: a user's `rigidBonds` must replace the built-in
+        # `rigidbonds`, not sit beside it and leave the winner to whichever line NAMD reads last
+        for key in other_params:
+            for k in [k for k in params if k.casefold() == str(key).casefold() and k != key]:
+                del params[k]
         params.update(other_params)
         params.update(extras)
         params['firsttimestep'] = firsttimestep

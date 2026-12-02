@@ -234,8 +234,10 @@ def _check_unminimized_dynamics(tasks):
             # near-threading on the way down, so an unchecked minimize immediately before
             # dynamics is where a piercing gets cemented.  The rule is therefore about
             # CONSTRAINED dynamics, which is what the original failure was.
-            if str(((task.specs or {}).get('other_parameters') or {})
-                   .get('rigidbonds', 'all')).casefold() == 'none':
+            # NAMD keywords are case-insensitive, so `rigidBonds: none` counts too
+            other = {str(k).casefold(): v for k, v in
+                     ((task.specs or {}).get('other_parameters') or {}).items()}
+            if str(other.get('rigidbonds', 'all')).casefold() == 'none':
                 moved_by = None
                 continue
             problems.append(
