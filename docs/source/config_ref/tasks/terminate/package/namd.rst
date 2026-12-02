@@ -15,7 +15,7 @@ Single-valued attributes:
 
   * ``minimize``: Number of minimization steps; ignored if ensemble is not 'minimize' (used with the 'minimize' command) (default: 1000)
 
-  * ``nsteps``: Number of MD time steps; ingored if ensemble is 'minimize' (used with the 'run' command) (default: 2000)
+  * ``nsteps``: Number of MD time steps; ignored if ensemble is 'minimize' (used with the 'run' command) (default: 2000)
 
   * ``outputenergies``: number of time steps between energy output to log file (default: 1000)
 

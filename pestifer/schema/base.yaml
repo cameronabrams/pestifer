@@ -960,7 +960,7 @@ attributes:
                 type: float
                 default: 2
               - name: nsteps
-                text: number of MD time steps for steeering
+                text: number of MD time steps for steering
                 type: int
                 default: 1000
               - name: dcdfreq
@@ -2262,7 +2262,7 @@ attributes:
             type: int
             default: 1000
           - name: nsteps
-            text: Number of MD time steps; ingored if ensemble is 'minimize' (used with the 'run' command)
+            text: Number of MD time steps; ignored if ensemble is 'minimize' (used with the 'run' command)
             type: int
             default: 2000
           - name: dcdfreq
@@ -2785,7 +2785,7 @@ attributes:
                   type: int
                   default: 1000
                 - name: nsteps
-                  text: Number of MD time steps; ingored if ensemble is 'minimize' (used with the 'run' command)
+                  text: Number of MD time steps; ignored if ensemble is 'minimize' (used with the 'run' command)
                   type: int
                   default: 2000
                 - name: outputenergies

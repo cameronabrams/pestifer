@@ -17,7 +17,7 @@ Single-valued attributes:
 
   * ``target_distance``: distance (Angstrom) between carbonyl carbon of loop C-terminus and amide nitrogen of connecting residue that steered MD drives to (default: 2)
 
-  * ``nsteps``: number of MD time steps for steeering (default: 1000)
+  * ``nsteps``: number of MD time steps for steering (default: 1000)
 
   * ``dcdfreq``: number of time steps between configuration output to DCD file (default: 100)
 
