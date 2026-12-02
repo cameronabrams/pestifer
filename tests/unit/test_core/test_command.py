@@ -105,3 +105,86 @@ class TestCommandStderrNotPiped(unittest.TestCase):
         rc = c.run(log_stderr=True, override=('NEEDLE', 'a friendlier message'))
         self.assertEqual(rc, 4)
         self.assertIsNone(c.stderr)
+
+
+class TestCommandLine(unittest.TestCase):
+    """Positional args and ``-key value`` options were joined separately, so the last arg
+    was glued to the first option."""
+
+    def test_args_and_options_are_separated(self):
+        c = Command('echo', 'a', 'b', x=1, y='z')
+        self.assertEqual(c.c, 'echo a b -x 1 -y z')
+
+    def test_options_only(self):
+        self.assertEqual(Command('echo', x=1).c, 'echo -x 1')
+
+    def test_bare_command(self):
+        self.assertEqual(Command('echo hi').c, 'echo hi')
+
+
+class TestOverrideNeedle(unittest.TestCase):
+    """The docstring promised that a matched override needle halts; ``run`` logged it and
+    returned 0, so a caller checking the return code saw success."""
+
+    def test_a_matched_needle_is_a_failure_even_at_exit_zero(self):
+        c = Command('sh -c "echo FATAL THING; exit 0"')
+        rc = c.run(override=('FATAL', 'the run failed'))
+        self.assertEqual(rc, 1)
+
+    def test_an_unmatched_needle_leaves_success_alone(self):
+        c = Command('sh -c "echo fine; exit 0"')
+        self.assertEqual(c.run(override=('FATAL', 'the run failed')), 0)
+
+
+class TestLogRotation(unittest.TestCase):
+    """An existing log is rotated to ``%x.log-N%``.  The count globbed ``%x.log`` -- no
+    wildcard, a name never created -- so N was always 1 and each rerun overwrote the last
+    backup."""
+
+    def test_each_rerun_keeps_its_own_backup(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            cwd = os.getcwd()
+            os.chdir(d)
+            try:
+                for i in range(3):
+                    Command(f'echo run{i}').run(logfile='x.log')
+                self.assertTrue(os.path.exists('%x.log-1%'))
+                self.assertTrue(os.path.exists('%x.log-2%'))
+                with open('%x.log-1%') as f:
+                    self.assertEqual(f.read(), 'run0\n')
+                with open('%x.log-2%') as f:
+                    self.assertEqual(f.read(), 'run1\n')
+                with open('x.log') as f:
+                    self.assertEqual(f.read(), 'run2\n')
+            finally:
+                os.chdir(cwd)
+
+
+class TestLogClosedOnError(unittest.TestCase):
+    """The log was closed only on the normal path; an exception in the read loop (here from
+    the log parser) left the file open."""
+
+    def test_log_is_closed_when_the_read_loop_raises(self):
+        import builtins
+        import tempfile
+        from unittest import mock
+        opened = []
+        real_open = builtins.open
+
+        def spy_open(*a, **k):
+            f = real_open(*a, **k)
+            opened.append(f)
+            return f
+
+        class Boom:
+            def update(self, _line):
+                raise RuntimeError('parser failed')
+
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'x.log')
+            with mock.patch.object(command_mod, 'open', spy_open, create=True):
+                with self.assertRaises(RuntimeError):
+                    Command('echo hi').run(logfile=path, logparser=Boom())
+            self.assertEqual(len(opened), 1)
+            self.assertTrue(opened[0].closed)
