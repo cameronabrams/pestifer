@@ -308,7 +308,7 @@ class NAMDScripter(TcLScripter):
         The two causes are separated because their remedies are opposite:
 
         - missing from the **merged** set too -- none of the files in ``self.parameters`` define
-          it, so the build needs another stream listed under ``charmmff.standard.str``.  The
+          it, so the build needs another stream listed under ``charmmff.files``.  The
           motivating case is ``GLYM`` (myristoylated glycine), whose ``C CTL2 CTL2`` angle lives
           in ``toppar_all36_lipid_sphingo.str``, a file unrelated to the one that defines the
           residue.
@@ -334,8 +334,8 @@ class NAMDScripter(TcLScripter):
                 absent, '',
                 header=f'{psf_path} needs force-field terms that none of this run\'s '
                        f'{len(self.parameters)} parameter file(s) define:',
-                advice='Add the stream file that carries them to charmmff.standard.str (or '
-                       'charmmff.custom.str) in your config. A residue\'s parameters are not '
+                advice='Add the stream file that carries them to charmmff.files in your '
+                       'config. A residue\'s parameters are not '
                        'always in the file that defines the residue: GLYM is defined in '
                        'toppar_all36_lipid_prot.str but takes an angle from '
                        'toppar_all36_lipid_sphingo.str.'))

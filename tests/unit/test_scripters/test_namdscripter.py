@@ -534,7 +534,7 @@ class TestConsolidateParamsVerifiesCoverage(unittest.TestCase):
             msg = str(cm.exception)
             self.assertIn('CT1-C-O', msg)
             self.assertIn('THR PROA7', msg)      # names the residue NAMD would not
-            self.assertIn('charmmff.standard.str', msg)
+            self.assertIn('charmmff.files', msg)
             self.assertNotIn('PESTIFER BUG', msg)
 
     def test_a_term_lost_in_consolidation_is_reported_as_a_pestifer_bug(self):
@@ -561,7 +561,7 @@ class TestConsolidateParamsVerifiesCoverage(unittest.TestCase):
             msg = str(cm.exception)
             self.assertIn('PESTIFER BUG', msg)
             self.assertIn('CT1-C-O', msg)
-            self.assertNotIn('charmmff.standard.str', msg)
+            self.assertNotIn('charmmff.files', msg)
 
 
 class TestPressureProfileForbidsMultipleTimeStepping(unittest.TestCase):
