@@ -1211,7 +1211,7 @@ class CharmmResi:
         if self.error_code == -5:
             buf(f'{self.resname} references atoms in IC\'s that are not declared at ATOM\'s')
 
-    def to_psfgen(self, W: PsfgenScripter, **kwargs):
+    def to_psfgen(self, W: PsfgenScripter, refic_idx: int = 0, **kwargs):
         """ 
         Generate the psfgen script necessary to build the residue as as standalone molecule to generate its PSF/PDB.
         
@@ -1222,14 +1222,16 @@ class CharmmResi:
         **kwargs : dict
             Additional keyword arguments that can be passed to the method.
             
-            - refic-idx: An index to select a specific internal coordinate (IC) to use as a reference for setting coordinates. Defaults to 0.
+            Ignored; accepted so older callers keep working.
+        refic_idx : int, optional
+            Which heavy-atom proper IC seeds the coordinates. Defaults to 0.  (It used to be read
+            from ``kwargs['refic-idx']``, a key no caller can pass, so ``--refic-idx`` did nothing.)
         
         Returns
         -------
         int
             Returns 0 if successful, or -1 if no valid reference atom could be found.
         """
-        refic_idx = kwargs.get('refic-idx', 0)
         # find the first heavy atom that is atom-i in an IC w/o H that is not an improper
         refatom = None
         refic = None
@@ -1249,6 +1251,10 @@ class CharmmResi:
             return -1
         nWorkingIC = len(workingIC)
         logger.debug(f'{nWorkingIC}/{len(self.ICs)} IC\'s with proper dihedrals and no hydrogens')
+        if not 0 <= refic_idx < nWorkingIC:
+            logger.warning(f'{self.resname}: refic_idx {refic_idx} is out of range; '
+                           f'{nWorkingIC} usable IC(s)')
+            return -1
         refic = workingIC[refic_idx]
         refatom = self.atomdict[refic.atoms[1]]
         if refatom is None:

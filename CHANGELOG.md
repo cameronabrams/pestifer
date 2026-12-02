@@ -49,6 +49,9 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   psfgen script, so no example was affected.
 - **Inositol lipids get the glycolipid stream when their collection entry is built.** The test
   for the inositol stream read `'initosol.str'` and matched nothing.
+- **`--refic-idx` now chooses the internal coordinate a single-molecule build starts from.**
+  `CharmmResi.to_psfgen` read it from a `'refic-idx'` key no caller passes, so every build used
+  index 0. An index out of range is now refused with a warning instead of raising.
 
 ### Documentation
 
