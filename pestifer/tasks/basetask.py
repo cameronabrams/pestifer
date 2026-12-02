@@ -472,9 +472,6 @@ class BaseTask(ABC):
         """
         return self.pipeline.register(data, key, self, artifact_type=artifact_type, **kwargs)
 
-    def register_if_exists(self, data: object, requestor: object, artifact_type: type = FileArtifact, **kwargs) -> FileArtifact | None:
-        return self.pipeline.register_if_exists(data, requestor, artifact_type=artifact_type, **kwargs)
-    
     def override_taskname(self, taskname):
         """
         Override the task name with a new name.  Certain situations may require a Controller to override the task name.

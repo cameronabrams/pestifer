@@ -261,11 +261,14 @@ class VMDScripter(TcLScripter):
         self.logname = f'{self.basename}.log'
         self.logparser = VMDLogParser(basename=self.basename)
         logger.debug(f'Log file: {self.logname}')
+        # the progress options configure the bar, not the script: Command would pass any other
+        # keyword through to VMD's argv, after -args
+        progress_title = options.pop('progress_title', '')
+        progress_color = options.pop('progress_color', 'fuchsia')
         c = Command(f'VMDNORLWRAP=1 {self.vmd} -dispdev text -startup {self.vmd_startup} -e {self.scriptname} -args --tcl-root {self.tcl_root}', **options)
         progress_struct = None
-        progress_title = options.get('progress_title', '')
         if self.progress and progress_title != '':
-            progress_struct = PestiferProgress(name=progress_title, color=options.get('progress_color','fuchsia'))
+            progress_struct = PestiferProgress(name=progress_title, color=progress_color)
             self.logparser.enable_progress_bar(progress_struct)
         # VMD runs in pestifer's own session (not a new one): a detached session strips
         # the controlling terminal, and an rlwrap-wrapping VMD launcher then exits without

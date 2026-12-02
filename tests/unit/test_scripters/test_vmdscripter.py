@@ -33,3 +33,27 @@ class TestSetMoleculeAltcoords(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestRunscriptKeepsProgressOptionsOffTheCommandLine(unittest.TestCase):
+    """progress_title/progress_color configure the progress bar; passed on to Command they became
+    '-progress_title solvate -progress_color ...' in VMD's argv after -args (audit core-cli #17)."""
+
+    def test_progress_options_are_not_vmd_arguments(self):
+        from unittest import mock
+        from pestifer.scripters.vmd import VMDScripter
+        vm = VMDScripter.__new__(VMDScripter)
+        vm.scriptname, vm.basename = 'x.tcl', 'x'
+        vm.vmd, vm.vmd_startup, vm.tcl_root = 'vmd', 'vmdrc.tcl', '/tcl'
+        vm.progress = False
+        seen = {}
+
+        class _Cmd:
+            def __init__(self, command, *args, **options):
+                seen['options'] = options
+
+            def run(self, **kw):
+                return self
+        with mock.patch('pestifer.scripters.vmd.Command', _Cmd):
+            vm.runscript(progress_title='solvate', progress_color='fluorescent_blue', bilayer='b.pdb')
+        self.assertEqual(seen['options'], {'bilayer': 'b.pdb'})
