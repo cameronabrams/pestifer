@@ -21,6 +21,19 @@ what appears here is refined and reprioritized as the project evolves.
       curated, reviewed `k=0` entry in `custom/toppar_pestifer_dihedral_fills.prm` — so `ACN` now boxes
       — while unknown gaps are still surfaced, never silently zero-filled. Design doc:
       `docs/design/on-demand-solvent-parameters.md`. (Discovered building Example 24.)
+- [ ] **Lone pairs (CGenFF aromatic halogens), for 3.33.1 or 3.34.0.** Found 2026-12-03 checking
+      the solvent topologies after the 3.33.0 improper fix. `CharmmResi.to_file` now carries
+      `IMPR`/`IMPH`/`CMAP` but still drops `LONEPAIR` cards, so a halogenated aromatic solvent
+      (`CHLB`, `BROB`, `IODB`, the di/trihalobenzenes, ~30 CGenFF residues) would reach `solvate` with
+      its lone-pair atom and no rule placing it. No shipped example is affected (no example PSF has a
+      `NUMLP` section). To do:
+    - carry `LONEPAIR` cards through `to_file` (same verbatim-from-blockstring route as `term_cards`);
+    - build and RUN one real case end to end, as a solvent and as a ligand (e.g. a chlorophenyl
+      ligand), confirming the PSF's `NUMLP` section, NAMD's lone-pair handling (it inferred the
+      lone pair from the PSF without `lonepairs on` in a 2026-12-03 probe) and a stable trajectory;
+      that probe's own run went NaN in both modes from a hand-built vacuum setup, so it settles
+      nothing;
+    - until then, refuse a lone-pair solvent in `solvate` with an error naming it.
 - [ ] **Solvent blends / mixtures.** `solvate` takes a single `solvent:` species today; add support
       for a **multi-component solvent** at a specified composition — e.g. a water/DMSO cosolvent mix
       or a ternary blend — for mixed-solvent / cosolvent-MD builds. Decisions to settle:

@@ -59,6 +59,18 @@ To disable on-demand generation (for reproducibility-strict or offline runs), se
 
    Building a solvent box needs a 3-D copy of the solvent molecule.  Water and ions have PDB-repository entries and most residues carry an internal-coordinate table; for small-molecule CGenFF solvents that have neither (e.g. ``MEOH``, ``ETOH``, ``DMSO``), pestifer falls back to **Open Babel** (``obabel --gen3d``) to generate coordinates from the RESI's atom+bond graph.  This requires ``obabel`` on the ``PATH``.  See :ref:`sub_make_pdb_collection`.
 
+.. warning::
+
+   **Solvents with lone pairs are not yet supported.**  CGenFF gives aromatic chlorine, bromine
+   and iodine a massless, positively charged *lone pair* beyond the halogen, which models the
+   halogen's sigma-hole (the electron-poor tip that makes halogen bonds).  Chlorobenzene
+   (``CHLB``), bromobenzene (``BROB``), iodobenzene (``IODB``), the di- and trihalobenzenes and a
+   few other residues carry one.  The topology pestifer writes for the solvent box does not yet
+   carry the ``LONEPAIR`` definitions, so such a solvent is not built as CGenFF defines it.  Do
+   not use one as ``solvent:`` until this is fixed (planned for 3.33.1 or 3.34.0).  No shipped
+   example uses one.  Ligands are a separate path: psfgen builds them from the full CGenFF
+   topology and keeps their lone pairs.
+
 Ions and neutralization
 +++++++++++++++++++++++
 

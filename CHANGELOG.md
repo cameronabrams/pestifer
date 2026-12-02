@@ -4,6 +4,13 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+### Documentation
+
+- **The solvate docs warn that solvents with lone pairs are not yet supported.** CGenFF's aromatic
+  chlorine, bromine and iodine (chlorobenzene `CHLB`, bromobenzene `BROB`, iodobenzene `IODB` and
+  others) carry a lone pair that the solvent-box topology does not yet define. No shipped example
+  uses one; support is on the roadmap.
+
 ## [3.33.0] - 2026-12-02
 
 ### Added
