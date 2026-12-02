@@ -1,6 +1,7 @@
 # Author: Cameron F. Abrams, <cfa22@drexel.edu>
 
 import logging
+import copy
 import unittest
 from unittest import mock
 
@@ -435,6 +436,63 @@ class TestICReferenceClosest(unittest.TestCase):
         # 179 and -179 are 2 degrees apart, not 358
         mapping = {'near': [179.0], 'far': [90.0]}
         self.assertEqual(self._pick(mapping, [-179.0]), 'near')
+
+
+class TestICReferenceClosestOnRealGeometry(unittest.TestCase):
+    """
+    The reference-dihedral fallback, run on real coordinates instead of a mocked
+    ``measure_dihedral``.  The reference tables are CHARMM IC values, which use the IUPAC/VMD sign;
+    ``measure_dihedral`` returned the opposite sign, so the fallback compared measured angles with
+    references of the other sign.  Every patch's own psfgen-built geometry (built from those same
+    ICs) must select that patch, and every measured IC angle must match its reference.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        path = Path(__file__).parent.parent.parent / 'inputs' / 'glycan_patch_reference_geometry.json'
+        cls.cases = {k: v for k, v in json.load(open(path))['cases'].items()
+                     if not k.startswith('SA')}   # sialic acid links have no fallback table
+
+    @staticmethod
+    def _residue(atoms, seg, resid):
+        from types import SimpleNamespace as NS
+
+        class _Atoms(list):
+            def get(self, f):
+                m = [a for a in self if f(a)]
+                return None if not m else (m[0] if len(m) == 1 else m)
+        return NS(atoms=_Atoms(NS(name=a['name'], x=a['xyz'][0], y=a['xyz'][1], z=a['xyz'][2])
+                               for a in atoms if a['segname'] == seg and a['resid'] == resid))
+
+    def _fallback(self, patch, case):
+        from pestifer.objs import link as linkmod
+        atoms = case['atoms']
+        if case['kind'] == 'prot':
+            res12 = [self._residue(atoms, 'P', '1'), self._residue(atoms, 'G', '1')]
+            return res12, linkmod._PROTEIN_GLYCOSYLATION[case['residue1']][2]()
+        res12 = [self._residue(atoms, 'G', '1'), self._residue(atoms, 'G', '2')]
+        n = '6' if patch.startswith('16') else patch[1]
+        return res12, copy.deepcopy(linkmod._SUGAR_FALLBACK_ICS[n])
+
+    def test_each_patch_geometry_selects_its_own_patch(self):
+        self.assertEqual(len(self.cases), 23)
+        for patch, case in self.cases.items():
+            with self.subTest(patch=patch):
+                res12, icmaps = self._fallback(patch, case)
+                self.assertEqual(ic_reference_closest(res12, icmaps), patch)
+
+    def test_measured_ic_angles_have_the_reference_sign(self):
+        import numpy as np
+        from pestifer.util.coord import measure_dihedral
+        for patch in ('NGLA', 'NGLB', 'SGPA', 'TGPB', '16AT', '16BT', '14ab', '11bb'):
+            res12, icmaps = self._fallback(patch, self.cases[patch])
+            for ic in icmaps:
+                atoms = [res12[int(n[0]) - 1].atoms.get(lambda x, an=n[1:]: x.name == an)
+                         for n in ic['ICatomnames']]
+                measured = np.degrees(measure_dihedral(*atoms))
+                with self.subTest(patch=patch, ic=ic['ICatomnames']):
+                    self.assertAlmostEqual(measured, ic['mapping'][patch], delta=0.5)
 
 
 class TestOneToOneLinkICMap(unittest.TestCase):

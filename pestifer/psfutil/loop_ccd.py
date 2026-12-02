@@ -49,7 +49,7 @@ closer -- so the pairing is the intended usage pattern rather than an improvisat
 """
 import numpy as np
 
-from ..util.coord import PDBSerialDecoder, rotate_points_about_axis
+from ..util.coord import PDBSerialDecoder, dihedral_degrees, rotate_points_about_axis
 
 
 def dihedral_deg(p1, p2, p3, p4):
@@ -59,15 +59,7 @@ def dihedral_deg(p1, p2, p3, p4):
     Sign follows the IUPAC / VMD ``measure dihed`` convention (verified against VMD), so
     values are directly comparable to standard Ramachandran phi/psi (e.g. alpha ~ -63/-43).
     """
-    b1 = np.asarray(p2, float) - np.asarray(p1, float)
-    b2 = np.asarray(p3, float) - np.asarray(p2, float)
-    b3 = np.asarray(p4, float) - np.asarray(p3, float)
-    n1 = np.cross(b1, b2)
-    n2 = np.cross(b2, b3)
-    m1 = np.cross(n1, b2 / np.linalg.norm(b2))
-    x = np.dot(n1, n2)
-    y = np.dot(m1, n2)
-    return float(np.degrees(np.arctan2(-y, x)))   # -y matches VMD's sign
+    return float(dihedral_degrees(p1, p2, p3, p4))
 
 
 def set_dihedral(coords, i, j, k, l, target_deg, moving_mask):

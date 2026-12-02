@@ -3,7 +3,6 @@
 Some calculations based on atom coordinates
 """
 import logging
-import os
 import re
 
 import numpy as np
@@ -175,10 +174,37 @@ def orient_peptide_fusion(donor_coords, donor_N, donor_CA, base_C, base_CA, base
     return coords
 
 
+def dihedral_degrees(p0, p1, p2, p3):
+    """
+    Signed dihedral angle, in degrees in (-180, 180], of the points p0-p1-p2-p3.
+
+    The sign follows the IUPAC convention, which is also VMD's ``measure dihed`` and the one
+    CHARMM internal coordinates use: looking down p1->p2, a clockwise turn from p0 to p3 is
+    positive.  Each argument is a (3,) point or an (n, 3) array of points, in which case the
+    result is an (n,) array, one angle per row.  This is pestifer's one dihedral routine;
+    :func:`measure_dihedral`, :func:`pestifer.psfutil.loop_ccd.dihedral_deg` and the stereo
+    and isomer checkers all call it.
+    """
+    p0, p1, p2, p3 = (np.asarray(p, dtype=float) for p in (p0, p1, p2, p3))
+    b0, b1, b2 = p0 - p1, p2 - p1, p3 - p2
+    b1 = b1 / np.linalg.norm(b1, axis=-1, keepdims=True)
+    v = b0 - np.sum(b0 * b1, axis=-1, keepdims=True) * b1
+    w = b2 - np.sum(b2 * b1, axis=-1, keepdims=True) * b1
+    x = np.sum(v * w, axis=-1)
+    y = np.sum(np.cross(b1, v) * w, axis=-1)
+    return np.degrees(np.arctan2(y, x))
+
+
 def measure_dihedral(a1, a2, a3, a4):
     """
-    Measure dihedral angle IN RADIANS of a1->a2--a3->a4
-    
+    Measure dihedral angle IN RADIANS of a1->a2--a3->a4, in the IUPAC/VMD/CHARMM sign
+    convention (see :func:`dihedral_degrees`).
+
+    An earlier version returned the opposite sign, so its one caller,
+    :func:`pestifer.objs.link.ic_reference_closest`, compared measured values against CHARMM IC
+    reference values of the other sign; it also returned pi for a cis (0 degree) quartet, 0 for
+    a 90 degree one, and raised on integer coordinates.
+
     Parameters
     ----------
     a1, a2, a3, a4: Atom
@@ -187,32 +213,10 @@ def measure_dihedral(a1, a2, a3, a4):
     Returns
     -------
     float
-         Dihedral angle in radians between the four atoms a1, a2, a3, a4 in radians.
+         Dihedral angle in radians between the four atoms a1, a2, a3, a4, in (-pi, pi].
     """
-    v1 = np.array([a1.x, a1.y, a1.z])
-    v2 = np.array([a2.x, a2.y, a2.z])
-    v3 = np.array([a3.x, a3.y, a3.z])
-    v4 = np.array([a4.x, a4.y, a4.z])
-    d12 = v1 - v2
-    d23 = v2 - v3
-    d34 = v3 - v4
-    c12 = np.cross(d12, d23)
-    c23 = np.cross(d23, d34)
-    c123 = np.cross(d23, c12)
-    c12 /= np.linalg.norm(c12)
-    c23 /= np.linalg.norm(c23)
-    c123 /= np.linalg.norm(c123)
-    cosP = np.dot(c12, c23)
-    sinP = np.dot(c23, c123)
-    if np.isclose(cosP, 1.0):
-        phi = np.pi
-    elif np.isclose(cosP, 0.0):
-        phi = 0.0
-    else:
-        phi = np.arccos(cosP)
-    if sinP < 0:
-        phi *= -1
-    return phi
+    pts = [(a.x, a.y, a.z) for a in (a1, a2, a3, a4)]
+    return float(np.radians(dihedral_degrees(*pts)))
 
 
 def positionN(res, tmat):
