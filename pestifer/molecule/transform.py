@@ -306,7 +306,7 @@ class Transform(BaseObj):
 class TransformList(BaseObjList[Transform]):
     """
     A class for handling lists of Transform objects.
-    This class inherits from AncestorAwareObjList and provides methods to manage
+    This class inherits from BaseObjList and provides methods to manage
     collections of Transform instances.
     """
 

@@ -217,19 +217,3 @@ class CrotList(BaseObjList[Crot]):
             A string describing the CrotList.
         """
         return f"CrotList with {len(self)} Crot objects"
-
-    # def write_TcL(self,W:PsfgenScripter,chainIDmap={},**kwargs):
-    #     """
-    #     Write the Tcl commands for all Crot objects in the list.
-        
-    #     Parameters
-    #     ----------
-    #     W : PsfgenScripter
-    #         The Psfgen script writer object to which the Tcl commands will be written.
-    #     chainIDmap : dict, optional
-    #         A dictionary mapping original chain IDs to new chain IDs. If not provided, the original chain ID will be used.
-    #     **kwargs : dict, optional
-    #         Additional keyword arguments that may be used in the future.
-    #     """
-    #     for c in self:
-    #         c.write_TcL(W,chainIDmap=chainIDmap,**kwargs)

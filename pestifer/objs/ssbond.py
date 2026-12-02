@@ -180,7 +180,6 @@ class SSBond(BaseObj):
         Return a shortcode representation of the SSBond.
         The shortcode representation includes the chain IDs, residue sequence numbers, and insertion codes
         of both residues involved in the SSBond.
-        If the residue attributes are set, it uses their chain IDs, sequence numbers, and insertion codes instead.
         """
         return self.shortcode()
 
@@ -266,47 +265,3 @@ class SSBondList(BaseObjList[SSBond]):
         ignored_by_ptnr2=self.assign_objs_to_attr('residue2', Residues, chainID='chainID2', resid='resid2')
         return self.__class__(ignored_by_ptnr1 + ignored_by_ptnr2)
 
-    # def prune_mutations(self, Mutations: MutationList) -> 'SSBondList':
-    #     """
-    #     Prunes the SSBondList by removing SSBonds that are associated with mutations. This method iterates over each Mutation in the provided list and checks if there are
-    #     any SSBonds that match the chain ID, residue sequence number, and insertion code of
-    #     the Mutation. If a match is found, the SSBond is removed from the list 
-    #     and added to a new SSBondList object. The method returns this new SSBondList object.
-        
-    #     Parameters
-    #     ----------
-    #     Mutations : MutationList
-    #         A list of Mutation objects that contain information about the mutations to be pruned.
-        
-    #     Returns
-    #     -------
-    #     SSBondList
-    #         A new SSBondList object containing the SSBonds that were pruned.
-
-    #     """
-    #     pruned = self.__class__([])
-    #     for m in Mutations.data:
-    #         left = self.get(chainID1=m.chainID, resid1=m.resid)
-    #         if left:
-    #             pruned.take_item(left, self)
-    #         right = self.get(chainID2=m.chainID, resid2=m.resid)
-    #         if right:
-    #             pruned.take_item(right, self)
-    #     return pruned
-
-    # def map_attr(self, mapped_attr: str, key_attr: str, map: dict):
-    #     """
-    #     Maps an attribute of the SSBondList to a new value using a mapping dictionary.  A dictionary that maps the values of the key_attr to new values for the mapped_attr.
-    #     This method iterates over each SSBond in the list and applies the mapping to the
-    #     specified attribute. It logs the mapping operation and the number of SSBonds being processed.
-        
-    #     Parameters
-    #     ----------
-    #     mapped_attr : str
-    #         The attribute of the SSBondList to be mapped.
-    #     key_attr : str
-    #         The attribute of the SSBond that will be used as the key for the mapping.
-    #     map : dict
-    #     """
-    #     logger.debug(f'Mapping {mapped_attr} {key_attr} in {len(self)} SSBonds using map {map}')
-    #     super().map_attr(mapped_attr, key_attr, map)

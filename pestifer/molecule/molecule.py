@@ -39,9 +39,9 @@ class Molecule:
     source : dict
         A dictionary containing the source specifications for the molecule. It can include:
 
-        - ``id``: PDB or mmCIF identifier (e.g., {``id``: ``1ABC``, ``file_format``: ``PDB``})
+        - ``source_id``: the structure's identifier (e.g., ``1ABC``), with ``source_db`` naming
+          where it came from (e.g., ``rcsb``) and ``file_format`` its format (``PDB`` or ``mmCIF``)
         - ``prebuilt``: A dictionary with ``psf`` and ``pdb`` keys for prebuilt structures (e.g., {``prebuilt``: {``psf``: ``structure.psf``, ``pdb``: ``structure.pdb``}})
-        - ``alphafold``: A dictionary with AlphaFold specifications (e.g., {``alphafold``: {``model``: ``AF-1234``}})
     
     objmanager : ObjManager, optional
         An instance of ObjManager to manage objects within the molecule. If not provided,
@@ -369,48 +369,6 @@ class Molecule:
         """
         return len(self.asymmetric_unit.segments)
 
-    # def write_protein_loop_lines(self,writer,cycles=100,**options):
-    #     """
-    #     Write Tcl commands to declare loops in the asymmetric unit that are in the ``MISSING``
-    #     state and have a length greater than or equal to the specified minimum length.
-    #     This method iterates through the segments of the asymmetric unit and generates Tcl commands
-    #     to declare the loops.
-        
-    #     Parameters
-    #     ----------
-    #     writer : scriptwriter
-    #         An instance of a script writer that will be used to write the Tcl commands.
-    #     cycles : int, optional
-    #         The number of cycles for the loop declaration. Default is 100.
-    #     options : dict, optional
-    #         Additional options for loop declaration. It can include:
-
-    #         - ``min_length``: The minimum length of loops to consider. Default is 4.
-    #         - ``include_c_termini``: If True, includes C-terminal loops in the declaration. If False, skips C-terminal loops. Default is False.
-    #     """
-    #     ba=self.active_biological_assembly
-    #     au=self.asymmetric_unit
-    #     min_length=self.min_loop_length
-    #     include_c_termini=options.get('include_c_termini',False)
-    #     for S in au.segments:
-    #         # chainID=S.chainID
-    #         if S.segtype in 'protein':
-    #             asymm_segname=S.segname
-    #             n_subsegs=len(S.subsegments)
-    #             for b in S.subsegments:
-    #                 is_c_terminus=(S.subsegments.index(b)==(n_subsegs-1))
-    #                 is_processible=b.state=='MISSING' and b.num_items()>=min_length
-    #                 if is_processible and (not include_c_termini) and is_c_terminus:
-    #                     logger.debug(f'A.U. C-terminal loop (state={b.state}, bounds={b.bounds}) declashing is skipped')
-    #                     is_processible=False
-    #                 if is_processible:
-    #                     reslist=[f'{r.resid.resid}' for r in S.residues[b.bounds[0]:b.bounds[1]+1]]
-    #                     tcllist='[list '+' '.join(reslist)+']'
-    #                     for transform in ba.transforms:
-    #                         cm=transform.chainIDmap
-    #                         act_segID=cm.get(asymm_segname,asymm_segname)
-    #                         writer.addline(f'declash_loop $mLL {act_segID} {tcllist} {cycles}')
-
     def write_gaps(self,writer,min_length=None):
         """
         Write Tcl commands to declare gaps in the asymmetric unit that are in the ``MISSING``
@@ -505,7 +463,7 @@ class Molecule:
                                 rr=f'{act_segID}:{rrres.resid.resid}'
                                 # undo the C-terminus on the left residue
                                 writer.addline(f'patch XCTR {l}')
-                                # under the N-terminus on the right residue
+                                # undo the N-terminus on the right residue
                                 rname=rres.resname
                                 if rname=='GLY':
                                     writer.addline(f'patch XGLP {r}')
@@ -515,7 +473,6 @@ class Molecule:
                                     writer.addline(f'patch XNTR {r}')
                                 # re-establish the peptide bond linkage
                                 writer.addline(f'patch LINK {ll} {l} {r} {rr}')
-                                # writer.addline(f'patch HEAL {ll} {l} {r} {rr}')
 
     def protein_loop_gaps(self, min_length=None):
         """

@@ -232,6 +232,6 @@ class ChainIDManager:
             inactive_chains=[x for x in activeChainIDs if not x in active_chains]
             for i in inactive_chains:
                 activeChainIDs.remove(i)
-        logger.debug(f'generating thru_map from {activeChainIDs} with actives {activeChainIDs}')
+        logger.debug(f'generating thru_map from {activeChainIDs} with actives {active_chains}')
         return {c:c for c in activeChainIDs}
     

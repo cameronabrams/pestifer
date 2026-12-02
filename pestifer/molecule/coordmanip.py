@@ -7,9 +7,7 @@ the replacement for the VMD/Tcl emitters ``write_rottrans`` / ``write_align`` /
 A built system's coordinates live only in its psf/pdb fileset, so each op loads the pdb into an
 :class:`~pestifer.molecule.atom.AtomList` (identity + coords), pulls per-atom mass and bond
 connectivity from the PSF, applies the transform with numpy, and writes the pdb back -- the
-"load / transform / save per task" model.  The principal-axis ``orient`` directive is intentionally
-left on the VMD path (it is unused in shipping configs and its eigensolver order/sign convention
-resists faithful reproduction).
+"load / transform / save per task" model.
 
 Selection support is the small closed subset of VMD atomselect syntax actually used by these
 directives: ``all``, ``protein``, ``backbone``, ``name X``, ``chain X``, ``segid X``, ``resid N``,
@@ -428,9 +426,9 @@ class CoordManipulator:
             self._brot(r0, -1, 'chi', int(angle[-1]), crot.degrees)
         elif angle == 'ALPHA':
             rb = self._residue_of(chain, crot.resid1)
-            re = self._residue_of(chain, crot.resid2)
+            r_end = self._residue_of(chain, crot.resid2)
             rt = self._residue_of(chain, crot.resid3)
-            self._fold_alpha(rb, re, rt)
+            self._fold_alpha(rb, r_end, rt)
         elif angle == 'GLYCAN_PENDANT':
             self._glycan_pendant(chain, crot.residi, crot.atomi, crot.residj, crot.atomj, crot.degrees)
         elif angle == 'ANGLEIJK':

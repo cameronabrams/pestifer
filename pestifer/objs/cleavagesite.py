@@ -16,8 +16,8 @@ from .resid import ResID
 class CleavageSite(BaseObj):
     """
     A class for handling chain cleavage.  Note that this mod is not expected to be part of an 
-    ObjManager so the yaml_header and objcat attributes are irrelevant.  It is instead handled
-    as a run task.
+    ObjManager, so its yaml_header and objcat attributes are defined but unused.  It is instead
+    handled as a run task.
     """
     _required_fields = {'chainID', 'resid1', 'resid2'}
 

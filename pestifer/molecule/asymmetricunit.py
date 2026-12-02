@@ -9,7 +9,7 @@ import logging
 from argparse import Namespace
 from pathlib import Path
 from pidibble.pdbrecord import PDBRecordDict
-from typing import ClassVar, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
 from .atom import AtomList, Atom, Hetatm
 from .chainidmanager import ChainIDManager
@@ -94,18 +94,6 @@ class AsymmetricUnit:
         A manager for chain IDs. Defaults to a new instance of `ChainIDManager`.
     psf : str or Path, optional
         Path to a PSF file to use for additional information about the structure. Defaults to None.  If set, it must be congruent to the PDB/mmCIF data.
-    """
-
-    _residue_excludables: ClassVar[dict] = {'resnames':'resname','chains':'chainID','segtypes':'segtype'}
-    """
-    Attributes that can be excluded from the asymmetric unit based on user specifications.
-    Key is the YAML key used the input file and value is the attribute of the residue to check against.
-    """
-
-    _atom_excludables: ClassVar[dict] ={'altlocs':'altloc'}
-    """
-    Attributes that can be excluded from the asymmetric unit based on user specifications.
-    Key is the YAML key used the input file and value is the attribute of the atom to check against.
     """
 
     def describe(self):
@@ -340,14 +328,6 @@ class AsymmetricUnit:
         uniques = residues.uniqattrs(['segtype'], with_counts=True)
 
         logger.debug(f'Segtypes present: {uniques["segtype"]}')
-        # Delete any residues dictated by user-specified exclusions
-        # thru_dict = {resattr: excludes.get(yaml, []) for yaml, resattr in self._residue_excludables.items()}
-        # logger.debug(f'Exclusions: {thru_dict}')
-        # # delete residues that are in user-specified exclusions
-        # ignored_residues = residues.prune_exclusions(residues.dict_to_condition(thru_dict))
-        # populates a specific mapping of PDB chainID to CIF label_asym_id
-        # This is only meaningful if mmCIF input is used
-        residues.map_chainIDs_label_to_auth()
 
         ignored_seqadvs = seqadvs.assign_residues(residues)
         logger.debug(f'{len(seqadvs)} seqadvs after assign_residues')

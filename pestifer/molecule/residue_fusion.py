@@ -9,7 +9,7 @@ representations, and the failure is not merely a stopped build: ``MYR`` is itsel
 residue (free myristic acid, in the detergent stream), so a build can succeed and produce a
 **detached fatty acid** sitting beside the protein it was covalently attached to.
 
-The fusion runs on ATOMS, before they are grouped into residues.  Relabelling the ligand's atoms
+The fusion runs on ATOMS, before they are grouped into residues.  Relabeling the ligand's atoms
 with the partner's ``resid`` and the combined ``resname`` lets the existing grouping perform the
 merge, so no Residue objects have to be spliced together.
 

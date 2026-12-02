@@ -206,11 +206,9 @@ class ResIDList(BaseObjList[ResID]):
     @staticmethod
     def ri_range(val, split_chars: tuple[str] = ('-', '#')) -> tuple[ResID]:
         """
-        Splits a string representation of a range of residue numbers into a list of
-        residue numbers. The string can contain multiple ranges separated by
-        characters in ``split_chars``. The ranges can be specified as a single
-        residue number, a range of residue numbers (e.g., ``123-456``),
-        or a range of residue numbers with insertion codes (e.g., ``123A-456B``).
+        Splits a string of residue designations at each of the characters in ``split_chars``
+        and returns one ResID per piece.  Ranges are *not* expanded: ``123-456`` gives the two
+        endpoints ``(ResID('123'), ResID('456'))``, and ``123A-456B#460`` gives three ResIDs.
 
         Parameters
         ----------
@@ -221,7 +219,7 @@ class ResIDList(BaseObjList[ResID]):
             ranges. Defaults to ['-', '#']. 
         Returns
         -------
-        tuple of ResID: A tuple of residue instances, e.g., (ResID('123'), ResID('124'), ResID('125A'), ResID('126B')).
+        tuple of ResID: one per piece, e.g., (ResID('123A'), ResID('456B'), ResID('460')).
         """
         the_split = [val]
         for c in split_chars:

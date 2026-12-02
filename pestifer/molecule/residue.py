@@ -404,8 +404,6 @@ class Residue(ResiduePlaceholder):
 
     _counter: ClassVar[int] = 0
 
-    _chainIDmap_label_to_auth = {}
-
     @classmethod
     def _adapt(cls, *args, **kwargs) -> dict:
         """
@@ -734,7 +732,7 @@ class Residue(ResiduePlaceholder):
 class ResidueList(BaseObjList[Residue]):
     """
     A class for handling lists of :class:`~pestifer.molecule.residue.Residue` objects.
-    This class extends the :class:`~pestifer.core.baseobj.AncestorAwareObjList` to manage collections of residues in a molecular structure.
+    This class extends the :class:`~pestifer.core.baseobj.BaseObjList` to manage collections of residues in a molecular structure.
     It provides methods for initializing the list from various input types, indexing residues, and performing operations
     such as mapping chain IDs, retrieving residues and atoms, and handling residue ranges.
     """
@@ -784,17 +782,6 @@ class ResidueList(BaseObjList[Residue]):
         R = [Residue(m) for m in input_list.data]
         return cls(R)
 
-    def map_chainIDs_label_to_auth(self):
-        """
-        Create a mapping from chain IDs in the label (e.g., PDB format) to the author chain IDs.
-        """
-        self._chainIDmap_label_to_auth = {}
-        for r in self.data:
-            if hasattr(r,'auth_asym_id'):
-                label_Cid = r.chainID
-                auth_Cid = r.auth_asym_id
-                if not label_Cid in self._chainIDmap_label_to_auth:
-                    self._chainIDmap_label_to_auth[label_Cid] = auth_Cid
     
     def atom_serials(self, as_type=str):
         """
@@ -867,8 +854,6 @@ class ResidueList(BaseObjList[Residue]):
             A list of residues that are upstream of the current residue.
         seglabel : str
             The segment label for the residue.
-        molid_varname : str
-            The variable name for the molecule ID. (unused for now)
         tmat : :class:`numpy.ndarray`
             A transformation matrix to apply to the coordinates of the residue.
 
