@@ -18,6 +18,12 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   24's 1,758 acetones (CGenFF `RESI ACO`, `IMPR C1 C2 C3 O1`) were built with no carbonyl
   improper in every release since 3.2.0. DMSO and acetonitrile, examples 23 and 26, define none
   and were unaffected. `make pdb-collection`, the other caller, now carries them too.
+- **`transrot`, `align` and `transfer_coords` under a `psfgen` task's `mods` now move the
+  structure.** psfgen's own dispatch matched `rottrans` while these mods are stored as
+  `transrot`, and had no case for the other two, so all three wrote the structure back unchanged
+  with no error. psfgen now uses the same numpy applier as the `manipulate` task, and an unknown
+  coordinate mod fails the task. No example used them. `VMDScripter.write_rottranslist`, which
+  only that path called, is removed.
 
 ### Documentation
 

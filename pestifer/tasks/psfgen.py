@@ -18,6 +18,7 @@ from typing import ClassVar
 
 from .basetask import VMDTask
 from .loopclosure import LoopClosureMixin
+from .manipulate import CoordModsMixin
 from ..molecule.chainidmanager import ChainIDManager
 from ..molecule.molecule import Molecule
 from difflib import get_close_matches
@@ -48,7 +49,7 @@ def _resid_seqnum(r):
         return int(m.group(1)) if m else None
 
 
-class PsfgenTask(LoopClosureMixin, VMDTask):
+class PsfgenTask(LoopClosureMixin, CoordModsMixin, VMDTask):
     _closure_tag = 'psfgen'
     """ 
     A class for handling invocations of psfgen which create a molecule from a base PDB/mmCIF file
@@ -484,21 +485,12 @@ class PsfgenTask(LoopClosureMixin, VMDTask):
                     self.register(dict(pdb=PDBFileArtifact(self.basename), psf=state.psf,
                                        xsc=state.xsc), key='state', artifact_type=StateArtifacts)
                     continue
-                vm: VMDScripter = self.scripters['vmd']
-                vm.newscript(self.basename, packages=[])
-                vm.load_psf_pdb(state.psf.name, state.pdb.name, new_molid_varname='mCM')
-                match objtype:
-                    case 'rottrans':
-                        vm.write_rottranslist(objlist)
-                vm.write_pdb(self.basename, 'mCM')
-                vm.writescript()
-                vm.runscript()
-                self.register(dict(
-                    pdb=PDBFileArtifact(self.basename),
-                    psf=state.psf,
-                    xsc=state.xsc), key='state', artifact_type=StateArtifacts)
-                self.register(self.basename, key='tcl', artifact_type=VMDScriptArtifact)
-                self.register(self.basename, key='log', artifact_type=VMDLogFileArtifact)
+                # transrot / align / transfer_coords: the same numpy applier manipulate uses
+                if self._apply_python_coormods(objtype, objlist, state) != 0:
+                    self.result = 1
+                    return
+                self.register(dict(pdb=PDBFileArtifact(self.basename), psf=state.psf,
+                                   xsc=state.xsc), key='state', artifact_type=StateArtifacts)
 
     def _apply_python_crotations(self, objlist, state: StateArtifacts) -> int:
         """Apply irotations/crotations to the built psf/pdb in numpy, once per assembly image, and

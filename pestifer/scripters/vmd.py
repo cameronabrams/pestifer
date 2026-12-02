@@ -17,7 +17,7 @@ from ..molecule.residue import ResidueList
 from ..objs.align import Align
 from ..objs.transfer_coords import TransferCoords
 from ..objs.crot import Crot, CrotList
-from ..objs.rottrans import RotTrans, RotTransList
+from ..objs.rottrans import RotTrans
 
 from ..util.util import reduce_intlist
 from ..util.progress import PestiferProgress
@@ -294,10 +294,6 @@ class VMDScripter(TcLScripter):
     def write_crots(self, crots: CrotList, chainIDmap: dict = {}):
         for crot in crots.data:
             self.write_crot(crot, chainIDmap=chainIDmap)
-
-    def write_rottranslist(self, rottranslist: RotTransList):
-        for rt in rottranslist.data:
-            self.write_rottrans(rt)
 
     def write_crot(self, crot: Crot, chainIDmap: dict = {}, molid: str = None):
         """
