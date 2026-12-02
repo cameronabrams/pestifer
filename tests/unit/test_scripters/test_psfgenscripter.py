@@ -194,6 +194,67 @@ class TestBackboneAcylatedFirstResidue(unittest.TestCase):
         self.assertNotIn('first none', seg)
 
 
+class TestNTerminalPatchAfterALoopFollowsMutations(unittest.TestCase):
+    """A sacrificial loop splits a segment; the residue after it gets NTER, PROP or GLYP.  That
+    choice read the residue's asymmetric-unit name, but a mutation there reaches psfgen only as a
+    ``mutate`` line -- so an ALA mutated to PRO got NTER, which is wrong for proline's ring N."""
+
+    def setUp(self):
+        self.c = Config().configure_new()
+        self.p: PsfgenScripter = self.c.get_scripter('psfgen')
+        self.p.newscript('loop_nterm_test')
+        self.p._author_subsegment_pdb = lambda *a, **k: None
+
+    def tearDown(self):
+        self.c.RM.charmmff_content.clean_local_charmmff_files()
+
+    def _segment(self, after_loop_resname, mutations):
+        from pestifer.molecule.residue import Residue, ResidueList
+        from pestifer.molecule.atom import AtomList
+        from pestifer.objs.patch import PatchList
+        from pestifer.objs.resid import ResID
+        names = ('ALA', 'ARG', 'SER', 'THR', after_loop_resname, 'LEU')
+        residues = ResidueList([
+            Residue({'resname': rn, 'resid': ResID(rid), 'chainID': 'A', 'segtype': 'protein',
+                     'segname': 'A', 'resolved': rid not in (3, 4), 'atoms': AtomList([])})
+            for rn, rid in zip(names, range(1, 7))])
+
+        def sub(state, bounds, build=False):
+            return SimpleNamespace(state=state, bounds=bounds, pdb=None, build=build, sacres=None,
+                                   num_items=lambda: bounds[1] - bounds[0] + 1,
+                                   declare_buildable=lambda: None,
+                                   builds_as_loop=lambda n: state == 'MISSING')
+        return SimpleNamespace(
+            segname='A', segtype='protein', chainID='A', specs={}, residues=residues,
+            subsegments=_Subsegments([sub('RESOLVED', [0, 1]), sub('MISSING', [2, 3], build=True),
+                                      sub('RESOLVED', [4, 5])]),
+            objmanager={'seq': {'mutations': mutations, 'patches': PatchList([])}})
+
+    def _patch_after_loop(self, after_loop_resname, mutations):
+        from unittest import mock
+        from pestifer.molecule.residue import ResidueList
+        t = Transform(index=1, tmat=np.identity(4, dtype=float), applies_chainIDs=['A'],
+                      chainIDmap={'A': 'A'})
+        with mock.patch.object(ResidueList, 'caco_str', return_value='# caco'):
+            self.p.write_polymer_stanza(self._segment(after_loop_resname, mutations), t)
+        lines = [l.strip() for l in self.p.B.byte_collector.split('\n')]
+        return [l for l in lines if l.startswith('patch ') and l.endswith('A:5')]
+
+    def test_a_mutation_to_pro_after_a_loop_gets_prop(self):
+        from pestifer.objs.mutation import Mutation, MutationList
+        self.assertEqual(self._patch_after_loop('ALA', MutationList([Mutation('A:ALA,5,PRO')])),
+                         ['patch PROP A:5'])
+
+    def test_a_mutation_away_from_gly_after_a_loop_gets_nter(self):
+        from pestifer.objs.mutation import Mutation, MutationList
+        self.assertEqual(self._patch_after_loop('GLY', MutationList([Mutation('A:GLY,5,ALA')])),
+                         ['patch NTER A:5'])
+
+    def test_an_unmutated_gly_after_a_loop_gets_glyp(self):
+        from pestifer.objs.mutation import MutationList
+        self.assertEqual(self._patch_after_loop('GLY', MutationList([])), ['patch GLYP A:5'])
+
+
 class TestSegmentPdbResidueNames(unittest.TestCase):
     """Segment PDBs keep four columns of a residue name.  A CHARMM name longer than that must reach
     psfgen as the PDB code aliased to it, or psfgen builds the residue the stub names: BGLCNA cut to

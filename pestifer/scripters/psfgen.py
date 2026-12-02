@@ -502,10 +502,12 @@ class PsfgenScripter(VMDScripter):
                     self.addline(f'patch CTER {image_seglabel}:{Cterm.resid.resid}')
                     nextb = segment.subsegments.data[i + 1]
                     Nterm = segment.residues.data[nextb.bounds[0]]
+                    # choose by what psfgen builds there, which a mutation may have changed
+                    Nterm_resname = self._built_resname(Nterm, seg_mutations)
                     patchname = 'NTER'
-                    if Nterm.resname == 'PRO':
+                    if Nterm_resname == 'PRO':
                         patchname = 'PROP'
-                    elif Nterm.resname == 'GLY':
+                    elif Nterm_resname == 'GLY':
                         patchname = 'GLYP'
                     self.addline(f'patch {patchname} {image_seglabel}:{Nterm.resid.resid}')
                     logger.debug(f'deleting sacrificial residue {str(b.sacres)}')
@@ -815,9 +817,17 @@ class PsfgenScripter(VMDScripter):
         if not segment.subsegments.data:
             return ''
         first = segment.residues[segment.subsegments.data[0].bounds[0]]
-        resname = first.resname
+        return PsfgenScripter._built_resname(first, mutations)
+
+    @staticmethod
+    def _built_resname(residue: Residue, mutations: MutationList) -> str:
+        """CHARMM resname psfgen builds at ``residue``'s position, after any mutation there.
+
+        Mutations reach psfgen only as ``mutate`` lines; the residue object keeps its
+        asymmetric-unit name, so anything choosing by residue identity must ask here."""
+        resname = residue.resname
         for m in mutations:
-            if m.resid.resid == first.resid.resid and getattr(m, 'chainID', first.chainID) == first.chainID:
+            if m.resid.resid == residue.resid.resid and getattr(m, 'chainID', residue.chainID) == residue.chainID:
                 resname = m.newresname
         return Labels.charmm_resname_of_pdb_resname.get(resname, resname)
 
