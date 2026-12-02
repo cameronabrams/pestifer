@@ -153,13 +153,26 @@ class TestPSFContents(unittest.TestCase):
         expected_npairex=int(c.stdout.strip().split()[0])
         self.assertTrue(expected_npairex>0)
         self.assertEqual(len(psf.pairex),expected_npairex)
-        c=Command(r'grep -A1 "\!NNB" '+f'{source} | tail -1')
-        c.run()
-        firstpairexline=[int(_) for _ in c.stdout.strip().split()]
-        self.assertEqual(psf.pairex[0].serial1,firstpairexline[0])
-        self.assertEqual(psf.pairex[0].serial2,firstpairexline[1])
-        self.assertEqual(psf.pairex[1].serial1,firstpairexline[2])
-        self.assertEqual(psf.pairex[1].serial2,firstpairexline[3])
+        # NNB is CHARMM's INB list (5 6 7 8) followed by NATOM IBLO pointers (1 2 3 4 4 4 4 4):
+        # atom 1 excludes INB[0:1], atom 2 INB[1:2], ...; atoms 5-8 add nothing
+        self.assertEqual([(p.serial1, p.serial2) for p in psf.pairex],
+                         [(1, 5), (2, 6), (3, 7), (4, 8)])
+
+    def test_nnb_section_is_inb_then_iblo(self):
+        """The NNB section is NNB excluded-atom serials followed by NATOM cumulative pointers, as
+        CHARMM writes it and NAMD reads it -- not a list of pairs.  Read as pairs, the IBLO
+        pointers became extra, meaningless exclusions."""
+        from pestifer.psfutil.psfpairex import PSFPairExList
+        from pestifer.psfutil.psftopoelement import LineList
+        # 5 atoms; atom 1 excludes 3 and 4, atom 2 excludes 5; NNB = 3
+        lines = LineList(['         3         4         5',
+                          '         2         3         3         3         3'])
+        pairs = PSFPairExList(lines, nnb=3, natom=5)
+        self.assertEqual([(p.serial1, p.serial2) for p in pairs], [(1, 3), (1, 4), (2, 5)])
+        # psfgen's form: NNB 0, then NATOM zero pointers -- no exclusions at all
+        zeros = LineList(['         0         0         0', '',
+                          '         1         0 !NGRP', '         0         0         0'])
+        self.assertEqual(len(PSFPairExList(zeros, nnb=0, natom=3)), 0)
 
     def test_psf_dihedralcount(self):
         source='test.psf'
@@ -288,3 +301,21 @@ class TestPSFContents(unittest.TestCase):
             self.assertEqual(a1.atomtype, a2.atomtype)
             self.assertAlmostEqual(a1.charge, a2.charge, places=6)
             self.assertAlmostEqual(a1.atomicwt, a2.atomicwt, places=4)
+
+class TestSegmentRemarkify(unittest.TestCase):
+    """``PSFSegmentList.remarkify`` pruned expired segment names from a copy and then paired the
+    segments with the UNPRUNED remark list, so after an exclusion removed segment B, segment C
+    received B's psfgen commands."""
+
+    def test_segments_get_their_own_remarks_after_one_is_removed(self):
+        from pestifer.psfutil.psfcontents import PSFSegment, PSFSegmentList
+        from pestifer.psfutil.psfremark import PSFSegmentRemark, PSFSegmentRemarkList
+        segs = PSFSegmentList([PSFSegment(segname='A'), PSFSegment(segname='C')])
+        remarks = PSFSegmentRemarkList([
+            PSFSegmentRemark(segname='A', segdata='{ first NTER; last CTER }'),
+            PSFSegmentRemark(segname='B', segdata='{ first NONE; last NONE }'),
+            PSFSegmentRemark(segname='C', segdata='{ first GLYP; last CT2 }'),
+        ])
+        segs.remarkify(remarks)
+        self.assertEqual(segs[0].commands, ['first NTER', 'last CTER'])
+        self.assertEqual(segs[1].commands, ['first GLYP', 'last CT2'])

@@ -7,8 +7,11 @@ non-bonded pair exclusions in PSF topology files.
 In the dual-topology paradigm for alchemical free energy calculations in NAMD, atoms
 belonging to one alchemical end-state must not interact non-bonded with atoms belonging
 to the other end-state.  These cross-topology exclusions are recorded in the ``NNB``
-section of the PSF file as explicit pairs of atom serial numbers, using the same
-integer-pair line format as the ``BOND`` section.
+section of the PSF file, in CHARMM's format (the one NAMD reads): ``NNB`` excluded-atom
+serials (the INB array), followed by ``NATOM`` cumulative pointers (the IBLO array), so that
+atom *i* excludes ``INB[IBLO[i-1]:IBLO[i]]``.  psfgen writes the ``NATOM`` IBLO entries even
+when ``NNB`` is 0.  (This section is NOT a list of atom pairs, which is how it used to be
+read: the IBLO pointers were then misread as further pairs.)
 
 The :class:`PSFPairEx` class represents a single such excluded pair, while the
 :class:`PSFPairExList` class is a collection of such pairs.
@@ -64,16 +67,28 @@ class PSFPairExList(PSFTopoElementList):
         super().__init__(input_obj)
 
     @__init__.register(LineList)
-    def _from_list(self, lines, include_serials=[]):
-        P = []
+    def _from_list(self, lines, nnb: int, natom: int, include_serials=[]):
+        """
+        Parse the lines of an ``NNB`` section: ``nnb`` INB serials, then ``natom`` IBLO
+        pointers, one per atom.  Each pair is (atom, excluded atom), in atom order.  Lines
+        after the ``nnb + natom`` integers (e.g. an ``!NGRP`` section, whose header the PSF
+        section scanner does not recognize) are not read.
+        """
+        tokens = []
         for line in lines:
-            tokens = [int(x) for x in line.split()]
-            assert len(tokens) % 2 == 0, f'Poorly formatted NNB line in psffile?'
-            if not include_serials:
-                for l, r in zip(tokens[:-1:2], tokens[1::2]):
-                    P.append(PSFPairEx([l, r]))
-            else:
-                for l, r in zip(tokens[:-1:2], tokens[1::2]):
-                    if include_serials[l - 1] and include_serials[r - 1]:
-                        P.append(PSFPairEx([l, r]))
+            if len(tokens) >= nnb + natom:
+                break
+            tokens.extend(int(x) for x in line.split())
+        assert len(tokens) == nnb + natom, \
+            f'NNB section has {len(tokens)} integers, expected NNB + NATOM = {nnb + natom}'
+        inb, iblo = tokens[:nnb], tokens[nnb:]
+        assert not iblo or iblo[-1] == nnb, \
+            f'Poorly formatted NNB section: last IBLO pointer {iblo[-1]} != NNB {nnb}'
+        P = []
+        first = 0
+        for i, last in enumerate(iblo, start=1):
+            for j in inb[first:last]:
+                if not include_serials or (include_serials[i - 1] and include_serials[j - 1]):
+                    P.append(PSFPairEx([i, j]))
+            first = last
         super().__init__(P)

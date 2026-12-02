@@ -107,7 +107,7 @@ class PSFSegment:
     commands: list[str] = field(default_factory=list)
     segtype: str = ''
 
-    def add_residue(self, residue: Residue):
+    def add_residue(self, residue: PSFResidue):
         if self.segname == residue.segname:
             self.residues.append(residue)
             return True
@@ -186,15 +186,13 @@ class PSFSegmentList(UserList[PSFSegment]):
         self.data.sort(key=lambda x: x.segname)
         remarks.data.sort(key=lambda x: x.segname)
         my_segnames = [x.segname for x in self.data]
-        remark_segnames = [x.segname for x in remarks.data]
-        expired_segnames = []
-        for remark_segname in remark_segnames:
-            if not remark_segname in my_segnames:
-                expired_segnames.append(remark_segname)
-        for expired_segname in expired_segnames:
-            remark_segnames.remove(expired_segname)
+        # remarks for segments no longer in the PSF (e.g. removed by an exclusion) are dropped,
+        # and the segments are paired with what is left -- not with the unpruned list, which
+        # handed each later segment the remark of an expired one
+        remarks_kept = [r for r in remarks.data if r.segname in my_segnames]
+        remark_segnames = [r.segname for r in remarks_kept]
         assert my_segnames == remark_segnames, f'Segment remark names {remark_segnames} not all found in PSF segments {my_segnames}'
-        for myseg, segremark in zip(self.data, remarks.data):
+        for myseg, segremark in zip(self.data, remarks_kept):
             myseg.remarkify(segremark)
 
     def validate(self):
@@ -359,7 +357,9 @@ class PSFContents:
                 self.impropers = PSFDihedralList(LineList(self.token_lines['IMPHI']),include_serials=include_serials)
             if 'pairex' in parse_topology:
                 if self.token_count.get('NB', 0) > 0:
-                    self.pairex = PSFPairExList(LineList(self.token_lines['NB']), include_serials=include_serials)
+                    self.pairex = PSFPairExList(LineList(self.token_lines['NB']), nnb=self.token_count['NB'],
+                                                natom=self.token_count['ATOM'],
+                                                include_serials=include_serials)
                 else:
                     self.pairex = PSFPairExList([])
                 logger.debug(f'Parsed {len(self.pairex)} non-bonded pair exclusions.')
