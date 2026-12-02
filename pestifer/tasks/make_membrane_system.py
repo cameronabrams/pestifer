@@ -1985,7 +1985,11 @@ class MakeMembraneSystemTask(BaseTask):
             zvals = np.array(list(set(a.z for a in dum_struct['HETATM'])))
             logger.debug(f'DUM z-values: {zvals}')
             assert len(zvals) == 2, "DUM pdb must have exactly two distinct z-values for head and tail groups"
-            z_value = zvals.mean()
+            zvals = np.sort(zvals)
+            # the script takes the DUM planes' midpoint as the protein's embedding depth
+            # (z_lo_dum/z_hi_dum); that midpoint belongs at the bilayer midplane, so no further
+            # offset.  Passing the mean here as well counted it twice.
+            z_value = 0.0
         else:
             z_ref_group = self.embed_specs.get('z_ref_group', {}).get('text', None)
             z_value = self.embed_specs.get('z_ref_group', {}).get('z_value', 0.0)

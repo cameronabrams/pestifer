@@ -252,7 +252,7 @@ set pro_x [lindex $pro_com 0]
 set pro_y [lindex $pro_com 1]
 set pro_x_shift [expr $bilayer_mid_x - $pro_x]
 set pro_y_shift [expr $bilayer_mid_y - $pro_y]
-set pro_z_shift [expr $bilayer_com_z - $pro_embed_mid_z - $z_value]
+set pro_z_shift [expr $bilayer_com_z - $pro_embed_mid_z + $z_value]
 $pro_sel moveby [list $pro_x_shift $pro_y_shift $pro_z_shift]
 $pro_sel writepdb "${outbasename}_embedded.pdb"
 lappend tmp_files "${outbasename}_embedded.pdb"

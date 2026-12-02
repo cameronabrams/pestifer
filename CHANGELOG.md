@@ -32,6 +32,11 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   `'5 6'` and `[1,3,4]` as `'1 to 4'`. Its output is the VMD `serial` selection that relabels
   chains and residue numbers on mmCIF inputs, so a bad list relabels the wrong atoms. Every
   selection in examples 8-11 was checked and happened to be correct.
+- **`embed.z_ref_group.z_value` puts the group at the midplane plus z_value, as documented.**
+  The embed script subtracted it, putting a positive value below the midplane. When the
+  embedding depth comes from an OPM structure's dummy planes, their midpoint was also counted
+  twice; that was harmless only because OPM's planes are symmetric about zero. Every example uses
+  `z_value: 0`.
 
 ### Documentation
 
