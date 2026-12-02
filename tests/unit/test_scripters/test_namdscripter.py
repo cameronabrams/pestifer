@@ -18,6 +18,18 @@ class TestNAMDScripter(unittest.TestCase):
         self.assertEqual(p.namd_version, 3)
         c.RM.charmmff_content.clean_local_charmmff_files()
 
+    def test_newscript_without_a_basename_names_the_script_it_opened(self):
+        # NAMDScripter.newscript used to overwrite the name TclScripter.newscript had set with
+        # f'{basename}.namd' -- 'None.namd' for basename=None -- while the file collector had
+        # already been opened under the default name.
+        c = Config().configure_new()
+        p: NAMDScripter = c.get_scripter('namd')
+        p.newscript(skip_standard_params=True)
+        self.assertEqual(p.scriptname, 'pestifer-script.namd')
+        self.assertEqual(p.scriptname, p.filename)
+        p.newscript('stage1', skip_standard_params=True)
+        self.assertEqual(p.scriptname, 'stage1.namd')
+
 
 class TestNAMDLaunchCommand(unittest.TestCase):
     """
@@ -49,9 +61,33 @@ class TestNAMDLaunchCommand(unittest.TestCase):
         self.assertEqual(c.command, 'charmrun +p 192 namd3 job.namd')
         self.assertTrue(p._single_node_launch)
 
+    def test_a_login_node_with_slurm_variables_is_not_a_job(self):
+        # slurmvars is every env var containing "SLURM"; a login node can carry SLURM_CONF and
+        # still be outside any allocation, where srun/numactl are wrong and charmrun is right
+        p = self._make_scripter(slurmvars={'SLURM_CONF': '/etc/slurm/slurm.conf'})
+        c = p._build_launch_command()
+        self.assertEqual(c.command, 'charmrun +p 192 namd3 job.namd')
+
+    def test_a_login_node_gpu_run_uses_the_local_cpus(self):
+        p = self._make_scripter(slurmvars={'SLURM_CONF': '/etc/slurm/slurm.conf'},
+                                namd_type='gpu')
+        p.ngpus = 1
+        p.gpu_devices = '0'
+        c = p._build_launch_command()
+        self.assertEqual(c.command, 'namd3 +p48 +setcpuaffinity +devices 0 job.namd')
+
+    def test_a_login_node_does_not_stage_to_node_local_scratch(self):
+        p = self._make_scripter(slurmvars={'SLURM_CONF': '/etc/slurm/slurm.conf'})
+        p.basename = 'job'
+        with mock.patch.object(NAMDScripter, '_stage_params_to_local_scratch') as stage, \
+             mock.patch('pestifer.scripters.namd.Command.run', return_value=None):
+            p.progress = False
+            p.runscript()
+        stage.assert_not_called()
+
     def test_auto_single_node_uses_numactl(self):
         p = self._make_scripter(
-            slurmvars={'SLURM_NNODES': '1', 'SLURM_NTASKS_PER_NODE': '48'},
+            slurmvars={'SLURM_JOB_ID': '1', 'SLURM_NNODES': '1', 'SLURM_NTASKS_PER_NODE': '48'},
             launcher='auto', ncpus=48)
         c = p._build_launch_command()
         self.assertEqual(c.command,
@@ -61,7 +97,7 @@ class TestNAMDLaunchCommand(unittest.TestCase):
 
     def test_auto_multi_node_uses_srun(self):
         p = self._make_scripter(
-            slurmvars={'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
+            slurmvars={'SLURM_JOB_ID': '1', 'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
             launcher='auto', ncpus=192)
         c = p._build_launch_command()
         self.assertEqual(c.command, 'srun namd3 job.namd')
@@ -70,7 +106,7 @@ class TestNAMDLaunchCommand(unittest.TestCase):
 
     def test_explicit_srun(self):
         p = self._make_scripter(
-            slurmvars={'SLURM_NNODES': '1', 'SLURM_NTASKS_PER_NODE': '48'},
+            slurmvars={'SLURM_JOB_ID': '1', 'SLURM_NNODES': '1', 'SLURM_NTASKS_PER_NODE': '48'},
             launcher='srun')
         c = p._build_launch_command()
         self.assertEqual(c.command, 'srun namd3 job.namd')
@@ -78,7 +114,7 @@ class TestNAMDLaunchCommand(unittest.TestCase):
 
     def test_explicit_srun_with_mpi_type(self):
         p = self._make_scripter(
-            slurmvars={'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
+            slurmvars={'SLURM_JOB_ID': '1', 'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
             launcher='srun', ncpus=192)
         p.namd_config = {'cpu-parallel-launcher': 'srun', 'srun-mpi-type': 'pmi2'}
         c = p._build_launch_command()
@@ -87,7 +123,7 @@ class TestNAMDLaunchCommand(unittest.TestCase):
 
     def test_explicit_mpirun(self):
         p = self._make_scripter(
-            slurmvars={'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
+            slurmvars={'SLURM_JOB_ID': '1', 'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
             launcher='mpirun', ncpus=192)
         c = p._build_launch_command()
         self.assertEqual(c.command, 'mpirun -np 192 namd3 job.namd')
@@ -95,7 +131,7 @@ class TestNAMDLaunchCommand(unittest.TestCase):
 
     def test_explicit_charmrun_uses_mpiexec(self):
         p = self._make_scripter(
-            slurmvars={'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
+            slurmvars={'SLURM_JOB_ID': '1', 'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
             launcher='charmrun', ncpus=192)
         c = p._build_launch_command()
         self.assertEqual(c.command,
@@ -104,7 +140,7 @@ class TestNAMDLaunchCommand(unittest.TestCase):
 
     def test_explicit_numactl_even_multi_node(self):
         p = self._make_scripter(
-            slurmvars={'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
+            slurmvars={'SLURM_JOB_ID': '1', 'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
             launcher='numactl', ncpus=192)
         c = p._build_launch_command()
         self.assertEqual(c.command,
@@ -115,7 +151,7 @@ class TestNAMDLaunchCommand(unittest.TestCase):
     def test_auto_default_when_option_absent(self):
         # namd_config without the key should still default to 'auto'
         p = self._make_scripter(
-            slurmvars={'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
+            slurmvars={'SLURM_JOB_ID': '1', 'SLURM_NNODES': '4', 'SLURM_NTASKS_PER_NODE': '48'},
             ncpus=192)
         p.namd_config = {}
         c = p._build_launch_command()
@@ -136,7 +172,7 @@ class TestVacuumRunPECount(unittest.TestCase):
         # mpirun, not srun: srun takes its rank count from the SLURM allocation and never sees
         # the PE count, so the clamp cannot reach it (see test_srun_is_not_clamped_at_all)
         return TestNAMDLaunchCommand._make_scripter(
-            TestNAMDLaunchCommand(), slurmvars={'SLURM_NNODES': '4',
+            TestNAMDLaunchCommand(), slurmvars={'SLURM_JOB_ID': '1', 'SLURM_NNODES': '4',
                                                 'SLURM_NTASKS_PER_NODE': '48'},
             launcher=launcher, **kw)
 
@@ -194,7 +230,7 @@ class TestSingleCoreRunIgnoresTheSlurmLauncher(unittest.TestCase):
 
     def _scripter(self, **kw):
         return TestNAMDLaunchCommand._make_scripter(
-            TestNAMDLaunchCommand(), slurmvars={'SLURM_NNODES': '2',
+            TestNAMDLaunchCommand(), slurmvars={'SLURM_JOB_ID': '1', 'SLURM_NNODES': '2',
                                                 'SLURM_NTASKS_PER_NODE': '48'}, **kw)
 
     def test_single_core_under_slurm_launches_locally(self):
@@ -498,7 +534,7 @@ class TestConsolidateParamsVerifiesCoverage(unittest.TestCase):
             msg = str(cm.exception)
             self.assertIn('CT1-C-O', msg)
             self.assertIn('THR PROA7', msg)      # names the residue NAMD would not
-            self.assertIn('charmmff.standard.str', msg)
+            self.assertIn('charmmff.files', msg)
             self.assertNotIn('PESTIFER BUG', msg)
 
     def test_a_term_lost_in_consolidation_is_reported_as_a_pestifer_bug(self):
@@ -525,7 +561,7 @@ class TestConsolidateParamsVerifiesCoverage(unittest.TestCase):
             msg = str(cm.exception)
             self.assertIn('PESTIFER BUG', msg)
             self.assertIn('CT1-C-O', msg)
-            self.assertNotIn('charmmff.standard.str', msg)
+            self.assertNotIn('charmmff.files', msg)
 
 
 class TestPressureProfileForbidsMultipleTimeStepping(unittest.TestCase):

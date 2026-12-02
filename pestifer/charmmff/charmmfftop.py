@@ -181,7 +181,7 @@ class CharmmAtom:
         """ 
         This method retrieves the mass record for the atom type from the provided CharmmMassDict object.
         If the atom type is found, it sets the mass and element
-        attributes of the atom. If the atom type is not found, it logs an error and exits.
+        attributes of the atom. If the atom type is not found, it raises a ValueError.
         
         Parameters
         ----------
@@ -193,7 +193,7 @@ class CharmmAtom:
         ValueError
             If the atom type is not found in the CharmmMassDict object.
         TypeError
-            If the masses parameter is not a CharmmMasses object.
+            If the masses parameter is not a CharmmMassDict object.
         """
 
         if isinstance(massdict, CharmmMassDict):
@@ -210,17 +210,10 @@ class CharmmAtom:
 class CharmmAtomList(UserList[CharmmAtom]):
     """ 
     This class is a list-like object that stores CharmmAtom objects.
-    It allows for easy iteration over the atoms and provides methods to retrieve atoms by name, mass, serial number, and element.
+    It allows for easy iteration over the atoms and provides methods to retrieve atoms by name, mass, and element.
     """
     def __init__(self, data: list[CharmmAtom]):
         self.data = data
-
-    def __next__(self):
-        """
-        Iterates over the atoms in the list.
-        """
-        for i in range(len(self)):
-            yield self[i]
 
     def to_dict(self, key: str = 'name'):
         return {getattr(atom, key): atom for atom in self.data}
@@ -274,28 +267,6 @@ class CharmmAtomList(UserList[CharmmAtom]):
         if a is not None:
             return a.mass
         return 0.0
-
-    def get_serial(self, name: str) -> int:
-        """ 
-        Retrieve the serial number of an atom by its name.
-        This method searches for an atom by its name in the list of CharmmAtom objects
-        and returns its serial number. If the atom is not found or does not have a serial attribute, it returns -1.
-        
-        Parameters
-        ----------
-        name : str
-            The name of the atom whose serial number is to be retrieved.
-        
-        Returns
-        -------
-        int
-            The serial number of the atom, or -1 if the atom is not found or does not have a serial attribute.
-        """
-        a = self.get_atom(name)
-        if a is not None:
-            if hasattr(a, 'serial'):
-                return getattr(a, 'serial')
-        return -1
 
     def get_element(self, name: str) -> str:
         """ 
@@ -652,7 +623,7 @@ class CharmmDelete:
         instance.error_code = 0
         card, instance.comment = linesplit(card)
         toks = [x.strip() for x in card.split()]
-        if len(toks) < 3 or not toks[0].upper().startswith('DELETE'):
+        if len(toks) < 3 or not toks[0].upper().startswith('DELE'):
             instance.error_code = -1
         instance.atomname = toks[2].upper()
         return instance
@@ -727,7 +698,7 @@ class CharmmResi:
         resname = tctokens[1]
         charge = float(tctokens[2])
         synonym = titlecomment.strip()
-        metadata = metadata
+        metadata = dict(metadata or {})  # each residue its own copy: one dict is passed for a whole file
 
         didx = 1
         while lines[didx].startswith('!'): didx += 1
@@ -790,7 +761,7 @@ class CharmmResi:
             IC = CharmmIC.from_card(card)
             # For PRES (patches), ICs may reference atoms from the base residue
             # that aren't defined in the patch itself; skip the atomdict check.
-            if atomdict and any([x not in atomdict.keys() for x in IC.atoms]):
+            if key != 'PRES' and atomdict and any([x not in atomdict.keys() for x in IC.atoms]):
                 error_code = -5
             else:
                 ic_atom_names.extend(IC.atoms)
@@ -798,7 +769,7 @@ class CharmmResi:
         logger.debug(f'{resname}: {len(ICs)} ICs processed')
         for i in ICs:
             logger.debug(f'  IC: {i}')
-        isDelete = [d.startswith('DELETE') for d in datacards]
+        isDelete = [d.startswith('DELE') for d in datacards]  # CHARMM reads four characters: DELE == DELETE
         deletecards = compress(datacards, isDelete)
         Delete = CharmmDeleteList([])
         for card in deletecards:

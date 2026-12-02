@@ -126,10 +126,6 @@ class CharmmCMAPParam:
 # Main class
 # ---------------------------------------------------------------------------
 
-_PARAM_SECTION_KEYWORDS = frozenset([
-    'BONDS', 'ANGLES', 'DIHEDRALS', 'IMPROPER',
-    'NONBONDED', 'NBFIX', 'CMAP',
-])
 _END_SECTION_KEYWORDS = frozenset(['ATOMS', 'HBOND', 'END'])
 
 
@@ -163,6 +159,8 @@ class CharmmParamFile:
         self.dihedrals: list[CharmmDihedralParam] = []
         self.impropers: list[CharmmImproperParam] = []
         self.nonbonded: dict[str, CharmmNonbondedParam] = {}
+        """Keyed by the UPPER-CASED atom type (CHARMM types are case-insensitive); each record
+        keeps the type as the file spelled it, for writing."""
         self.nbfix: list[CharmmNBFixParam] = []
         self.cmaps: list[CharmmCMAPParam] = []
         # Preserved header line for NONBONDED section (controls cutoffs, etc.)
@@ -393,7 +391,7 @@ class CharmmParamFile:
                         ignored14    = float(tokens[4])
                         epsilon14    = float(tokens[5])
                         Rmin_half14  = float(tokens[6])
-                    self.nonbonded[tokens[0]] = CharmmNonbondedParam(
+                    self.nonbonded[tokens[0].upper()] = CharmmNonbondedParam(  # keyed case-insensitively, as CHARMM matches types
                         atomtype=tokens[0],
                         ignored=float(tokens[1]),
                         epsilon=float(tokens[2]),
@@ -431,7 +429,7 @@ class CharmmParamFile:
     @staticmethod
     def _dihedral_key(d: 'CharmmDihedralParam') -> tuple:
         # Different n values are distinct terms (they are summed), so n is
-        # part of the key.  The quartet is canonicalised by reversibility.
+        # part of the key.  The quartet is canonicalized by reversibility.
         fwd = (d.type1.upper(), d.type2.upper(), d.type3.upper(), d.type4.upper())
         rev = fwd[::-1]
         return (min(fwd, rev), d.n)
@@ -447,7 +445,7 @@ class CharmmParamFile:
     @staticmethod
     def _cmap_key(c: 'CharmmCMAPParam') -> tuple:
         # The 8-tuple is a phi quartet followed by a psi quartet, so it is directional: no
-        # reversal canonicalisation here, unlike bonds/angles/dihedrals.
+        # reversal canonicalization here, unlike bonds/angles/dihedrals.
         return tuple(t.upper() for t in c.types)
 
     # ------------------------------------------------------------------
@@ -458,7 +456,7 @@ class CharmmParamFile:
         """Merge *other* into this instance (in-place).
 
         Uses last-wins semantics for all sections, matching CHARMM's
-        ``READ PARAM APPEND`` behaviour.  For dihedrals, entries with the
+        ``READ PARAM APPEND`` behavior.  For dihedrals, entries with the
         same atom-type quartet but *different* multiplicity ``n`` are kept
         as separate terms (they are summed by the force field); only exact
         duplicates (same quartet *and* same ``n``) are deduplicated.

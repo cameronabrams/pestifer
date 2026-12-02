@@ -16,7 +16,7 @@ from ..molecule.residue import ResidueList
 
 from ..objs.align import Align
 from ..objs.transfer_coords import TransferCoords
-from ..objs.crot import Crot, CrotList
+from ..objs.crot import Crot
 from ..objs.rottrans import RotTrans
 
 from ..util.util import reduce_intlist
@@ -136,7 +136,7 @@ class VMDScripter(TcLScripter):
             mol.set_coords(altcoords)
             self.addline(f'mol addfile {altcoords} waitfor all')
             self.addline(f'set nf [molinfo ${self.molid_varname} get numframes]')
-            self.addline(r'animate delete beg 0 end [expr $nf - 2] $'+self.molid_varname+r' }')
+            self.addline(r'if { $nf > 1 } { animate delete beg 0 end [expr $nf - 2] $'+self.molid_varname+r' }')
         if mol.rcsb_file_format == 'mmCIF':
             # VMD appends a "1" to any two-letter chain ID from a CIF file,
             # so let's undo that
@@ -291,10 +291,6 @@ class VMDScripter(TcLScripter):
             logger.debug(f'Post-execution clean-up: {len(self.F)} files removed.')
             self.F.flush()
 
-    def write_crots(self, crots: CrotList, chainIDmap: dict = {}):
-        for crot in crots.data:
-            self.write_crot(crot, chainIDmap=chainIDmap)
-
     def write_crot(self, crot: Crot, chainIDmap: dict = {}, molid: str = None):
         """
         Write a CROT object to the VMD script.
@@ -312,7 +308,6 @@ class VMDScripter(TcLScripter):
 
         the_chainID = chainIDmap.get(crot.chainID, crot.chainID)
         molid = f'${self.molid_varname}' if not molid else f'${molid}'
-        # endIsCterm=kwargs.get('endIsCterm',True)
         if crot.angle in ['PHI', 'PSI', 'OMEGA']:
             self.addline('set r1 [[atomselect {} "chain {} and resid {} and name CA"] get residue]'.format(molid, the_chainID, crot.resid1.resid))
             self.addline('set r2 [[atomselect {} "chain {} and resid {} and name CA"] get residue]'.format(molid, the_chainID, crot.resid2.resid))
@@ -321,10 +316,6 @@ class VMDScripter(TcLScripter):
             else:
                 direction = 'N'
             self.addline(f'brot {molid} $r1 $r2 {crot.angle.lower()} {direction} {crot.degrees}')
-            # if endIsCterm:
-            #     W.addline('Crot_{}_toCterm $r1 $r2 {} {} {}'.format(self.angle.lower(),the_chainID,molid,self.degrees))
-            # else:
-            #     W.addline('Crot_{} $r1 $r2 {} {} {}'.format(self.angle.lower(),the_chainID,molid,self.degrees))
         elif crot.angle in ['CHI1','CHI2']:  # this is a side-chain bond
             self.addline('set r1 [[atomselect {} "chain {} and resid {} and name CA"] get residue]'.format(molid,the_chainID,crot.resid1.resid))
             self.addline(f'brot {molid} $r1 -1 {crot.angle[:-1].lower()} {crot.angle[-1]} {crot.degrees}')

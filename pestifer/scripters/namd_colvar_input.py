@@ -11,7 +11,21 @@ from ..molecule.atom import AtomList
 
 logger = logging.getLogger(__name__)
 
-class NAMDColvarInputScripter(GenericScripter):  # TODO: refactor as a JSONScripter
+def _scalar_force_constant(k, biasname):
+    """A colvars ``harmonic`` bias takes ONE ``forceConstant``, whatever the number of colvars
+    it acts on (each colvar's contribution is scaled by its own width).  The config may give it
+    as a one-element list, or as one value per colvar; written raw, either becomes
+    ``forceConstant [1.0]``, which colvars rejects.  Unwrap a list whose values agree, and refuse
+    one whose values do not, since no single number would honor it."""
+    if isinstance(k, (list, tuple)):
+        values = set(k)
+        if len(values) != 1:
+            raise ValueError(f'harmonic bias {biasname}: forceConstant {list(k)} must be a single '
+                             f'value; a colvars harmonic bias takes one force constant')
+        k = k[0]
+    return k
+
+class NAMDColvarInputScripter(GenericScripter):
 
     def __init__(self, *args, **kwargs):
         """
@@ -44,6 +58,10 @@ class NAMDColvarInputScripter(GenericScripter):  # TODO: refactor as a JSONScrip
             atom_names = [a.name for a in atoms.data]
             atom_serials = [a.serial for a in atoms.data]
 
+        # everything below works on the private copy: it appends to `serials`, writes
+        # `atomNumbers` and `name`, and replaces each distance's group names with the group
+        # dicts, so working on the caller's `specs` made a second call on the same dict fail
+        specs = self.specs
         groups = specs.get('groups', {})
         for groupname, groupspecs in groups.items():
             atomnames = groupspecs.get('atomnames', [])
@@ -126,7 +144,7 @@ class NAMDColvarInputScripter(GenericScripter):  # TODO: refactor as a JSONScrip
         """
         name = data['name']
         colvars = ' '.join(data['colvars'])
-        k = data['forceConstant']
+        k = _scalar_force_constant(data['forceConstant'], name)
         distance = ' '.join([f'{x:.5f}' for x in data['distance']])
         targ_distance = ' '.join([f'{x:.5f}' for x in data.get('targ_distance', [])])
         targ_numsteps = data.get('targ_numsteps', '')
@@ -150,7 +168,7 @@ class NAMDColvarInputScripter(GenericScripter):  # TODO: refactor as a JSONScrip
             the initial distance, and optional target distance and number of steps.
         """
         name = data['colvars']
-        k = data['forceConstant']
+        k = _scalar_force_constant(data['forceConstant'], name)
         init_distance = data['distance']
         targ_distance = data.get('targ_distance', '')
         targ_numsteps = data.get('targ_numsteps', '')

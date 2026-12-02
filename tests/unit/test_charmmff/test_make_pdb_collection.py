@@ -198,7 +198,7 @@ class TestSampleAndWriteMcConformers(_Sandbox):
         return a
 
     def _sample(self, *, target_order=None, nsamples=3, order_curve=None,
-                rotatable=(1,), missing_types=False, pdb=None):
+                rotatable=(1,), missing_types=False, pdb=None, psf_atomtype='CTL2'):
         """Drive the sampler with the MC machinery stubbed out."""
         from pestifer.charmmff import make_pdb_collection as M
 
@@ -206,7 +206,8 @@ class TestSampleAndWriteMcConformers(_Sandbox):
             f.write(pdb if pdb is not None else self.PDB)
 
         psf = mock.Mock()
-        psf.atoms.data = [self._atom(1, 'N'), self._atom(2, 'C12'), self._atom(3, 'C13')]
+        psf.atoms.data = [self._atom(1, 'N', psf_atomtype), self._atom(2, 'C12', psf_atomtype),
+                          self._atom(3, 'C13', psf_atomtype)]
         bond = mock.Mock(serial1=1, serial2=2)
         psf.bonds = [bond]
 
@@ -252,6 +253,12 @@ class TestSampleAndWriteMcConformers(_Sandbox):
         with self.assertRaises(RuntimeError) as cm:
             self._sample(missing_types=True)
         self.assertIn('CTL2', str(cm.exception))
+
+    def test_a_psf_type_spelled_in_another_case_finds_its_vdw_record(self):
+        """CHARMM types are case-insensitive, psfgen writes a type as its residue spells it, and
+        CharmmParamFile keys nonbonded records upper-cased -- so the lookup must be too."""
+        got = self._sample(psf_atomtype='Ctl2', nsamples=1)
+        self.assertEqual(got['nconf'], 1)
 
     def test_without_a_target_the_sampler_runs_once_unbiased(self):
         got = self._sample(target_order=None)

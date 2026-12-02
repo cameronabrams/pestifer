@@ -136,7 +136,7 @@ class MoleculeMC:
     each atom bounded by the head reference atom it hangs from, found through the bond graph --
     was written and measured WORSE (2026-10-02: DSPE__Lo went 0/10 folded to 10/10), so it was
     reverted.  An earlier version of this docstring described that reverted design as though it
-    had shipped; corrected 2026-10-05.  ``inf`` restores the unbounded behaviour.
+    had shipped; corrected 2026-10-05.  ``inf`` restores the unbounded behavior.
 
     Two consequences of its being one low plane, both load-bearing:
 

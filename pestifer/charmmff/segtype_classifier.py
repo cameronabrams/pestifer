@@ -73,7 +73,7 @@ def derive_segtypes(resi_to_topfile_map, curated_names=frozenset(), water_resnam
     water_resnames : set
         Residue names treated as water when they come from ``water_ions``.
     standalone : set, optional
-        Residue names whose topology has no bond to a neighbouring residue (no ``+``/``-`` atom).
+        Residue names whose topology has no bond to a neighboring residue (no ``+``/``-`` atom).
         A residue the file rule places in ``protein`` or ``nucleicacid`` cannot be a chain residue
         if it bonds to nothing, so it becomes ``ligand`` -- coenzymes and free nucleotides included,
         consistent with the curated ADP and ATP.  Protein and nucleic-acid streams are full of such molecules --

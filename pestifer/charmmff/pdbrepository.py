@@ -306,7 +306,7 @@ class PDBCollection:
 
     Collection data can be initialized from a directory resident in the filesystem or a tarball containing _one_ such directory. If it is a tarball, the stream name is extracted from the name of the tarball in the format STREAM.tar.gz or STREAM.tgz, and it must be the case that the first directory in every member's name is the same as the stream name (i.e., the tarball must contain a single top-level directory that is the stream name).  The tarball may contain subdirectories with metadata and multiple conformers, but they must not be nested more than one level deep.  The tarball may also contain PDB files with the name format RESI.pdb, which will be treated as solo entries with no metadata.
 
-    A single conceptual stream (e.g., ``prot``) can be distributed across multiple collections in a repository. Because all CHARMM resnames are unique, this means that resnames can also be found across multiple collections in a repository.  When a repository is queried for a resname, user-declared collections are searched first in the order they were registered, and then the base collection is searched last.
+    A single conceptual stream (e.g., ``prot``) can be distributed across multiple collections in a repository. Because all CHARMM resnames are unique, this means that resnames can also be found across multiple collections in a repository.  When a repository is queried for a resname, collections are searched most recently registered first, so user-declared collections are searched before the base collection; a collection registered as a fallback (the on-demand generation cache) is searched after all of them.
     """
     path_or_tarball: str | Path = ''
     """ The path to the collection directory or tarball relative to the current working directory. If it ends with `.tar.gz` or `.tgz`, it is treated as a tarball; otherwise, it is treated as a directory. """
@@ -530,8 +530,8 @@ class PDBCollection:
 
         Returns
         -------
-        PDBInputManager | None
-            The ``PDBInputManager`` object for the specified resname if found, or None if not found.   
+        PDBInput | None
+            The ``PDBInput`` object for the specified resname if found, or None if not found.   
 
         """
         if resname in self.contents:
@@ -546,7 +546,7 @@ class PDBCollectionDict(UserDict[str, PDBCollection]):
 
 class PDBRepository(CacheableObject):
     """
-    A ``PDBRepository`` is a set of _collections_, each of which respresents a CHARMMFF _stream_.  The base ``PDBRepository`` is the one that comes with pestifer, and it is located in ``PESTIFER/resources/charmmff/pdbrepository/``. The base ``PDBRepository`` contains a ``lipid`` collection and a ``solvent`` collection (water + ions, formerly ``water_ions``).  A user may register additional collections by specifying them in the yaml config file. 
+    A ``PDBRepository`` is a set of _collections_, each of which represents a CHARMMFF _stream_.  The base ``PDBRepository`` is the one that comes with pestifer, and it is located in ``PESTIFER/resources/charmmff/pdbrepository/``. The base ``PDBRepository`` contains a ``lipid`` collection and a ``solvent`` collection (water + ions, formerly ``water_ions``).  A user may register additional collections by specifying them in the yaml config file. 
     """
     
     @countTime
@@ -698,7 +698,7 @@ class PDBRepository(CacheableObject):
         Parameters
         ----------
         out_stream : callable, optional
-            A callable that takes a string and outputs it. Defaults to # logger.debug.
+            A callable that takes a string and outputs it. Defaults to ``print``.
         fullnames : bool, optional
             If True, show the full names of the residues (synonyms) instead of just the resnames. Defaults to False.
         missing_fullnames : dict, optional
@@ -731,8 +731,8 @@ class PDBRepository(CacheableObject):
 
     def checkout(self, name: str) -> PDBInput | None:
         """
-        Given a name, return the PDBInputManager object for that name, or None if not found.
-        Search is conducted over collections in the order they were registered.
+        Given a name, return the PDBInput object for that name, or None if not found.
+        Collections are searched most recently registered first (fallback collections last).
 
         Parameters
         ----------

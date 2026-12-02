@@ -443,11 +443,11 @@ def _sample_and_write_mc_conformers(resid: str, psf_file: str, pdb_file: str,
             params.merge(CharmmParamFile.from_file(local))
         except Exception as exc:
             logger.debug(f'MC: skipping parameter file {base}: {exc}')
-    missing = sorted(t for t in set(atomtypes) if t not in params.nonbonded)
+    missing = sorted(t for t in set(atomtypes) if t.upper() not in params.nonbonded)
     if missing:
         raise RuntimeError(f'MC conformer generation for {resid}: missing vdW (Rmin/2) '
                            f'parameters for atom types {missing}')
-    rmin_half = [params.nonbonded[t].Rmin_half for t in atomtypes]
+    rmin_half = [params.nonbonded[t.upper()].Rmin_half for t in atomtypes]
 
     # The cylinder (fixed at cylinder_inflation) is the *packing* knob -- it sets the footprint/APL,
     # not the chain order (an athermal MC stays fluid however tight the cylinder, because nothing

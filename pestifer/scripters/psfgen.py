@@ -158,13 +158,8 @@ class PsfgenScripter(VMDScripter):
             if not at in self.topologies:
                 self.charmmff.copy_charmmfile_local(at)
                 self.topologies.append(at)
-        # self.topologies=list(set(self.topologies))  # remove duplicates
-        # if 'top_all35_ethers.rtf' in self.topologies:
-        #     self.topologies.remove('top_all35_ethers.rtf')
-        #     self.topologies.append('top_all35_ethers.rtf')
         for t in self.topologies:
             self.addline(f'topology {t}')
-            # self.addfile(t) # appends this file to the scripters FileCollector for later cleanup
         # logger.debug(f'psfgen aliases: {self.psfgen_config["aliases"]}')
         for alias_type,alias_list in self.psfgen_config['aliases'].items():
             logger.debug(f'Adding {len(alias_list)} {alias_type} aliases to psfgen script')
@@ -364,7 +359,7 @@ class PsfgenScripter(VMDScripter):
             transform.apply(sub)
         self._write_segment_pdb(sub, pdb)
 
-    def write_polymer_stanza(self, segment: Segment, transform: Transform = None):
+    def write_polymer_stanza(self, segment: Segment, transform: Transform):
         """
         Write a polymer segment stanza to the psfgen script.
         This method generates the Tcl commands to define a polymer segment in the psfgen script,
@@ -374,8 +369,8 @@ class PsfgenScripter(VMDScripter):
         ----------
         segment : Segment
             The polymer segment object to be written to the psfgen script.
-        transform : Transform, optional
-            A transform object that may be applied to the segment. Default is None.
+        transform : Transform
+            The image transform (the identity for the asymmetric unit).
         """
         
         chainIDmap: dict = transform.chainIDmap
@@ -408,7 +403,7 @@ class PsfgenScripter(VMDScripter):
         # continues past the previous end rather than colliding with the base chain's numbering.
         cfusion_next_resid = (segment.residues[-1].resid.resid + 1) if len(segment.residues) else 1
         for sf in seg_Cfusions.data:
-            self.write_cfusion_presegment(sf, cfusion_next_resid, segment)
+            self.write_cfusion_presegment(sf, cfusion_next_resid, segment, image_seglabel, transform)
             cfusion_next_resid += sf.resid2.resid - sf.resid1.resid + 1
         for i, b in enumerate(segment.subsegments.data):
             if b.state == 'RESOLVED':
@@ -471,12 +466,12 @@ class PsfgenScripter(VMDScripter):
         self.banner('Coordinate-specification commands')
         for b in segment.subsegments.data:
             if b.state == 'RESOLVED':
-                self.comment(f'Subsegment {[segment.subsegments.index(b)]} is a resolved run')
+                self.comment(f'Subsegment {segment.subsegments.index(b)} is a resolved run')
                 self.addline(f'coordpdb {b.pdb} {image_seglabel}')
         for b in segment.subsegments.data:
             if b.state == 'MISSING' and b.build:
                 if segment.subsegments.index(b) > 0:  # only seed orientation for a loop that is not at the N-terminus
-                    self.comment(f'Subsegment {[segment.subsegments.index(b)]}/{len(segment.subsegments)} is a missing loop')
+                    self.comment(f'Subsegment {segment.subsegments.index(b)}/{len(segment.subsegments)} is a missing loop')
                     this_run = ResidueList(segment.residues[b.bounds[0]:b.bounds[1] + 1])
                     prior_b = segment.subsegments[segment.subsegments.index(b) - 1]
                     self.comment(f'...attached to subsegment {segment.subsegments.index(prior_b)}')
@@ -492,7 +487,7 @@ class PsfgenScripter(VMDScripter):
             if patch.use_after_regenerate:
                 self.addpostregenerateline(f'patch {patch.patchname} {image_seglabel}:{patch.resid.resid}')
         for sc in seg_Cfusions:
-            self.write_cfusion_postsegment(sc)
+            self.write_cfusion_postsegment(sc, image_seglabel)
         self.banner('Intra-segmental terminal patches')
         if segtype == 'protein':
             for i, b in enumerate(segment.subsegments):
@@ -502,10 +497,12 @@ class PsfgenScripter(VMDScripter):
                     self.addline(f'patch CTER {image_seglabel}:{Cterm.resid.resid}')
                     nextb = segment.subsegments.data[i + 1]
                     Nterm = segment.residues.data[nextb.bounds[0]]
+                    # choose by what psfgen builds there, which a mutation may have changed
+                    Nterm_resname = self._built_resname(Nterm, seg_mutations)
                     patchname = 'NTER'
-                    if Nterm.resname == 'PRO':
+                    if Nterm_resname == 'PRO':
                         patchname = 'PROP'
-                    elif Nterm.resname == 'GLY':
+                    elif Nterm_resname == 'GLY':
                         patchname = 'GLYP'
                     self.addline(f'patch {patchname} {image_seglabel}:{Nterm.resid.resid}')
                     logger.debug(f'deleting sacrificial residue {str(b.sacres)}')
@@ -514,7 +511,7 @@ class PsfgenScripter(VMDScripter):
         # so the asymmetric unit was never mutated.
         self.banner(f'Segment {image_seglabel} ends')
 
-    def write_glycan_stanza(self, segment: Segment, transform: Transform = None):
+    def write_glycan_stanza(self, segment: Segment, transform: Transform):
         """
         Write a glycan segment stanza to the psfgen script.
         This method generates the Tcl commands to define a glycan segment in the psfgen script,
@@ -524,12 +521,12 @@ class PsfgenScripter(VMDScripter):
         ----------
         segment : Segment
             The glycan segment object to be written to the psfgen script.
-        transform : Transform, optional
-            A transform object that may be applied to the segment. Default is None.
+        transform : Transform
+            The image transform (the identity for the asymmetric unit).
         """
         self.write_generic_stanza(segment, transform)
     
-    def write_nucleicacid_stanza(self, segment: Segment, transform: Transform = None):
+    def write_nucleicacid_stanza(self, segment: Segment, transform: Transform):
         """
         Write a nucleic acid segment stanza to the psfgen script.
         This method generates the Tcl commands to define a nucleic acid segment in the psfgen script,
@@ -539,12 +536,12 @@ class PsfgenScripter(VMDScripter):
         ----------
         segment : Segment
             The nucleic acid segment object to be written to the psfgen script.
-        transform : Transform, optional
-            A transform object that may be applied to the segment. Default is None.
+        transform : Transform
+            The image transform (the identity for the asymmetric unit).
         """
         self.write_polymer_stanza(segment, transform)
 
-    def write_generic_stanza(self, segment: Segment, transform: Transform = None):
+    def write_generic_stanza(self, segment: Segment, transform: Transform):
         """
         Write a generic segment stanza to the psfgen script.
         This method generates the Tcl commands to define a generic segment in the psfgen script,
@@ -554,10 +551,10 @@ class PsfgenScripter(VMDScripter):
         ----------
         segment : Segment
             The generic segment object to be written to the psfgen script.
-        transform : Transform, optional
-            A transform object that may be applied to the segment. Default is None.
+        transform : Transform
+            The image transform (the identity for the asymmetric unit).
         """
-        chainIDmap: dict = transform.chainIDmap if transform else {}
+        chainIDmap: dict = transform.chainIDmap
         seglabel: str = segment.segname
         image_seglabel: str = chainIDmap.get(seglabel, seglabel)
         is_image: bool = image_seglabel != seglabel
@@ -571,7 +568,6 @@ class PsfgenScripter(VMDScripter):
 
         self.banner(f'Segment {image_seglabel} begins as image of {seglabel}')
         for g in seg_grafts:
-            # g.write_pre_segment(W)
             self.write_graft_presegment(g, segment)
         pdb = f'segtype_generic_{image_seglabel}.pdb'
         self.addfile(pdb)  # appends this file to the scripters FileCollector for later cleanup
@@ -712,7 +708,8 @@ class PsfgenScripter(VMDScripter):
             a.segname = G.graft_segname
         self._write_segment_pdb(movers, G.segfile)
 
-    def write_cfusion_presegment(self, C: Cfusion, newstart: int, segment: Segment):
+    def write_cfusion_presegment(self, C: Cfusion, newstart: int, segment: Segment,
+                                 image_seglabel: str | None = None, transform: Transform | None = None):
         """
         Author the oriented fusion-domain PDB for a Cfusion, in pure Python (no VMD).
 
@@ -732,8 +729,19 @@ class PsfgenScripter(VMDScripter):
         segment : Segment
             The base segment being built; its parent molecule's asymmetric unit supplies the
             attachment residue's backbone coordinates.
+        image_seglabel : str, optional
+            The segname this copy of the segment is built under.  When it differs from the
+            segment's own name, this is a biological-assembly image: the fusion is oriented onto
+            the asymmetric-unit chain as usual, then moved by ``transform`` and relabeled, and it
+            is written to a file of its own -- every image's file must survive until psfgen runs,
+            so they cannot share one name.
+        transform : Transform, optional
+            The image transform; applied only for an image copy.
         """
-        C.segfile = f'Cfusion{C.obj_id}_{C.sourceseg}_{C.resid1.resid}_to_{C.resid2.resid}.pdb'
+        image_seglabel = image_seglabel or segment.segname
+        is_image = image_seglabel != segment.segname
+        image_tag = f'_{image_seglabel}' if is_image else ''
+        C.segfile = f'Cfusion{C.obj_id}_{C.sourceseg}_{C.resid1.resid}_to_{C.resid2.resid}{image_tag}.pdb'
 
         # Parse the donor and select the whole fusion domain over the residue range on the source
         # chain, excluding solvent/ions -- mirrors VMD's `chain S and resid a to b and not water
@@ -784,6 +792,12 @@ class PsfgenScripter(VMDScripter):
                 base_C=[bC.x, bC.y, bC.z], base_CA=[bCA.x, bCA.y, bCA.z], base_O=[bO.x, bO.y, bO.z])
         else:
             logger.warning(f'Could not orient Cfusion {C.sourcefile}:{C.sourceseg}; using raw donor coordinates')
+        if is_image:
+            # oriented against the AU chain above; an image copy then moves with its chain
+            for a in fusres:
+                a.segname = image_seglabel
+                a.chainID = image_seglabel
+            transform.apply(fusres)
         self._write_segment_pdb(fusres, C.segfile)
 
     def write_cfusion_insegment(self, C: Cfusion):
@@ -797,7 +811,7 @@ class PsfgenScripter(VMDScripter):
         """
         self.addline(f'    pdb {C.segfile}')
 
-    def write_cfusion_postsegment(self, C: Cfusion):
+    def write_cfusion_postsegment(self, C: Cfusion, image_seglabel: str | None = None):
         """
         Writes the Tcl commands to finalize the fusion segment in the Psfgen script.
 
@@ -805,8 +819,12 @@ class PsfgenScripter(VMDScripter):
         ----------
         C : Cfusion
             The Cfusion object representing the fusion segment to be finalized.
+        image_seglabel : str, optional
+            The segname the fusion was built into; for a biological-assembly image this is the
+            image's segname, not the asymmetric-unit chain the Cfusion names.  Defaults to
+            ``C.chainID``.
         """
-        self.addline(f'coordpdb {C.segfile} {C.chainID}')
+        self.addline(f'coordpdb {C.segfile} {image_seglabel or C.chainID}')
 
     @staticmethod
     def _first_built_resname(segment: Segment, mutations: MutationList) -> str:
@@ -815,9 +833,17 @@ class PsfgenScripter(VMDScripter):
         if not segment.subsegments.data:
             return ''
         first = segment.residues[segment.subsegments.data[0].bounds[0]]
-        resname = first.resname
+        return PsfgenScripter._built_resname(first, mutations)
+
+    @staticmethod
+    def _built_resname(residue: Residue, mutations: MutationList) -> str:
+        """CHARMM resname psfgen builds at ``residue``'s position, after any mutation there.
+
+        Mutations reach psfgen only as ``mutate`` lines; the residue object keeps its
+        asymmetric-unit name, so anything choosing by residue identity must ask here."""
+        resname = residue.resname
         for m in mutations:
-            if m.resid.resid == first.resid.resid and getattr(m, 'chainID', first.chainID) == first.chainID:
+            if m.resid.resid == residue.resid.resid and getattr(m, 'chainID', residue.chainID) == residue.chainID:
                 resname = m.newresname
         return Labels.charmm_resname_of_pdb_resname.get(resname, resname)
 
@@ -828,20 +854,21 @@ class PsfgenScripter(VMDScripter):
     def write_mutation(self, mutation: Mutation):
         self.addline(f'mutate {mutation.resid.resid} {mutation.newresname}', indents=1)
 
-    def write_ssbonds(self, ssbonds: SSBondList, transform: Transform = None):
+    def write_ssbonds(self, ssbonds: SSBondList, transform: Transform):
         for S in ssbonds:
             self.write_ssbond(S, transform)
 
-    def write_ssbond(self, S: SSBond, transform: Transform = None):
+    def write_ssbond(self, S: SSBond, transform: Transform):
         """
-        Writes the Tcl commands to create a disulfide bond in the Psfgen script.
+        Emit the psfgen ``patch DISU`` line for this disulfide, under the image's segment names,
+        or nothing if either partner chain is absent from the image.
 
         Parameters
         ----------
         S : SSBond
             The SSBond object representing the disulfide bond to be created.
-            This method generates the Tcl commands to create a disulfide bond in the Psfgen script,
-            including the selection of atoms and writing the bond to a PDB file.
+        transform : Transform
+            The image transform whose chain map names the segments.
         """
         chainIDmap=transform.chainIDmap 
         # ok since these are only going to reference protein segments; protein segment names are the chain IDs
@@ -856,20 +883,22 @@ class PsfgenScripter(VMDScripter):
         r2 = S.resid2.resid
         self.addline(f'patch DISU {c1}:{r1} {c2}:{r2}')
 
-    def write_links(self, links: LinkList, transform: Transform = None):
+    def write_links(self, links: LinkList, transform: Transform):
         for L in links:
             self.write_link(L, transform)
 
-    def write_link(self, L: Link, transform: Transform = None):
+    def write_link(self, L: Link, transform: Transform):
         """
-        Writes the Tcl commands to create a link in the Psfgen script.
+        Emit the psfgen ``patch`` line for this link, under the image's segment names -- after
+        ``regenerate`` for a patch that requires it -- or nothing if either partner segment is
+        absent from the image or the link has no CHARMM patch.
 
         Parameters
         ----------
         L : Link
             The Link object representing the link to be created.
-            This method generates the Tcl commands to create a link in the Psfgen script,
-            including the selection of atoms and writing the link to a PDB file.
+        transform : Transform
+            The image transform whose chain map names the segments.
         """
         chainIDmap = transform.chainIDmap
         seg1 = L.segname1 if L.segname1 else L.residue1.chainID
