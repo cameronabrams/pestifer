@@ -290,12 +290,18 @@ class Transform(BaseObj):
             logger.debug(f'Transform gets a new map applied to {applies_to}')
             self.chainIDmap = CM.generate_next_map(auChainIDs, applies_to)
         # Add structured glycan segname mappings: AG01→CG01 when A→C.
+        # Only for glycans whose parent chain this transform applies to: a glycan of an excluded
+        # chain used to map to itself here, which includes() then read as "in this image", so the
+        # glycan was built without its protein (twice, under one name, if several images did it).
         for glycan_seg, parent_chain in glycan_segment_parents.items():
-            new_parent = self.chainIDmap.get(parent_chain, parent_chain)
+            if parent_chain not in self.chainIDmap:
+                continue
+            new_parent = self.chainIDmap[parent_chain]
             suffix = glycan_seg[len(parent_chain):]  # e.g. 'G01' from 'AG01'
             self.chainIDmap[glycan_seg] = new_parent + suffix
         if glycan_segment_parents:
-            logger.debug(f'Glycan segname mappings added: { {k: self.chainIDmap[k] for k in glycan_segment_parents} }')
+            logger.debug(f'Glycan segname mappings added: '
+                         f'{ {k: self.chainIDmap[k] for k in glycan_segment_parents if k in self.chainIDmap} }')
 
 class TransformList(BaseObjList[Transform]):
     """

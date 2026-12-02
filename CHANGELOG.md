@@ -71,6 +71,11 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   model.** The config named the id but no `source`, and `fetch` defaults to RCSB, so it failed at
   its first task. Accessions starting with A-N or Q-Z were also rejected, because only P and O
   were recognized. `new-system` and its `--inspect` now share one classifier.
+- **A biological assembly built from a subset of chains no longer builds the excluded
+  chains' glycans or loop patches.** Each transform's chain map listed every glycan, including
+  those whose protein chain it excludes, so those glycans were built without their protein. The
+  loop-gap list and peptide-bond `LINK` patches written for `ligate` also covered excluded
+  chains. No example builds a subset of a glycosylated or loop-modeled assembly.
 
 ### Documentation
 

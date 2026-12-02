@@ -451,6 +451,8 @@ class Molecule:
                             nreslist=[f'{r.resid.resid}' for r in S.residues[bpp.bounds[0]:bpp.bounds[1]+1]]
                             assert bpp.state=='RESOLVED'
                             for transform in ba.transforms:
+                                if not transform.includes(asymm_segname, S.chainID):
+                                    continue    # this image does not build that chain
                                 cm=transform.chainIDmap
                                 act_segID=cm.get(asymm_segname,asymm_segname)
                                 writer.addline(f'{act_segID} {reslist[0]} {reslist[-1]} {nreslist[0]}')
@@ -492,6 +494,8 @@ class Molecule:
                             rres=S.residues[nextb.bounds[0]]
                             rrres=S.residues[nextb.bounds[0]+1]
                             for transform in ba.transforms:
+                                if not transform.includes(asymm_segname, S.chainID):
+                                    continue    # as in write_gaps: no patches for an unbuilt chain
                                 cm=transform.chainIDmap
                                 act_segID=cm.get(asymm_segname,asymm_segname)
                                 ll=f'{act_segID}:{llres.resid.resid}'
