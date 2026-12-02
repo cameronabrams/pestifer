@@ -670,3 +670,26 @@ class TestResiduePlaceholderInclusionLogics(unittest.TestCase):
         ignored = m.apply_inclusion_logics(["chainID == 'Z'"])
         self.assertEqual(len(m), 0)
         self.assertEqual(ignored, 4)
+
+
+class TestCifResidueMap(unittest.TestCase):
+    """cif_residue_map writes the author insertion code, or nothing -- never a literal 'None'."""
+
+    @staticmethod
+    def _cif_atom(serial, chainID, resseq, auth_chain, auth_seq, icode):
+        return Atom(serial=serial, name='CA', altloc=' ', resname='ALA', chainID=chainID,
+                    resid=ResID(resseq), x=0.0, y=0.0, z=0.0, occ=1.0, beta=0.0, elem='C',
+                    charge=' ', segname=chainID, auth_asym_id=auth_chain, auth_seq_id=auth_seq, auth_comp_id='ALA',
+                    pdbx_pdb_ins_code=icode)
+
+    def test_cif_residue_map_values(self):
+        plain = Residue(self._cif_atom(1, 'A', 3, 'G', 33, None))
+        inserted = Residue(self._cif_atom(2, 'A', 4, 'G', 33, 'A'))
+        missing = Residue(ResiduePlaceholder(resname='GLY', resid=ResID(5), chainID='A', resolved=False,
+                                             segtype='protein', segname='A', auth_asym_id='G',
+                                             auth_comp_id='GLY', auth_seq_id=33, pdb_ins_code='B'))
+        pdb_sourced = Residue(Atom(serial=3, name='CA', altloc=' ', resname='ALA', chainID='B',
+                                   resid=ResID(1), x=0.0, y=0.0, z=0.0, occ=1.0, beta=0.0, elem='C', segname='B',
+                                   charge=' '))
+        cm = ResidueList([plain, inserted, missing, pdb_sourced]).cif_residue_map()
+        self.assertEqual(cm, {'A:3': 'G:33', 'A:4': 'G:33A', 'A:5': 'G:33B'})

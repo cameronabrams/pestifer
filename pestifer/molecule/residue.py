@@ -443,6 +443,7 @@ class Residue(ResiduePlaceholder):
                           'auth_asym_id': args[0].auth_asym_id,
                           'auth_comp_id': args[0].auth_comp_id,
                           'auth_seq_id': args[0].auth_seq_id,
+                          'pdb_ins_code': args[0].pdb_ins_code,
                           'atoms': AtomList(),
                           'resolved': False,
                           'recordname': 'UNSET'}
@@ -466,6 +467,7 @@ class Residue(ResiduePlaceholder):
                               auth_asym_id=getattr(a, 'auth_asym_id', None),
                               auth_comp_id=getattr(a, 'auth_comp_id', None),
                               auth_seq_id=getattr(a, 'auth_seq_id', None),
+                              pdb_ins_code=getattr(a, 'pdbx_pdb_ins_code', None),
                               resolved=True)
             input_dict['recordname'] = 'UNSET'
             return input_dict
@@ -1023,16 +1025,20 @@ class ResidueList(BaseObjList[Residue]):
 
     def cif_residue_map(self):
         """
-        Create a mapping of residues by chain ID and residue sequence number.
-        This method iterates through the residue list and creates a dictionary where the keys are chain IDs
-        and the values are dictionaries mapping residue sequence numbers to Namespace objects containing
-        the residue information.
+        Map each residue read from an mmCIF file from its label designation to its author one.
+
+        Returns
+        -------
+        dict[str, str]
+            Keys are ``<label chainID>:<label resid>`` and values are
+            ``<auth chainID>:<auth seq id><insertion code>``, with no insertion code written when
+            the residue has none.  Residues not read from mmCIF (no author chain) are omitted.
         """
         result = {}
         for r in self.data:
-            if hasattr(r, 'auth_asym_id'):  # this was constructed from atoms in a CIF file
+            if r.auth_asym_id is not None:  # this was constructed from an mmCIF file
                 key = f'{r.chainID}:{r.resid.resid}'
-                val = f'{r.auth_asym_id}:{r.auth_seq_id}{r.pdb_ins_code}'
+                val = f'{r.auth_asym_id}:{r.auth_seq_id}{r.pdb_ins_code or ""}'
                 result[key] = val
         return result
     
