@@ -182,8 +182,8 @@ class TestTheOverlapCriterion(unittest.TestCase):
     def test_the_deletions_are_reported(self):
         """The embed stage used to delete lipids and say nothing, so an over-removal was
         invisible until someone counted residues in the output PSF by hand."""
-        self.assertIn('deleted [array size _seen_membrane] lipid(s)', SRC)
-        self.assertIn('deleted [array size _seen_water] water(s)', SRC)
+        self.assertIn('deleted $_ndeleted lipid(s)', SRC)
+        self.assertIn('deleted $_ndeleted water(s)', SRC)
 
 
 class TestTheIndexMappingAssumptionIsRecorded(unittest.TestCase):

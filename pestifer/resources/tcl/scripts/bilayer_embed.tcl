@@ -90,27 +90,39 @@ for { set i 0 } { $i < [llength $argv] } { incr i } {
 
 # check for required arguments
 if { $psf == "" } {
-   puts "Error: -psf argument required"
-   exit
+   vmdcon -err "bilayer_embed: -psf argument required"
+   exit 1
 }
 if { $pdb == "" } {
-   puts "Error: -pdb argument required"
-   exit
+   vmdcon -err "bilayer_embed: -pdb argument required"
+   exit 1
 }
 if { $bilayer_pdb == "" } {
-   puts "Error: -bilayer_pdb argument required"
-   exit
+   vmdcon -err "bilayer_embed: -bilayer_pdb argument required"
+   exit 1
 }
 if { $bilayer_psf == "" } {
-   puts "Error: -bilayer_psf argument required"
-   exit
+   vmdcon -err "bilayer_embed: -bilayer_psf argument required"
+   exit 1
 }
 if { $bilayer_xsc == "" } {
-   puts "Error: -bilayer_xsc argument required"
-   exit
+   vmdcon -err "bilayer_embed: -bilayer_xsc argument required"
+   exit 1
 }
 
 set tmp_files [list]
+
+# Number of residues psfgen currently holds, over all segments.  psfgen's `delatom` reports a
+# residue it cannot find on stdout and returns SUCCESS (measured: `delatom FOO 12` prints
+# "no segment FOO" and `catch` returns 0), so the only way to know how many residues a
+# deletion loop removed is to count them before and after.
+proc _psfgen_nresidues {} {
+   set n 0
+   foreach seg [segment segids] {
+      incr n [llength [segment resids $seg]]
+   }
+   return $n
+}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -284,9 +296,9 @@ set box_max_z [expr $pro_max_z + $zdist]
 # The excess tracks TM+linker PERIMETER, not composition, which is the signature of a
 # contact test rather than an overlap test.
 #
-# 2.4 A between HEAVY atoms is a real overlap: C...C van der Waals contact is 3.4-4.0 A, so
-# nothing at 2.4 A is merely packed.  The constant is unchanged; what changed is which atoms
-# it is applied to.
+# The test now runs on heavy atoms only, through `overlapping_indices` (0.85 x the summed van
+# der Waals radii of each pair); see the header above that proc for why no flat distance --
+# 2.4 A on all atoms or on heavy atoms -- can serve.
 #
 # NOTE for the mapping below: `measure contacts` returns GLOBAL atom indices, not indices
 # into the selections it was given (verified against VMD on a real psf/pdb: a contact index
@@ -316,19 +328,28 @@ readpsf $bilayer_psf pdb $bilayer_pdb
 # (otherwise delatom is re-invoked per contacting atom -> "no residue ..." spam).
 set _mem_seg [$bilayer_sel get segname]
 set _mem_res [$bilayer_sel get resid]
-catch {
-   array unset _seen_membrane
-   array set _seen_membrane {}
-   foreach idx $bad_membrane_idx {
-      set seg [lindex $_mem_seg $idx]
-      set resid [lindex $_mem_res $idx]
-      if {![info exists _seen_membrane($seg,$resid)]} {
-         set _seen_membrane($seg,$resid) 1
-         delatom $seg $resid
-      }
+# No `catch` around this loop: it used to swallow any error here, leaving a partial deletion
+# behind a log line that still reported every intended one.  The count reported is the number
+# psfgen actually removed, and a shortfall exits before any output is written.  (`exit`, not
+# `error`: VMD plays a -e script command by command, so a top-level `error` prints and the
+# script carries on.)
+set _nres_before [_psfgen_nresidues]
+array unset _seen_membrane
+array set _seen_membrane {}
+foreach idx $bad_membrane_idx {
+   set seg [lindex $_mem_seg $idx]
+   set resid [lindex $_mem_res $idx]
+   if {![info exists _seen_membrane($seg,$resid)]} {
+      set _seen_membrane($seg,$resid) 1
+      delatom $seg $resid
    }
-} result
-vmdcon -info "bilayer_embed: deleted [array size _seen_membrane] lipid(s) overlapping the protein ([llength $bad_membrane_idx] contacting heavy atoms)"
+}
+set _ndeleted [expr {$_nres_before - [_psfgen_nresidues]}]
+if {$_ndeleted != [array size _seen_membrane]} {
+   vmdcon -err "bilayer_embed: asked psfgen to delete [array size _seen_membrane] overlapping lipid(s) but it removed $_ndeleted; see the psfgen messages above"
+   exit 1
+}
+vmdcon -info "bilayer_embed: deleted $_ndeleted lipid(s) overlapping the protein ([llength $bad_membrane_idx] contacting heavy atoms)"
 regenerate angles dihedrals
 
 writepsf cmap ${outbasename}_prefill.psf
@@ -528,7 +549,6 @@ mol new ${outbasename}_solvent_appended.psf
 mol addfile ${outbasename}_solvent_appended.pdb waitfor all
 set embedded_system [molinfo top get id]
 set all [atomselect $embedded_system "all"]
-$all moveby [list 0 0 [expr (-1*$box_min_z)]]
 set box_Lz [expr $box_max_z - $box_min_z]
 set segs_to_search [join $newsegids]
 set pro_sel [atomselect $embedded_system "not (segname $segs_to_search)"]
@@ -536,9 +556,9 @@ set water_sel [atomselect $embedded_system "segname $segs_to_search"]
 # Heavy-atom test here too, and for this one the all-atom version was worse still: a water
 # hydrogen bonded to the protein sits with H...O about 1.8-2.0 A, well inside 2.4 A, so the
 # all-atom test deleted the protein's entire first hydration shell and left vacuum for the
-# equilibration to close.  On heavy atoms, an H-bond (O...O ~2.8 A) is kept and a genuine
-# overlap is still removed.  Same constant, same reasoning, and changed with the lipid test
-# deliberately rather than left as the one surviving copy of the idea.
+# equilibration to close.  This site uses the same `overlapping_indices` criterion as the
+# lipid site (see the header above that proc), under which an O...O hydrogen bond at ~2.8 A
+# is kept and a genuine overlap is still removed.
 set pro_heavy_w [atomselect $embedded_system "not (segname $segs_to_search) and noh"]
 set water_heavy [atomselect $embedded_system "segname $segs_to_search and noh"]
 if {[$pro_heavy_w num] == 0 || [$water_heavy num] == 0} {
@@ -556,19 +576,23 @@ set bad_water_idx [overlapping_indices $embedded_system $water_heavy $embedded_s
 # deleted exactly once (see the membrane-deletion loop above).
 set _wat_seg [$all get segname]
 set _wat_res [$all get resid]
-catch {
-   array unset _seen_water
-   array set _seen_water {}
-   foreach idx $bad_water_idx {
-      set seg [lindex $_wat_seg $idx]
-      set resid [lindex $_wat_res $idx]
-      if {![info exists _seen_water($seg,$resid)]} {
-         set _seen_water($seg,$resid) 1
-         delatom $seg $resid
-      }
+set _nres_before [_psfgen_nresidues]
+array unset _seen_water
+array set _seen_water {}
+foreach idx $bad_water_idx {
+   set seg [lindex $_wat_seg $idx]
+   set resid [lindex $_wat_res $idx]
+   if {![info exists _seen_water($seg,$resid)]} {
+      set _seen_water($seg,$resid) 1
+      delatom $seg $resid
    }
-} result
-vmdcon -info "bilayer_embed: deleted [array size _seen_water] water(s) overlapping the protein ([llength $bad_water_idx] contacting heavy atoms)"
+}
+set _ndeleted [expr {$_nres_before - [_psfgen_nresidues]}]
+if {$_ndeleted != [array size _seen_water]} {
+   vmdcon -err "bilayer_embed: asked psfgen to delete [array size _seen_water] overlapping water(s)/ion(s) but it removed $_ndeleted; see the psfgen messages above"
+   exit 1
+}
+vmdcon -info "bilayer_embed: deleted $_ndeleted water(s) overlapping the protein ([llength $bad_water_idx] contacting heavy atoms)"
 regenerate angles dihedrals
 writepsf cmap ${outbasename}_filled.psf
 writepdb ${outbasename}_filled.pdb

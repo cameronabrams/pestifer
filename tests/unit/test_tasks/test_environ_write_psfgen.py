@@ -66,7 +66,7 @@ class TestWritePsfgenSegmentCount(unittest.TestCase):
             self.fail('VMD did not finish')
         self.assertIn('ENV-SEGIDS', out, f'VMD did not run the script:\n{out}\n{err}')
         tag = lambda t: next(l.split(':', 1)[1].strip() for l in out.splitlines() if l.startswith(t))
-        self.assertNotIn('ENV-ERROR', out, tag('ENV-ERROR') if 'ENV-ERROR' in out else '')
+        self.assertFalse('ENV-ERROR' in out, tag('ENV-ERROR') if 'ENV-ERROR' in out else '')
         return tag('ENV-RESULT'), tag('ENV-SEGIDS').split()
 
     def test_an_exact_multiple_makes_no_empty_segment(self):
