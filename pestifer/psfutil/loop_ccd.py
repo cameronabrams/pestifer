@@ -29,7 +29,7 @@ to guess which parts are "standard CCD":
 - **They generate many closures, but do not select among them.** At journal p. 969 they
   close one 12-residue loop 500 times from the same conformation, and 500 more from different
   starting conformations, to see how the resulting RMS values distribute. That is analysis of
-  the closure's behaviour, not a way to pick a winner.
+  the closure's behavior, not a way to pick a winner.
 - **Choosing the fewest-clash candidate is ours.** The paper is explicit that it does not do
   this -- journal p. 971: "The procedure as described here does not have any steric bump checks
   or internal energy evaluations of any kind, other than the Ramachandran probabilities."  So
@@ -49,7 +49,7 @@ closer -- so the pairing is the intended usage pattern rather than an improvisat
 """
 import numpy as np
 
-from ..util.coord import PDBSerialDecoder, rotate_points_about_axis
+from ..util.coord import PDBSerialDecoder, dihedral_degrees, rotate_points_about_axis
 
 
 def dihedral_deg(p1, p2, p3, p4):
@@ -59,15 +59,7 @@ def dihedral_deg(p1, p2, p3, p4):
     Sign follows the IUPAC / VMD ``measure dihed`` convention (verified against VMD), so
     values are directly comparable to standard Ramachandran phi/psi (e.g. alpha ~ -63/-43).
     """
-    b1 = np.asarray(p2, float) - np.asarray(p1, float)
-    b2 = np.asarray(p3, float) - np.asarray(p2, float)
-    b3 = np.asarray(p4, float) - np.asarray(p3, float)
-    n1 = np.cross(b1, b2)
-    n2 = np.cross(b2, b3)
-    m1 = np.cross(n1, b2 / np.linalg.norm(b2))
-    x = np.dot(n1, n2)
-    y = np.dot(m1, n2)
-    return float(np.degrees(np.arctan2(-y, x)))   # -y matches VMD's sign
+    return float(dihedral_degrees(p1, p2, p3, p4))
 
 
 def set_dihedral(coords, i, j, k, l, target_deg, moving_mask):

@@ -1,19 +1,18 @@
 #Author: Cameron F. Abrams, <cfa22@drexel.edu>
-""" 
-Defines the Ring class and the ring_check function for detection of pierced rings
+"""
+Defines the :class:`PSFRing` class, the :class:`RingChecker` class and the :func:`ring_check`
+function for detection of pierced rings
 """
 
 import logging
 import networkx as nx
 import numpy as np
-import time
 
 from scipy.spatial import cKDTree
 
 from functools import singledispatchmethod
 from itertools import pairwise
 
-from ..psfutil.psfbond import PSFBondList
 from ..psfutil.psfcontents import PSFContents
 from ..psfutil.psftopoelement import PSFTopoElementList,PSFTopoElement
 
@@ -161,7 +160,7 @@ class PSFRing(PSFTopoElement):
             return dict(pierced=False,reason='both atoms on same side of ring plane')
 
         # project all ring points into plane perpendicular to bond at bond midpoint
-        lbv,rbv=bond.radii[0],bond.radii[1]
+        lbv=bond.radii[0]
         projected_ring=np.array([p+np.dot(lbv,bond.COM-p)*lbv for p in self.P])
         pCOM=np.mean(projected_ring,axis=0)
         phi=np.array([np.arccos(lawofcos(p[0]-bond.COM,p[1]-bond.COM)) for p in pairwise(np.concatenate((projected_ring,[projected_ring[0]])))])

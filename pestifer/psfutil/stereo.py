@@ -34,7 +34,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..util.coord import coorddf_from_pdb
+from ..util.coord import coorddf_from_pdb, dihedral_degrees as _dihedral
 from .psfcontents import PSFContents
 
 logger = logging.getLogger(__name__)
@@ -72,16 +72,6 @@ class StereoDefect:
         if what is None:
             what = f'cis peptide bond to the preceding residue (omega {self.value:.0f} deg)'
         return f'{self.segname}:{self.resname}{self.resid} {what}'
-
-
-def _dihedral(p0, p1, p2, p3):
-    b0, b1, b2 = p0 - p1, p2 - p1, p3 - p2
-    b1 = b1 / np.linalg.norm(b1, axis=-1, keepdims=True)
-    v = b0 - np.sum(b0 * b1, axis=-1, keepdims=True) * b1
-    w = b2 - np.sum(b2 * b1, axis=-1, keepdims=True) * b1
-    x = np.sum(v * w, axis=-1)
-    y = np.sum(np.cross(b1, v) * w, axis=-1)
-    return np.degrees(np.arctan2(y, x))
 
 
 class StereoChecker:

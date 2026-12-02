@@ -6,7 +6,6 @@ psfgen log parsing utility
 
 import logging
 import os
-import re
 
 from .logparser import LogParser, get_single
 
@@ -31,37 +30,20 @@ class PsfgenLogParser(LogParser):
     """
     def __init__(self, basename='psfgen-logparser'):
         super().__init__()
-        self.line_idx = [0]  # byte offsets of lines
-        self.processed_line_idx = []
         self.metadata = {}
         self.basename = basename
 
     def update(self, bytes: str):
         """
-        Update the Psfgen log parser with new bytes of data. This method appends the new bytes to the byte collector and processes the lines in the log file.
-        
+        Update the Psfgen log parser with new bytes of data.  This method appends the new bytes to the byte collector and processes every line completed by them (see :meth:`process_complete_lines <pestifer.logparsers.logparser.LogParser.process_complete_lines>`).
+
         Parameters
         ----------
-        bytes : bytes
-            The bytes to update the log parser with. This can be a string or bytes object containing the log data.
+        bytes : str
+            The new log text; it need not begin or end on a line boundary.
         """
         super().update(bytes)
-        last_line_idx = self.line_idx[-1]
-        addl_line_idx = [m.start()+1+last_line_idx for m in re.finditer(os.linesep,self.byte_collector[last_line_idx:])]
-        scan_ldx = [last_line_idx]  # in case last line was incomplete in a previous pass
-        if len(addl_line_idx) > 1:
-            scan_ldx.extend(addl_line_idx)
-        for i, j in zip(scan_ldx[:-1], scan_ldx[1:]):
-            if i not in self.processed_line_idx:
-                line = self.byte_collector[i:j]
-                self.process_line(line)
-                self.processed_line_idx.append(i)
-        if len(addl_line_idx) > 1:
-            self.line_idx.extend(addl_line_idx)
-            last_line = self.byte_collector[addl_line_idx[-1]:]
-            if last_line.endswith(os.linesep):
-                self.process_line(last_line)
-                self.processed_line_idx.append(addl_line_idx[-1])
+        self.process_complete_lines()
 
     def process_line(self, line: str):
         """
@@ -124,18 +106,20 @@ class PsfgenLogParser(LogParser):
         line : str
             A line from the Psfgen log file that contains Psfgen-specific information to be processed. This can be a string or bytes object containing the log data.
         """
+        # the line still carries its newline (get_single needs it); test the ending without it
+        tail = line.rstrip()
         if line.startswith('total of'):
-            if line.endswith('atoms'):
+            if tail.endswith('atoms'):
                 self.metadata['number_of_atoms'] = int(get_single('total of', line))
-            elif line.endswith('bonds'):
+            elif tail.endswith('bonds'):
                 self.metadata['number_of_bonds'] = int(get_single('total of', line))
-            elif line.endswith('angles'):
+            elif tail.endswith('angles'):
                 self.metadata['number_of_angles'] = int(get_single('total of', line))
-            elif line.endswith('dihedrals'):
+            elif tail.endswith('dihedrals'):
                 self.metadata['number_of_dihedrals'] = int(get_single('total of', line))
-            elif line.endswith('impropers'):
+            elif tail.endswith('impropers'):
                 self.metadata['number_of_impropers'] = int(get_single('total of', line))
-            elif line.endswith('cross-terms'):
+            elif tail.endswith('cross-terms'):
                 self.metadata['number_of_cross_terms'] = int(get_single('total of', line))
-            elif line.endswith('explicit exclusions'):
+            elif tail.endswith('explicit exclusions'):
                 self.metadata['number_of_exclusions'] = int(get_single('total of', line))

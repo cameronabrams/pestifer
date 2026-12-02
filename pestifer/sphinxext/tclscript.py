@@ -19,7 +19,7 @@ class TclScriptDirective(Directive):
     def run(self):
         script_path = os.path.normpath(self.arguments[0])
 
-        # Repo root: two levels up from this file (docs/source/)
+        # Repo root: two levels up from this file (pestifer/sphinxext/)
         repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
         full_path = os.path.normpath(os.path.join(repo_root, script_path))
 

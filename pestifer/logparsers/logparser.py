@@ -4,6 +4,7 @@ Defines the :class:`LogParser` class and its subclasses for parsing log files fr
 """
 from __future__ import annotations
 import logging
+import os
 import time
 
 from pathlib import Path
@@ -153,6 +154,8 @@ class LogParser(ByteCollector):
         super().__init__()
         self.progress = 0.0
         self.progress_bar = None
+        self._parsed_upto = 0          # byte offset of the first line not yet processed
+        self.processed_line_idx = []   # byte offsets of the lines processed, in order
 
     def static(self, filename: str):
         """
@@ -169,6 +172,37 @@ class LogParser(ByteCollector):
         """
         self.write(bytes)
         # logger.debug(f'Updating {self.__class__.__name__} with {len(bytes)} bytes -> {len(self.byte_collector)} bytes collected')
+
+    def process_line(self, line: str):
+        """
+        Process one complete line, newline included.  Subclasses that parse line by line
+        override this; returning ``-1`` stops processing at that line.
+        """
+        return 0
+
+    def process_complete_lines(self):
+        """
+        Process every complete line collected since the last call, exactly once and in order.
+
+        A line is complete once its newline has arrived, so a line split across two
+        :meth:`update` calls is processed when its second part arrives, and a line delivered
+        alone (as :meth:`Command.run <pestifer.core.command.Command.run>` and :meth:`follow`
+        deliver them, one ``readline()`` at a time) is processed immediately.  Text after the
+        last newline is kept for the next call.  If :meth:`process_line` returns ``-1``,
+        processing stops at that line, and every later call stops there again.
+        """
+        text = self.byte_collector
+        start = self._parsed_upto
+        while True:
+            eol = text.find(os.linesep, start)
+            if eol == -1:
+                break
+            end = eol + len(os.linesep)
+            if self.process_line(text[start:end]) == -1:
+                return
+            self.processed_line_idx.append(start)
+            start = end
+            self._parsed_upto = start
 
     def dump(self, basename: str = 'logparser'):
         """
@@ -252,7 +286,7 @@ class LogParser(ByteCollector):
                 self.update(line)
                 self.update_progress_bar()
                 if self.success():
-                    logger.debug(f'Follow succeeded after {self.ntimeout} intervals')
+                    logger.debug('Follow succeeded')
                     break
 
 class VMDLogParser(LogParser):

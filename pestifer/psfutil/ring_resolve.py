@@ -25,14 +25,13 @@ import numpy as np
 from .psfring import ring_check, RingChecker
 from ..util.coord import rotate_points_about_axis, pdb_replace_coords
 from ..util.util import cell_from_xsc
+# HARD_OVERLAP: heavy-atom separation (A) a rotation may not CREATE.  Tied to the pre-flight
+# steric gate's threshold: a pose inside it is refused before dynamics anyway, so accepting it
+# only moves the failure later and loses the chance to try another hinge.  See
+# `pestifer.util.contact_gate` for the measurements behind the number.
 from ..util.contact_gate import DEFAULT_MIN_CONTACT as HARD_OVERLAP
 
 logger = logging.getLogger(__name__)
-
-#: Heavy-atom separation (A) a rotation may not CREATE.  Tied to the pre-flight steric
-#: gate's threshold: a pose inside it is refused before dynamics anyway, so accepting it
-#: only moves the failure later and loses the chance to try another hinge.  See
-#: `pestifer.util.contact_gate` for the measurements behind the number.
 
 # pendant rotations tried, in order, to pull a glycan piercing bond out of a rigid ring
 _PENDANT_DEGREES = [60, 120, 180, 240, 300, 90, 270]
@@ -166,8 +165,7 @@ def try_sterol_spin(checker: RingChecker, working_pdb: str, base: np.ndarray, bo
 
     The axis is the molecule's first principal axis -- for a sterol, the ring plate plus its
     iso-octyl tail -- taken through its centroid, so the rotation preserves the molecule's
-    position and its membrane-normal alignment and only turns it in place. That matters: a sterol
-    displaced laterally would trade one piercing for a clash.
+    position and its membrane-normal alignment and only turns it in place.
 
     Honest about what this can and cannot do: a fused ring system is roughly coaxial with its own
     long axis, so spinning it moves the ring ATOMS much more than it moves the HOLE. It clears a

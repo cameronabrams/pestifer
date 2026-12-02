@@ -9,7 +9,6 @@ These are descendants of the :class:`PSFTopoElement <.psftopoelement.PSFTopoElem
 from functools import singledispatchmethod
 
 from .psftopoelement import PSFTopoElement, PSFTopoElementList, LineList
-from .psfbond import PSFBond
 
 class PSFAngle(PSFTopoElement):
     """
@@ -51,5 +50,5 @@ class PSFAngleList(PSFTopoElementList):
             else:
                 for l,m,r in zip(tokens[:-2:3],tokens[1:-1:3],tokens[2::3]):
                     if include_serials[l-1] and include_serials[m-1] and include_serials[r-1]:
-                        B.append(PSFBond([l,m,r]))
+                        B.append(PSFAngle([l,m,r]))
         super().__init__(B)

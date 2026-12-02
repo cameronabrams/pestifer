@@ -58,6 +58,10 @@ class Linkcell:
             - ``R``: The wrapped coordinates of the point.
             - ``box_lengths``: An array indicating how many times the point was wrapped in each dimension.
         """
+        if not np.all(np.isfinite(ri)):
+            # a NaN or infinite coordinate cannot be wrapped (an infinite one would never leave
+            # the loops below); this used to call exit(-1), killing pestifer with only a DEBUG line
+            raise ValueError(f'non-finite coordinate {ri} in Linkcell.wrap_point')
         R = ri.copy()
         box_lengths = np.array([0, 0, 0], dtype=int)
         for i in range(3):
@@ -67,9 +71,6 @@ class Linkcell:
             while R[i] >= self.upper_right_corner[i]:
                 R[i] -= self.sidelengths[i]
                 box_lengths[i] -= 1
-        if not np.all(R == R):
-            logger.debug(f'{ri} {self.sidelengths} -> {R}')
-            exit(-1)
         return R, box_lengths
 
     def cellndx_of_point(self, R: np.ndarray):
@@ -158,4 +159,7 @@ class Linkcell:
         d = np.array([-1, 0, 1])
         searchlist = [self.ldx_of_cellndx(np.mod(C + p, nc)) for p in product(d, d, d)]
         assert i in searchlist
-        return searchlist
+        # with fewer than 3 cells along a dimension, -1 and +1 wrap to the same cell (and with
+        # 1, all 27 offsets coincide); each cell must be searched once, or every pair in it is
+        # reported more than once
+        return list(dict.fromkeys(searchlist))

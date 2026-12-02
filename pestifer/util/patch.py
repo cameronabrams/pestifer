@@ -70,13 +70,16 @@ def apply_unified_diff(content: str, patch_text: str, *, reverse: bool=False) ->
     hunks = _parse_unified_hunks(patch_text)
 
     for (old_start, old_count, new_start, new_count, hunk_lines) in hunks:
-        # Unified diffs use 1-based line numbers for the OLD file
-        target_idx = old_start - 1
+        # Unified diffs use 1-based line numbers.  The file being patched is the OLD file going
+        # forward and the NEW file in reverse, so a hunk is anchored on that side's start.  A
+        # side with count 0 (a pure insertion) names the line AFTER which the text goes.
+        start, count = (new_start, new_count) if reverse else (old_start, old_count)
+        target_idx = start if count == 0 else start - 1
 
         # Copy through all unchanged lines before this hunk
         if target_idx < src_idx:
             raise PatchApplyError(
-                f"Hunk starting at old line {old_start} overlaps earlier edits."
+                f"Hunk starting at line {start} overlaps earlier edits."
             )
         out_lines.extend(src_lines[src_idx:target_idx])
         src_idx = target_idx
@@ -124,8 +127,7 @@ def apply_unified_diff(content: str, patch_text: str, *, reverse: bool=False) ->
                 # Addition: copy to output, do not consume input
                 out_lines.append(text)
 
-            elif tag in ('@', '-', '+'):
-                # Should have been handled; included for completeness
+            elif tag == '@':
                 raise PatchApplyError(f"Unexpected hunk line: {line!r}")
 
             else:

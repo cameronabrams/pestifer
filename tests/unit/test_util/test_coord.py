@@ -242,3 +242,48 @@ class TestStandardizePdbColumns(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestMeasureDihedral(unittest.TestCase):
+    """``measure_dihedral`` must agree with VMD's ``measure dihed``, the IUPAC convention CHARMM
+    internal coordinates use.  It returned the opposite sign, pi for a cis quartet, 0 for a
+    90-degree one, and raised on integer coordinates."""
+
+    @staticmethod
+    def _atoms(points):
+        from types import SimpleNamespace as NS
+        return [NS(x=p[0], y=p[1], z=p[2]) for p in points]
+
+    @staticmethod
+    def _quartet(phi_deg):
+        """p0..p3 with dihedral phi_deg (IUPAC): p1->p2 along +z, p0 on +x, p3 rotated by phi
+        clockwise when viewed down p1->p2."""
+        t = np.radians(phi_deg)
+        return [(1.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 1.5),
+                (np.cos(t), np.sin(t), 1.5)]
+
+    def test_values_measured_by_vmd(self):
+        from pestifer.util.coord import measure_dihedral
+        # both quartets measured with VMD 2.0.0 `measure dihed` (2026-12-02): 90.0 and -156.80
+        P = [(1, 0, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1), (0.3, 1, 1.7)]
+        self.assertAlmostEqual(np.degrees(measure_dihedral(*self._atoms(P[:4]))), 90.0, places=3)
+        self.assertAlmostEqual(np.degrees(measure_dihedral(*self._atoms(P[1:]))), -156.8014, places=3)
+
+    def test_special_angles(self):
+        from pestifer.util.coord import measure_dihedral
+        for phi in (0.0, 0.1, 1.0, 90.0, -90.0, 179.9, -179.9, 60.0, -60.0):
+            with self.subTest(phi=phi):
+                got = np.degrees(measure_dihedral(*self._atoms(self._quartet(phi))))
+                self.assertAlmostEqual(got, phi, places=6)
+        got = np.degrees(measure_dihedral(*self._atoms(self._quartet(180.0))))
+        self.assertAlmostEqual(abs(got), 180.0, places=6)
+
+    def test_agrees_with_the_other_dihedral_routines(self):
+        from pestifer.util.coord import measure_dihedral, dihedral_degrees
+        from pestifer.psfutil.loop_ccd import dihedral_deg
+        rng = np.random.default_rng(7)
+        for _ in range(50):
+            P = rng.normal(size=(4, 3)) * 3
+            d = dihedral_deg(*P)
+            self.assertAlmostEqual(np.degrees(measure_dihedral(*self._atoms(P))), d, places=6)
+            self.assertAlmostEqual(float(dihedral_degrees(*P)), d, places=6)

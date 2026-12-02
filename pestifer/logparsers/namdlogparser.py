@@ -6,9 +6,7 @@ NAMD log parsing utility
 
 import logging
 import os
-import re 
 
-import numpy as np
 import pandas as pd
 
 from pathlib import Path
@@ -27,8 +25,8 @@ class NAMDxstParser(LogParser):
 
     Parameters
     ----------
-    filename : str
-        The path to the NAMD xst file to parse.
+    basename : str
+        The basename of the NAMD xst file to parse; the file read is ``<basename>.xst``.
     """
     def __init__(self, basename: str = 'namd-xstparser'):
         self.basename = basename
@@ -39,7 +37,8 @@ class NAMDxstParser(LogParser):
     @classmethod
     def from_file(cls, basename: str = 'namd-xstparser'):
         """
-        Generate a NAMDxst instance from an existing NAMD xst file.
+        Generate a NAMDxstParser instance from an existing NAMD xst file, ``<basename>.xst``.
+        Returns None if that file does not exist.
         """
         logger.debug(f'Creating {cls.__name__} from {basename}')
         instance = cls(basename)
@@ -120,8 +119,6 @@ class NAMDLogParser(LogParser):
 
     def __init__(self, basename='namd-logparser'):
         super().__init__()
-        self.line_idx = [0]  # byte offsets of lines
-        self.processed_line_idx = []
         self.time_series_data = {}
         self.metadata = {}
         self.dataframes = {}
@@ -142,17 +139,19 @@ class NAMDLogParser(LogParser):
     @classmethod
     def from_file(cls, filename: Path | str, passfilter: list[str] = []):
         """
-        Create a NAMDLog instance from an existing NAMD log file.
-        
+        Create a NAMDLogParser instance from an existing NAMD log file.
+
         Parameters
         ----------
         filename : str
             The path to the NAMD log file to read.
-        
+        passfilter : list
+            If given, only lines containing at least one of these strings are processed.
+
         Returns
         -------
-        NAMDLog
-            An instance of NAMDLog with the data from the specified file.
+        NAMDLogParser
+            An instance of NAMDLogParser with the data from the specified file.
         """
         logger.debug(f'Creating {cls.__name__} from {filename}')
         instance = cls()
@@ -164,13 +163,13 @@ class NAMDLogParser(LogParser):
 
     def static(self, filename: Path | str, passfilter: list[str] = []):
         """
-        Initialize the NAMDLog from an existing, static file.
-        
+        Initialize the NAMDLogParser from an existing, static file.
+
         Parameters
         ----------
         filename : str
             The path to the NAMD log file to read.
-        filter : list
+        passfilter : list
             A list of strings to filter the lines in the log file. Only lines containing these strings will be processed.
         """
         logger.debug(f'Initiating {self.__class__.__name__} from {filename}')
@@ -356,16 +355,11 @@ class NAMDLogParser(LogParser):
             tokens[i] = float(tokens[i])
         this_col = tokens[1:]
         pressure_series = {'TS': TS}
-        # depth_series = {'TS': TS}
         pressure_series.update({k: v for k, v in zip([f"{'xyz'[i % 3]}_{(i//3)}" for i in range(len(this_col))], this_col)})
-        # depth_series.update(   {k: v for k, v in zip(range(len(this_col)//3), [(i+0.5)*slab_thickness for i in range(len(this_col)//3)])})
         if 'number_of_pressure_slabs' not in self.metadata:
             self.metadata['number_of_pressure_slabs'] = len(this_col)
         if 'pressureprofile' not in self.time_series_data:
             self.time_series_data['pressureprofile'] = []
-        # if 'depthprofile' not in self.time_series_data:
-        #     self.time_series_data['depthprofile'] = []
-        # self.time_series_data['depthprofile'].append(depth_series)
         self.time_series_data['pressureprofile'].append(pressure_series)
 
     def process_wallclock_line(self, line: str):
@@ -478,7 +472,7 @@ class NAMDLogParser(LogParser):
             if not tokens[0].replace('.', '', 1).isdigit():
                 logger.debug(f'process_timing_line: {line} first token is not a digit: {tokens[0]}')
                 return
-            ns_per_day = float(tokens[0])  # orphaned
+            ns_per_day = float(tokens[0])
         #     process element[4] "0.0621481 hours remaining"
             tokens = [x.strip() for x in elements[4].replace('hours remaining', '').split()]  # [0.0621481]
             if len(tokens) != 1:
@@ -518,7 +512,7 @@ class NAMDLogParser(LogParser):
             memory_in_use = float(tokens[0])
         if not 'timing' in self.time_series_data:
             self.time_series_data['timing'] = []
-        self.time_series_data['timing'].append({
+        record = {
             'steps': TS,
             'cpu_time': cpu_time,
             'cpu_per_step': cpu_per_step,
@@ -526,7 +520,10 @@ class NAMDLogParser(LogParser):
             'wall_per_step': wall_per_step,
             'hours_remaining': hours_remaining,
             'memory_in_use': memory_in_use,
-        })
+        }
+        if hasnsperday:
+            record['ns_per_day'] = ns_per_day
+        self.time_series_data['timing'].append(record)
 
     def process_line(self, line: str):
         """
@@ -560,32 +557,15 @@ class NAMDLogParser(LogParser):
 
     def update(self, bytes: str):
         """
-        Update the NAMD log parser with new bytes of data. This method appends the new bytes to the byte collector and processes the lines in the log file. It identifies the end of each line and processes each line based on its content.  This is best used on a log file that is being written to, such as a live NAMD simulation log file.  For static files, use the :meth:`static <pestifer.logparsers.namdlogparser.NAMDLog.static>` method instead.
+        Update the NAMD log parser with new bytes of data.  This method appends the new bytes to the byte collector and processes every line completed by them (see :meth:`process_complete_lines <pestifer.logparsers.logparser.LogParser.process_complete_lines>`).  This is best used on a log file that is being written to, such as a live NAMD simulation log file.  For static files, use the :meth:`static <pestifer.logparsers.namdlogparser.NAMDLogParser.static>` method instead.
 
         Parameters
         ----------
-        bytes : bytes
-            The bytes to update the log parser with. This can be a string or bytes object containing the log data.
+        bytes : str
+            The new log text; it need not begin or end on a line boundary.
         """
         super().update(bytes) # this just appends the bytes to the byte_collector
-        last_line_idx = self.line_idx[-1] # recall byte index of last line processed
-        addl_line_idx = [m.start()+1+last_line_idx for m in re.finditer(os.linesep,self.byte_collector[last_line_idx:])]
-        scan_ldx = [last_line_idx] # in case last line was incomplete in a previous pass
-        if len(addl_line_idx) > 1:
-            scan_ldx.extend(addl_line_idx)
-        for i, j in zip(scan_ldx[:-1], scan_ldx[1:]):
-            if i not in self.processed_line_idx:
-                line = self.byte_collector[i:j]
-                result = self.process_line(line)
-                if result == -1:  # bail out key found, stop processing
-                    return
-                self.processed_line_idx.append(i)
-        if len(addl_line_idx) > 1:
-            self.line_idx.extend(addl_line_idx)
-            last_line = self.byte_collector[addl_line_idx[-1]:]
-            if last_line.endswith(os.linesep):
-                self.process_line(last_line)
-                self.processed_line_idx.append(addl_line_idx[-1])
+        self.process_complete_lines()
 
     def measure_progress(self):
         """
@@ -646,12 +626,6 @@ class NAMDLogParser(LogParser):
                 self.dataframes['energy']['DENSITY'] = (
                     AMU_PER_A3_TO_G_PER_CC * self.metadata['total_mass'] / self.dataframes['energy']['VOLUME'])
             self.dataframes['energy']['dt_fs'] = self.metadata.get('timestep', 1.0)
-        # convert the integer slab index column headings in the pressure profile dataframe to floating point z-coordinates using metadata['slab_thickness']
-        # if 'pressureprofile' in self.dataframes:
-        #     if 'number_of_pressure_slabs' in self.metadata and 'slab_thickness' in self.metadata:
-        #         slab_thickness = self.metadata['slab_thickness']
-        #         number_of_pressure_slabs = self.metadata['number_of_pressure_slabs']
-        #         z_coords = [(i + 0.5) * slab_thickness for i in range(number_of_pressure_slabs)]
         # If we did not find the first time step, infer it from the energy log
         if 'first_timestep' not in self.metadata:
             if 'energy' in self.dataframes:

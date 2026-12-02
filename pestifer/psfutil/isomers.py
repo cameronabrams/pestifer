@@ -39,6 +39,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..util.bondrules import element_of_mass, is_multiple_bond
+from ..util.coord import dihedral_degrees as _dihedral
 
 logger = logging.getLogger(__name__)
 
@@ -118,14 +119,6 @@ def _read_psf(psf):
         vals.extend(int(x) - 1 for x in lines[k].split())
         k += 1
     return atoms, np.array(vals, dtype=int).reshape(-1, 2) if nb else np.zeros((0, 2), dtype=int)
-
-
-def _dihedral(p0, p1, p2, p3):
-    b0, b1, b2 = p0 - p1, p2 - p1, p3 - p2
-    b1 = b1 / np.linalg.norm(b1, axis=-1, keepdims=True)
-    v = b0 - np.sum(b0 * b1, axis=-1, keepdims=True) * b1
-    w = b2 - np.sum(b2 * b1, axis=-1, keepdims=True) * b1
-    return np.degrees(np.arctan2(np.sum(np.cross(b1, v) * w, axis=-1), np.sum(v * w, axis=-1)))
 
 
 class DoubleBondChecker:

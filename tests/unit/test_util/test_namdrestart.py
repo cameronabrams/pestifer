@@ -38,10 +38,13 @@ run 1000
 """
 
 
-def _log(*, output='run00', running_for=1000, restarts=(100, 200), finished=True):
+def _log(*, output='run00', running_for=1000, restarts=(100, 200), finished=True,
+         first_timestep=None):
     """A NAMD log carrying exactly the fields the restart logic reads."""
-    lines = [f'Info: OUTPUT FILENAME        {output}',
-             f'TCL: Running for {running_for} steps']
+    lines = [f'Info: OUTPUT FILENAME        {output}']
+    if first_timestep is not None:
+        lines.append(f'Info: FIRST TIMESTEP            {first_timestep}')
+    lines.append(f'TCL: Running for {running_for} steps')
     lines += [f'WRITING COORDINATES TO RESTART FILE AT STEP {t}' for t in restarts]
     if finished:
         lines.append('WallClock: 40.19  CPUTime: 38.63  Memory: 15.17 MB')
@@ -235,6 +238,100 @@ class TestMakeRestart(_Sandbox):
             with self.assertRaises(FileNotFoundError):
                 make_namd_restart_subcommand(self.args())
         self.assertIn('No output filename', ''.join(cm.output))
+
+
+class TestRestartOfARestart(_Sandbox):
+    """``TCL: Running for N`` counts from the run's own first timestep; the restart step is
+    absolute.  Subtracting one from the other was right only for a run that began at step 0, so
+    restarting a crashed restart wrote a run that was too short, or negative."""
+
+    def test_remaining_steps_count_from_the_runs_first_timestep(self):
+        # run01 resumed at 6000 for 4000 steps and died after writing a restart at 8000
+        self.write('run00.namd', CONFIG)
+        self.write('run00.log', _log(first_timestep=6000, running_for=4000,
+                                     restarts=(7000, 8000), finished=False))
+        self.checkpoints('run00.restart')
+        make_namd_restart_subcommand(self.args())
+        out = NAMDConfig('run01.namd')
+        cmd = {l['commandname']: l['commandargs'] for l in out.lines if l['ltype'] == 'command'}
+        self.assertEqual(cmd['firsttimestep'], ['8000'])
+        self.assertEqual(cmd['run'], ['2000'], '4000 requested - (8000 - 6000) done = 2000')
+
+
+class TestRestartDropsTemperature(_Sandbox):
+
+    def test_temperature_command_is_removed_once_binvelocities_is_set(self):
+        """NAMD refuses ``temperature`` together with ``binvelocities``; the variable stays."""
+        self.write('run00.namd', CONFIG)            # carries `temperature $temperature`
+        self.write('run00.log', _log(finished=False))
+        self.checkpoints('run00.restart')
+        make_namd_restart_subcommand(self.args())
+        out = NAMDConfig('run01.namd')
+        names = [l['commandname'] for l in out.lines if l['ltype'] == 'command']
+        self.assertIn('binvelocities', names)
+        self.assertNotIn('temperature', names)
+        self.assertEqual(out.varsdefined['temperature'], '310')
+
+
+class TestRestartOfAFirstRun(_Sandbox):
+    """A first run started from PDB coordinates has a ``temperature`` and none of the checkpoint
+    commands.  ``replace_command`` indexed ``[0]`` into an empty match and raised IndexError, and
+    nothing removed ``temperature``, which NAMD refuses alongside ``binvelocities``."""
+
+    FIRST_RUN = ('structure my.psf\n'
+                 'coordinates my.pdb\n'
+                 'temperature 310\n'
+                 'outputname run00\n'
+                 'run 1000\n')
+
+    def test_missing_checkpoint_commands_are_inserted_before_run(self):
+        self.write('run00.namd', self.FIRST_RUN)
+        self.write('run00.log', _log(finished=False))
+        self.checkpoints('run00.restart')
+        make_namd_restart_subcommand(self.args())
+        out = NAMDConfig('run01.namd')
+        names = [l['commandname'] for l in out.lines if l['ltype'] == 'command']
+        cmd = {l['commandname']: l['commandargs'] for l in out.lines if l['ltype'] == 'command'}
+        self.assertEqual(cmd['bincoordinates'], ['run00.restart.coor'])
+        self.assertEqual(cmd['binvelocities'], ['run00.restart.vel'])
+        self.assertEqual(cmd['extendedsystem'], ['run00.restart.xsc'])
+        self.assertEqual(cmd['firsttimestep'], ['200'])
+        self.assertEqual(names[-1], 'run', 'startup parameters must precede run')
+        self.assertNotIn('temperature', names)
+
+    def test_replace_command_inserts_an_absent_command(self):
+        c = NAMDConfig(self.write('c.namd', self.FIRST_RUN))
+        c.replace_command('firsttimestep', ['500'])
+        names = [l['commandname'] for l in c.lines if l['ltype'] == 'command']
+        self.assertEqual(names.index('firsttimestep'), names.index('run') - 1)
+
+
+class TestConfigRoundTrip(_Sandbox):
+    """``NAMDConfig`` must read every line a NAMD config can have and write it back."""
+
+    TEXT = ('############ header ############\n'
+            'structure my.psf\n'
+            '   \n'
+            'if {1} {\n'
+            '  run 10\n'
+            '}\n'
+            'puts $\n')
+
+    def test_whitespace_only_line_and_bare_dollar_parse(self):
+        c = NAMDConfig(self.write('c.namd', self.TEXT))
+        self.assertEqual(c.lines[2]['ltype'], 'blank')
+
+    def test_blank_banner_and_argumentless_lines_are_written_back(self):
+        # an empty (not whitespace-only) line and no bare $, so this parses on any version
+        text = self.TEXT.replace('   \n', '\n').replace('puts $\n', '')
+        c = NAMDConfig(self.write('c.namd', text))
+        c.write('out.namd')
+        lines = open('out.namd').read().split('\n')
+        self.assertIn('############ header ############', lines)
+        self.assertIn('}', lines)
+        self.assertNotIn('} []', lines)
+        i = lines.index('structure my.psf')
+        self.assertEqual(lines[i + 1], '', 'the blank line was dropped')
 
 
 class TestVariableBasedConfigs(_Sandbox):

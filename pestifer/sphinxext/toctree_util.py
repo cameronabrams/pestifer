@@ -12,9 +12,10 @@ def detect_common_prefix(entries):
     """
     Detects the common prefix in a list of entries.
     If all entries share a common prefix, returns that prefix with a trailing separator.
-    If no common prefix exists, returns None.
+    If no common prefix exists, returns None.  Toctree entries are document names, which
+    reStructuredText separates with '/' on every platform.
     """
-    split_entries = [e.split(os.sep) for e in entries if os.sep in e]
+    split_entries = [e.split('/') for e in entries if '/' in e]
     # logger.debug(f'split_entries: {split_entries}')
     if not split_entries:
         return None
@@ -23,8 +24,8 @@ def detect_common_prefix(entries):
     # logger.debug(f'first_parts {[parts[0] for parts in split_entries]}')
     # logger.debug(f'logic {all(parts[0] == first_dir for parts in split_entries)}')
     if all(parts[0] == first_dir for parts in split_entries):
-        # logger.debug(f'returning {first_dir + os.sep}')
-        return first_dir + os.sep
+        # logger.debug(f'returning {first_dir}/')
+        return first_dir + '/'
     return None
 
 def read_rst_file(filepath):
@@ -191,7 +192,7 @@ def modify_entries(entries, action, target: str = None, new_entry=None, common_p
     prefix = detect_common_prefix(entries)
     # logger.debug(f'common_prefix: {prefix}')
     if not prefix and common_prefix is not None:
-        prefix = common_prefix+os.sep
+        prefix = common_prefix + '/'
     def apply_prefix(e):
         if not prefix:
             return e
@@ -227,8 +228,9 @@ def modify_toctree(filepath, action, target=None, new_entry=None, common_prefix=
         The entry to modify (delete, update, or append before/after). Required for "delete", "append", and "update" actions.
     new_entry : str, optional
         The new entry to add or append. Required for "append" and "update" actions.
-    index : int, optional
-        The 1-based index at which to append the new entry or update an existing entry. Required for "append" and "update" actions.
+    common_prefix : str, optional
+        A directory prefix to apply to ``target`` and ``new_entry`` when the existing entries
+        do not already share one.
 
     """
     lines = read_rst_file(filepath)

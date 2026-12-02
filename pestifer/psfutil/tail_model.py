@@ -102,7 +102,7 @@ def _refine_tail(shaped, prob, order, tail_resids, junction_rows, target, env, r
 
     cur = np.array(shaped, dtype=float)
     cur_s, cur_rep, cur_placed = evaluate(cur)
-    best, best_s, best_rep, best_placed = np.array(cur), cur_s, cur_rep, cur_placed
+    best_s, best_rep, best_placed = cur_s, cur_rep, cur_placed
     if best_s == 0:
         return best_placed, best_rep
     early = max(1, nb // 3)                       # leading third = longest levers
