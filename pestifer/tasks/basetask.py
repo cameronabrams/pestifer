@@ -681,9 +681,12 @@ class VMDTask(BaseTask, ABC):
     It includes methods for converting coordinate files to PDB files, converting PDB files to coordinate files, and creating constraint PDB files. The VMDTask class is intended to be subclassed.
     """
 
-    def coor_to_pdb(self, coorfilename: str, psffilename: str, reference_pdb: str = None) -> str:
+    def coor_to_pdb(self, coorfilename: str, psffilename: str, reference_pdb: str = None,
+                    out: str = None) -> str:
         """
-        Converts a namdbin coordinate file to a PDB file using catdcd.
+        Converts a namdbin coordinate file to a PDB file using catdcd, written to ``out``
+        (default ``{basename}.pdb``); returns the name written.  A caller converting more than one
+        file under the same basename must pass a distinct ``out`` for each.
 
         A PSF carries no chain column, so catdcd re-derives every atom's chainID from its
         segid (leading character) on each regeneration -- collapsing any chain assignment
@@ -694,17 +697,18 @@ class VMDTask(BaseTask, ABC):
         """
         if not Path(coorfilename).exists():
             raise PestiferBuildError(f'Coordinate file {coorfilename} not found')
-        c = Command(f'catdcd -o {self.basename}.pdb -otype pdb -s {psffilename} -stype psf -namdbin {coorfilename}')
+        out = out or f'{self.basename}.pdb'
+        c = Command(f'catdcd -o {out} -otype pdb -s {psffilename} -stype psf -namdbin {coorfilename}')
         c.run()
-        with open(f'{self.basename}.pdb', 'r') as f:
+        with open(out, 'r') as f:
             pdb_lines = f.readlines()
-        with open(f'{self.basename}.pdb', 'w') as f:
+        with open(out, 'w') as f:
             for line in pdb_lines:
                 if not line.startswith('REMARK') and not line.startswith('CRYST'):
                     f.write(line)
         if reference_pdb and Path(reference_pdb).exists():
-            restore_chain_ids_from_reference(f'{self.basename}.pdb', reference_pdb)
-        return f'{self.basename}.pdb'
+            restore_chain_ids_from_reference(out, reference_pdb)
+        return out
 
     def pdb_to_coor(self, pdbfilename: str) -> str:
         """

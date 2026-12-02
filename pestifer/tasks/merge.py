@@ -110,8 +110,10 @@ class MergeTask(PsfgenTask):
             if not pdb and not coor:
                 raise PestiferBuildError(f'systems[{i}]: either pdb or coor must be specified')
             if coor and not pdb:
-                # Convert binary NAMD coordinate file to PDB so VMD can read it
-                pdb = self.coor_to_pdb(coor, psf)
+                # Convert binary NAMD coordinate file to PDB so VMD can read it -- one file per
+                # system: the basename is shared, so the default name would let a second
+                # coor-only system overwrite the first one's PDB
+                pdb = self.coor_to_pdb(coor, psf, out=f'{self.basename}-sys{i}.pdb')
             if not os.path.exists(psf):
                 raise PestiferBuildError(f'systems[{i}]: psf file not found: {psf}')
             if not os.path.exists(pdb):
