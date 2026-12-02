@@ -1,11 +1,9 @@
 # Author: Cameron F. Abrams, <cfa22@drexel.edu>
 """
-A "state interval" is a representation of a run of frames within a finitely resolved 
-trajectory, all of which are in the same state.  Each trajectory frame is represented
-as a counting integer index, and the state interval is defined by a pair of indices
-that represent the start and end of the interval.  The state is a string that describes
-the state of the system over that interval, such as "RESOLVED" or "MISSING".  The
-state interval can also include additional metadata such as a build flag, selection 
+A "state interval" is a run of consecutive residues of a segment that are all in the same
+state.  Each residue is represented by its integer index in the segment, and the interval is
+defined by the pair of indices that bound it (inclusive).  The state is a string such as
+"RESOLVED" or "MISSING".  An interval can also carry metadata such as a build flag, selection
 name, and PDB file name.
 """
 
@@ -22,8 +20,8 @@ logger = logging.getLogger(__name__)
 
 class StateInterval(BaseObj):
     """
-    A simple class to represent a state interval with a start and end time.
-    This is useful for tracking the state of an object over a period of time.
+    A run of consecutive residue indices, ``bounds = [first, last]`` (inclusive), that share
+    one state (e.g. RESOLVED or MISSING).
     """
     _required_fields = {'state', 'bounds'}
     _optional_fields = {'build', 'selname', 'pdb', 'sacres', 'force_loop'}
@@ -173,16 +171,4 @@ class StateIntervalList(BaseObjList[StateInterval]):
                     return
             raise ValueError("No suitable member found to insert the interval into.")
 
-    def num_items(self) -> int:
-        """
-        Returns the number of items in the bounds list based on index calculation
-        
-        Returns
-        -------
-        int :
-            The number of items in the bounds list.
-        """
-        for interval in self.data:
-            item_count += interval.num_items()
-        return item_count
     

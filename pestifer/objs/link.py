@@ -168,8 +168,10 @@ class Link(BaseObj):
         'SA26AT':['O6','C2'],
         'SA28AA':['O8','C2'],
         'SA29AT':['O9','C2'],
-        'ZNHE':['ZN','NE2'],
-        'ZNHD':['ZN','ND2']
+        # partner order is the PRES's: residue 1 is the histidine (BOND 1NE2 2ZN, 1ND1 2ZN, 1NE2 2FE)
+        'ZNHE':['NE2','ZN'],
+        'ZNHD':['ND1','ZN'],
+        'PHEM':['NE2','FE'],
     }
     """
     A dictionary mapping atom names to their corresponding CHARMM36 patch names.
@@ -309,7 +311,7 @@ class Link(BaseObj):
         self.patchname=''
         self.patchhead=1
         logger.debug(f'patch assignment for link {str(self)}')
-        if not self.residue1 and not self.residue2:
+        if not self.residue1 or not self.residue2:
             logger.debug(f'missing residue')
             logger.debug(f'1 {self.residue1}')
             logger.debug(f'2 {self.residue2}')
@@ -447,7 +449,7 @@ class Link(BaseObj):
           becomes the parent, partner 2 the child -- so a reversed link builds that branch of
           the glycan tree upside down, and anything walking it with ``get_down_group()``
           (notably the mutation-driven pruning in
-          :meth:`~pestifer.molecule.segment.SegmentList.injest_mutations`) works from the
+          :meth:`~pestifer.molecule.segment.SegmentList.prune_topology`) works from the
           wrong end.  That one does not even warn.
 
         The test is the convention itself, not a guess: reverse only when partner 1 is a
@@ -573,13 +575,15 @@ class LinkList(BaseObjList[Link]):
 
         Returns
         -------
-        Residues: ResidueList
-            list of residues from Residues that are not used for any assignments
+        tuple[ResidueList, LinkList]
+            The residues removed from ``Residues`` because the link that held them names an
+            absent first partner (each with its down-group), and the links whose first or second
+            partner could not be assigned.
         """
         logger.debug(f'Links: Assigning residues from list of {len(Residues)} residues')
         # PSF-loaded links store the psfgen segname as chainID1/chainID2. When atoms carry
         # their biological chainID (not their segname), the primary chainID match would fail.
-        # Pre-normalise: if no residue matches chainIDN but one matches by segname, update chainIDN.
+        # Pre-normalize: if no residue matches chainIDN but one matches by segname, update chainIDN.
         segname_map = {(getattr(r, 'segname', None), r.resid): r.chainID
                        for r in Residues if getattr(r, 'segname', None)}
         for link in self.data:
@@ -607,8 +611,8 @@ class LinkList(BaseObjList[Link]):
             link.canonicalize_glycan_orientation()
             try:
                 link.residue1.link_to(link.residue2, link)
-            except:
-                raise ValueError(f'Bad residue in link')
+            except Exception as e:
+                raise ValueError(f'Bad residue in link') from e
             if link.patchname is not None and len(link.patchname) > 0:
             # this link was most likely created when reading in patch records from a set of REMARKS in a pre-built psf file.
             # we need to get the precise atom names for this patch
@@ -616,23 +620,21 @@ class LinkList(BaseObjList[Link]):
 
             link.atom1 = link.residue1.atoms.get(lambda x: x.name == link.name1 and x.altloc == link.altloc1)
             link.atom2 = link.residue2.atoms.get(lambda x: x.name == link.name2 and x.altloc == link.altloc2)
-            link.segtype1 = link.residue1.segtype
-            link.segtype2 = link.residue2.segtype
-            # shortcodes don't provide resnames, so set them here
-            if link.residue1 is not None and link.resname1 is None:
-                link.resname1 = link.residue1.resname
-            if link.residue2 is not None and link.resname2 is None:
-                link.resname2 = link.residue2.resname
             link.set_patchname()
         # do cross-assignment to find true orphan links and dangling links
         orphan_1 = ignored_by_ptnr1.assign_objs_to_attr('residue2', Residues, chainID='chainID2', resid='resid2')
         orphan_2 = ignored_by_ptnr2.assign_objs_to_attr('residue1', Residues, chainID='chainID1', resid='resid1')
         orphans = orphan_1 + orphan_2
+        # each link whose first partner is absent orphans its second partner and everything
+        # downstream of it; collect every such group, not just the last one
         rlist = []
         for link in ignored_by_ptnr1:
-            rlist, list = link.residue2.get_down_group()
-            rlist.insert(0, link.residue2)
-            for r in rlist:
+            grp, _ = link.residue2.get_down_group()
+            grp.insert(0, link.residue2)
+            for r in grp:
+                if any(r is x for x in rlist):
+                    continue
+                rlist.append(r)
                 Residues.remove(r)
         return Residues.__class__(rlist), self.__class__(ignored_by_ptnr1 + ignored_by_ptnr2)
 
@@ -658,58 +660,6 @@ class LinkList(BaseObjList[Link]):
             self.remove(badlink)
         logger.debug(f'Removed {len(removed_links)} links to residue {str(r)}')
         return removed_links
-
-    # def prune_mutations(self, Mutations: 'MutationList', Segments: 'SegmentList'):
-    #     """
-    #     Prune off any links and associated objects as a result of mutations
-
-    #     Parameters
-    #     ----------
-    #     Mutations: MutationList
-    #         list of mutations to prune off links; these are typically the mutations that were applied
-    #         to the structure before the links were created, so they are not part of the original
-    #         structure, but they are part of the current structure.
-    #     Segments: SegmentList
-    #         Current list of segments in the structure; it is from this list that segments are removed if they become empty as a result of pruning off links that are pruned off due to mutations.
-
-    #     Returns
-    #     -------
-    #     pruned: dict
-    #         A dictionary containing lists of pruned residues, links, and segments.
-        
-    #         - ``residues``: list of Residue objects that were pruned
-    #         - ``links``: list of Link objects that were pruned
-    #         - ``segments``: list of Segment objects that were pruned
-    #     """
-    #     pruned = {'residues': [], 'links': self.__class__([]), 'segments': []}
-    #     for m in Mutations.data:
-    #         left = self.get(lambda x: x.chainID1 == m.chainID and x.resid1 == m.resid) # links for which partner 1 is the mutation
-    #         right = self.get(lambda x: x.chainID2 == m.chainID and x.resid2 == m.resid) # links for which partner 2 is the mutation
-    #         if left:  # this is a link in which this mutation is the partner 1
-    #             self.remove(left) # get rid of this link
-    #             # we need to remove residue2 and everything downstream
-    #             # remove downstream residues!
-    #             rlist, llist = left.residue2.get_down_group()
-    #             rlist.insert(0, left.residue2)
-    #         elif right: # this is a link in which this mutation is the right member (should be very rare)
-    #             self.remove(right)
-    #             rlist, llist = right.residue2.get_down_group()
-    #             rlist.insert(0, right.residue2)
-    #         if rlist and llist:
-    #             # logger.debug(f'Deleting residues down from and including {str(rlist[0])} due to a mutation')
-    #             S = Segments.get_segment_of_residue(rlist[0])
-    #             for r in rlist:
-    #                 # logger.debug(f'...{str(r)}')
-    #                 S.residues.remove(r)
-    #                 pruned['residues'].append(r)
-    #             if len(S.residues) == 0:
-    #                 # logger.debug(f'All residues of {S.psfgen_segname} are deleted; {S.psfgen_segname} is deleted')
-    #                 Segments.remove(S)
-    #                 pruned['segments'].append(S)
-    #             for l in llist:
-    #                 self.data.remove(l)
-    #                 pruned['links'].append(l)
-    #     return pruned
 
     def apply_segtypes(self, map):
         """
@@ -843,7 +793,7 @@ def _link_label(ring_residue, position: str, substituent) -> str | None:
     """
     Axial (``'a'``) or equatorial (``'b'``) for the bond from ring ``position`` of ``ring_residue``
     to ``substituent``: residue identity first, measured geometry for an unknown residue.  A
-    disagreement between the two is reported -- it means a distorted ring or a mislabelled residue.
+    disagreement between the two is reported -- it means a distorted ring or a mislabeled residue.
     """
     ident = _identity_label(ring_residue, position)
     geom = _anomeric_label(ring_residue, f'C{position}', substituent)
@@ -851,7 +801,7 @@ def _link_label(ring_residue, position: str, substituent) -> str | None:
         logger.warning(f'{ring_residue.resname} {ring_residue.chainID}{ring_residue.resid.resid} C{position}: '
                        f'{"axial" if ident == "a" else "equatorial"} by residue identity but '
                        f'{"axial" if geom == "a" else "equatorial"} in the coordinates -- the ring is '
-                       f'distorted from its chair, or the residue is mislabelled; using identity')
+                       f'distorted from its chair, or the residue is mislabeled; using identity')
     return ident or geom
 
 

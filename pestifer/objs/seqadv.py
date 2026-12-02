@@ -164,26 +164,6 @@ class Seqadv(BaseObj):
             typekey = raw.conflict.lower() if raw.conflict.lower() in Seqadv._attr_choices['typekey'] else '_other_',
         )
 
-    def seqadv_details_keyword(self,text):
-        """
-        Returns the typekey for the given text
-        
-        Parameters
-        ----------
-        text : str
-            The text to analyze for keywords.
-        
-        Returns
-        -------
-        str
-            The typekey corresponding to the text, or ``_other_`` if no keyword is found.
-        """
-        text = text.lower()
-        keyword_list = self.__class__.attr_choices['typekey']
-        for keyword in keyword_list:
-            if keyword in text:
-                return keyword
-        return '_other_'
 
     def pdb_line(self):
         """

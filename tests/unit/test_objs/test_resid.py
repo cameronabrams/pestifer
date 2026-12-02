@@ -54,6 +54,24 @@ class TestResID(unittest.TestCase):
         self.assertEqual(new_resid.resseqnum, 125)
         self.assertEqual(new_resid.insertion, 'A')
 
+    def test_resid_equal_ids_hash_equal(self):
+        # __eq__ treats a None and an empty insertion code alike, so __hash__ must too, or a
+        # dict keyed by one cannot be read with the other.
+        self.assertEqual(ResID(100, ''), ResID(100))
+        self.assertEqual(hash(ResID(100, '')), hash(ResID(100)))
+        self.assertEqual({ResID(100, ''): 1}.get(ResID(100)), 1)
+
+    def test_resid_le_respects_insertion(self):
+        self.assertFalse(ResID('100B') <= ResID('100A'))
+        self.assertTrue(ResID('100A') <= ResID('100B'))
+        self.assertTrue(ResID('100A') <= ResID('100A'))
+        self.assertTrue(ResID(100) <= ResID('100A'))
+        self.assertFalse(ResID(101) <= ResID('100A'))
+
+    def test_resid_increment_past_Z_goes_to_lowercase(self):
+        self.assertEqual(ResID('100Y').increment().insertion, 'Z')
+        self.assertEqual(ResID('100Z').increment().insertion, 'a')
+
 class TestResIDList(unittest.TestCase):
 
     def test_resid_list_sorting(self):

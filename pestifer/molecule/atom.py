@@ -16,10 +16,9 @@ from typing import ClassVar
 from pestifer.util.stringthings import parse_filter_expression
 
 from ..core.baseobj import BaseObj, BaseObjList
+from ..core.errors import PestiferBuildError
 from ..objs.resid import ResID
-from ..objs.ter import TerList
 from ..psfutil.psfatom import PSFAtomList
-from ..util.util import reduce_intlist
 
 logger = logging.getLogger(__name__)
 
@@ -467,34 +466,6 @@ class AtomList(BaseObjList[Atom]):
             a.resid = new_resid
         return self
     
-    def adjustSerials(self, Ters: TerList):
-        """
-        Adjusts the serial numbers of atoms in the AtomList based on the provided TerList.
-        This method reduces the serial numbers of atoms in the AtomList by the number of
-        ignored serials in the TerList. It updates the `ORIGINAL_` dictionary of each atom
-        to store the original serial number before adjustment.
-
-        Parameters
-        ----------
-        Ters : TerList
-            A list of Ter objects containing serial numbers to be ignored (TER records in old-timey PDB files)
-        """
-        ignored_serials = [x.serial for x in Ters.data]
-        if not ignored_serials:
-            return
-        logger.debug(f'These serials must be deleted: {ignored_serials}')
-        ril = reduce_intlist([x.serial for x in self.data])
-        logger.debug(f'Prior to ignore, serials populate {ril}')
-        for a in self.data:
-            try:
-                n = next(x[0] for x in enumerate(ignored_serials) if x[1] > a.serial)
-            except StopIteration:
-                pass
-            if n > 0:
-                a.ORIGINAL_ATTRIBUTES['serial'] = a.serial
-                a.serial -= n
-                logger.debug(f'Atom orig serial {a.ORIGINAL_ATTRIBUTES["serial"]} to {a.serial}')
-
     def overwrite_positions(self, other: AtomList):
         """
         Overwrites the positions of atoms in this AtomList with the positions of atoms in another AtomList.
@@ -533,20 +504,33 @@ class AtomList(BaseObjList[Atom]):
             myatom.segname = psfatom.segname
 
     def apply_inclusion_logics(self, inclusion_logics: list[str] = []) -> int:
+        """
+        Keep only the atoms that match at least one inclusion expression.
+
+        An atom matched by several expressions is kept once, in its original order.
+
+        Returns
+        -------
+        int
+            The number of atoms removed.
+
+        Raises
+        ------
+        PestiferBuildError
+            If no atom matches any expression -- an include that keeps nothing is a mistake
+            in the expression, not a request for an empty system.
+        """
         if len(inclusion_logics) == 0:
             return 0
-        kept_atom_count = 0
         total_atom_count = len(self.data)
-        keep_atoms = AtomList([])
-        for expression in inclusion_logics:
-            logger.debug(f'Applying atom inclusion logic: {expression}')
-            filter_func = parse_filter_expression(expression)
-            keep_atoms.extend(filter(filter_func, self.data))
-        kept_atom_count = len(keep_atoms)
-        logger.debug(f'Keeping {kept_atom_count} atoms.')
-        if kept_atom_count > 0:
-            self.data = keep_atoms
-        return total_atom_count - kept_atom_count
+        logger.debug(f'Applying atom inclusion logic: {inclusion_logics}')
+        funcs = [parse_filter_expression(e) for e in inclusion_logics]
+        keep_atoms = [a for a in self.data if any(f(a) for f in funcs)]
+        if not keep_atoms:
+            raise PestiferBuildError(f'source.include {inclusion_logics} matches no atom of the source structure')
+        logger.debug(f'Keeping {len(keep_atoms)} atoms.')
+        self.data = keep_atoms
+        return total_atom_count - len(keep_atoms)
 
     def apply_exclusion_logics(self, exclusion_logics: list[str] = []) -> int:
         if len(exclusion_logics) == 0:

@@ -536,3 +536,64 @@ class TestOGlycanSugarCodes(unittest.TestCase):
         self.assertEqual(_identity_label(NS(resname='BGC'), '1'), 'b')
         self.assertEqual(_identity_label(NS(resname='XYP'), '1'), 'b')
         self.assertEqual(_identity_label(NS(resname='BGC'), '3'), 'b')
+
+
+class TestAssignResiduesReturnsEveryIgnoredGroup(unittest.TestCase):
+    """
+    Links whose first partner is absent (an excluded protein chain) orphan the glycans hanging
+    off them.  assign_residues removes each such glycan, root and branches, and must return all
+    of them -- the PSF path removes exactly the returned residues from the PSF.
+    """
+
+    def test_every_orphaned_glycan_is_returned(self):
+        def res(chainID, resseq, resname):
+            return Residue(chainID=chainID, segname=chainID, resid=ResID(resseq), resname=resname,
+                           atoms=AtomList([]), segtype='glycan', resolved=True)
+        c1, c2, d1 = res('C', 1, 'NAG'), res('C', 2, 'NAG'), res('D', 1, 'NAG')
+        residues = ResidueList([c1, c2, d1])
+        links = LinkList([
+            Link(chainID1='A', resid1=ResID(10), name1='ND2', resname1='ASN', chainID2='C', resid2=ResID(1), name2='C1'),
+            Link(chainID1='C', resid1=ResID(1), name1='O4', chainID2='C', resid2=ResID(2), name2='C1'),
+            Link(chainID1='A', resid1=ResID(20), name1='ND2', resname1='ASN', chainID2='D', resid2=ResID(1), name2='C1'),
+        ])
+        removed, ignored_links = links.assign_residues(residues)
+        self.assertEqual(sorted((r.chainID, r.resid.resid) for r in removed),
+                         [('C', 1), ('C', 2), ('D', 1)])
+        self.assertEqual(len(residues), 0)
+        self.assertEqual(len(ignored_links), 2)
+
+
+class TestPatchAtomnamesFromPsfRemarks(unittest.TestCase):
+    """
+    A PSF ``REMARKS patch`` line names its residues in the PRES's order, so the atom names the
+    table gives must follow it: ZNHD is ``BOND 1ND1 2ZN``, ZNHE ``1NE2 2ZN``, PHEM ``1NE2 2FE``.
+    """
+
+    def _link(self, line):
+        from pestifer.psfutil.psfremark import PSFPatchRemark
+        remark = PSFPatchRemark._from_remarkline(line)
+        self.assertIsInstance(remark.data, PSFLinkPatch, f'{line!r} was not parsed as a link')
+        return Link(remark.data)
+
+    def test_zinc_histidine_patches(self):
+        L = self._link('REMARKS patch ZNHE A:94 Z:1')
+        self.assertEqual((L.name1, L.name2), ('NE2', 'ZN'))
+        L = self._link('REMARKS patch ZNHD A:96 Z:1')
+        self.assertEqual((L.name1, L.name2), ('ND1', 'ZN'))
+
+    def test_heme_histidine_patch_is_a_link(self):
+        L = self._link('REMARKS patch PHEM A:93 H:1')
+        self.assertEqual((L.name1, L.name2), ('NE2', 'FE'))
+
+
+class TestSetPatchnameNeedsBothResidues(unittest.TestCase):
+    """set_patchname returns quietly when either partner is unassigned, not only when both are."""
+
+    def test_missing_second_residue(self):
+        r1 = Residue(chainID='A', segname='A', resid=ResID(10), resname='ASN', atoms=AtomList([]),
+                     segtype='protein', resolved=True)
+        L = Link(chainID1='A', resid1=ResID(10), name1='ND2', resname1='ASN', segtype1='protein',
+                 chainID2='C', resid2=ResID(1), name2='C1', resname2='BGLCNA', segtype2='glycan')
+        L.residue1 = r1
+        L.set_patchname()
+        self.assertEqual(L.patchname, '')

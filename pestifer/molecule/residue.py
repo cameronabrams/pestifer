@@ -306,20 +306,27 @@ class ResiduePlaceholderList(BaseObjList[ResiduePlaceholder]):
         """
         return cls.from_pdb(parsed)
 
-    def apply_inclusion_logics(self, inclusion_logics: list[str] = []):
-        ignored_missing_residue_count = 0
+    def apply_inclusion_logics(self, inclusion_logics: list[str] = []) -> int:
+        """
+        Keep only the missing residues that match at least one inclusion expression.
+
+        A residue matched by several expressions is kept once.  Matching none is legitimate
+        (the included chains may have no missing residues), so the result may be empty.
+
+        Returns
+        -------
+        int
+            The number of missing residues removed.
+        """
         if len(inclusion_logics) == 0:
             return 0
-        keep_missing_residues = ResiduePlaceholderList([])
-        for expression in inclusion_logics:
-            logger.debug(f'Applying inclusion logic: {expression}')
-            filter_func = parse_filter_expression(expression)
-            keep_missing_residues.extend(list(filter(filter_func, self.data)))
-        logger.debug(f'Keeping {len(keep_missing_residues)} missing residues.')
-        num_kept_missing_residues = len(keep_missing_residues)
-        if num_kept_missing_residues > 0:
-            self.data = keep_missing_residues
-        return ignored_missing_residue_count
+        total = len(self.data)
+        logger.debug(f'Applying inclusion logic: {inclusion_logics}')
+        funcs = [parse_filter_expression(e) for e in inclusion_logics]
+        keep = [r for r in self.data if any(f(r) for f in funcs)]
+        logger.debug(f'Keeping {len(keep)} missing residues.')
+        self.data = keep
+        return total - len(keep)
 
     def apply_exclusion_logics(self, exclusion_logics: list[str] = []) -> int:
         if len(exclusion_logics) == 0:
@@ -397,8 +404,6 @@ class Residue(ResiduePlaceholder):
 
     _counter: ClassVar[int] = 0
 
-    _chainIDmap_label_to_auth = {}
-
     @classmethod
     def _adapt(cls, *args, **kwargs) -> dict:
         """
@@ -436,6 +441,7 @@ class Residue(ResiduePlaceholder):
                           'auth_asym_id': args[0].auth_asym_id,
                           'auth_comp_id': args[0].auth_comp_id,
                           'auth_seq_id': args[0].auth_seq_id,
+                          'pdb_ins_code': args[0].pdb_ins_code,
                           'atoms': AtomList(),
                           'resolved': False,
                           'recordname': 'UNSET'}
@@ -459,6 +465,7 @@ class Residue(ResiduePlaceholder):
                               auth_asym_id=getattr(a, 'auth_asym_id', None),
                               auth_comp_id=getattr(a, 'auth_comp_id', None),
                               auth_seq_id=getattr(a, 'auth_seq_id', None),
+                              pdb_ins_code=getattr(a, 'pdbx_pdb_ins_code', None),
                               resolved=True)
             input_dict['recordname'] = 'UNSET'
             return input_dict
@@ -556,7 +563,7 @@ class Residue(ResiduePlaceholder):
             True if this residue does not have the same residue sequence number and insertion code as the other residue,
             False otherwise.
         """
-        return self.resid != other.resid if isinstance(other, Residue) else self.resid != ResID(other)
+        return not self.__eq__(other)
 
     def __le__(self,other):
         """
@@ -725,7 +732,7 @@ class Residue(ResiduePlaceholder):
 class ResidueList(BaseObjList[Residue]):
     """
     A class for handling lists of :class:`~pestifer.molecule.residue.Residue` objects.
-    This class extends the :class:`~pestifer.core.baseobj.AncestorAwareObjList` to manage collections of residues in a molecular structure.
+    This class extends the :class:`~pestifer.core.baseobj.BaseObjList` to manage collections of residues in a molecular structure.
     It provides methods for initializing the list from various input types, indexing residues, and performing operations
     such as mapping chain IDs, retrieving residues and atoms, and handling residue ranges.
     """
@@ -775,17 +782,6 @@ class ResidueList(BaseObjList[Residue]):
         R = [Residue(m) for m in input_list.data]
         return cls(R)
 
-    def map_chainIDs_label_to_auth(self):
-        """
-        Create a mapping from chain IDs in the label (e.g., PDB format) to the author chain IDs.
-        """
-        self._chainIDmap_label_to_auth = {}
-        for r in self.data:
-            if hasattr(r,'auth_asym_id'):
-                label_Cid = r.chainID
-                auth_Cid = r.auth_asym_id
-                if not label_Cid in self._chainIDmap_label_to_auth:
-                    self._chainIDmap_label_to_auth[label_Cid] = auth_Cid
     
     def atom_serials(self, as_type=str):
         """
@@ -858,8 +854,6 @@ class ResidueList(BaseObjList[Residue]):
             A list of residues that are upstream of the current residue.
         seglabel : str
             The segment label for the residue.
-        molid_varname : str
-            The variable name for the molecule ID. (unused for now)
         tmat : :class:`numpy.ndarray`
             A transformation matrix to apply to the coordinates of the residue.
 
@@ -897,7 +891,7 @@ class ResidueList(BaseObjList[Residue]):
         assert hasattr(rngrec,'chainID'), 'resrange requires a chainID'
         assert hasattr(rngrec,'resid1'), 'resrange requires a resid1'
         assert hasattr(rngrec,'resid2'), 'resrange requires a resid2'
-        subR = self.get(lambda x: x.chainID == rngrec.chainID)
+        subR = self.filter(lambda x: x.chainID == rngrec.chainID)
         subR.sort()
         r1 = rngrec.resid1
         r2 = rngrec.resid2
@@ -909,7 +903,7 @@ class ResidueList(BaseObjList[Residue]):
                 idx2 = subR.index(R2)
                 assert idx2 >= idx1
                 for j in range(idx1, idx2 + 1):
-                    yield self[j]
+                    yield subR[j]
         return []
     
     def do_deletions(self, Deletions: DeletionList):
@@ -982,7 +976,7 @@ class ResidueList(BaseObjList[Residue]):
         for s in SL.data:
             subseq = s.subseq
             currsubidx = 0
-            chain: ResidueList = self.get(lambda x: x.chainID == s.chainID)
+            chain: ResidueList = self.filter(lambda x: x.chainID == s.chainID)
             r1 = chain.filter(lambda x: x.resid == s.resid1)[0]
             r2 = chain.filter(lambda x: x.resid == s.resid2)[0]
             # in sequence order, not storage order: resolved residues are stored ahead of missing
@@ -1016,16 +1010,20 @@ class ResidueList(BaseObjList[Residue]):
 
     def cif_residue_map(self):
         """
-        Create a mapping of residues by chain ID and residue sequence number.
-        This method iterates through the residue list and creates a dictionary where the keys are chain IDs
-        and the values are dictionaries mapping residue sequence numbers to Namespace objects containing
-        the residue information.
+        Map each residue read from an mmCIF file from its label designation to its author one.
+
+        Returns
+        -------
+        dict[str, str]
+            Keys are ``<label chainID>:<label resid>`` and values are
+            ``<auth chainID>:<auth seq id><insertion code>``, with no insertion code written when
+            the residue has none.  Residues not read from mmCIF (no author chain) are omitted.
         """
         result = {}
         for r in self.data:
-            if hasattr(r, 'auth_asym_id'):  # this was constructed from atoms in a CIF file
+            if r.auth_asym_id is not None:  # this was constructed from an mmCIF file
                 key = f'{r.chainID}:{r.resid.resid}'
-                val = f'{r.auth_asym_id}:{r.auth_seq_id}{r.pdb_ins_code}'
+                val = f'{r.auth_asym_id}:{r.auth_seq_id}{r.pdb_ins_code or ""}'
                 result[key] = val
         return result
     
@@ -1070,7 +1068,7 @@ class ResidueList(BaseObjList[Residue]):
         links : :class:`~pestifer.objs.link.LinkList`
             A list of links that may contain residue sequence numbers that need to be updated.
         """
-        protein_residues: ResidueList = self.get(lambda x: x.segtype == 'protein')
+        protein_residues: ResidueList = self.filter(lambda x: x.segtype == 'protein')
         if protein_residues is None or len(protein_residues) == 0: return
         min_protein_resid = min([x.resid for x in protein_residues.data])
         max_protein_resid = max([x.resid for x in protein_residues.data])
@@ -1081,10 +1079,10 @@ class ResidueList(BaseObjList[Residue]):
         logger.debug(f'There are {len(protein_residues)} (resids {min_protein_resid} to {max_protein_resid}) protein residues and {len(non_protein_residues)} non-protein residues')
         assert len(self) == (len(protein_residues) + len(non_protein_residues))
         non_protein_residues_in_conflict = ResidueList([])
-        for np in non_protein_residues.data:
-            tst = protein_residues.get(lambda x: x.chainID == np.chainID and x.resid == np.resid)
+        for npr in non_protein_residues.data:
+            tst = protein_residues.get(lambda x: x.chainID == npr.chainID and x.resid == npr.resid)
             if tst:
-                non_protein_residues_in_conflict.append(np)
+                non_protein_residues_in_conflict.append(npr)
         for npc in non_protein_residues_in_conflict.data:
             non_protein_residues.remove(npc)
         logger.debug(f'There are {len(non_protein_residues_in_conflict)} non-protein residues with resid that conflict with protein residues')

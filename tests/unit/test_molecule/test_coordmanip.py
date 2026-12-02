@@ -343,3 +343,32 @@ class TestWritePdbKeepsSegments(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestGlycanPendant(unittest.TestCase):
+    """GLYCAN_PENDANT rotates the bonded group downstream of atom j about the i-j bond.  The
+    rotation is generic over any bond; a lysine side chain (CB->CG) stands in for a glycan."""
+
+    def setUp(self):
+        self.cm = CoordManipulator(PSF, PDB)
+        self.orig = self.cm.coords.copy()
+
+    def _xyz(self, cm, name):
+        r = cm._residue_of('A', 41)
+        return cm._res_xyz(cm.coords, cm._residue_index(), cm._names, r, name)
+
+    def _chi3(self, cm):
+        return dihedral_deg(*(self._xyz(cm, n) for n in ('CA', 'CB', 'CG', 'CD')))
+
+    def test_pendant_rotates_by_requested_angle_and_nothing_else_moves(self):
+        before = self._chi3(self.cm)
+        self.cm.apply_crot(Crot('GLYCAN_PENDANT,A,41,41,CB,CG,50.0'))
+        d = (self._chi3(self.cm) - before + 180) % 360 - 180
+        self.assertAlmostEqual(abs(d), 50.0, places=3)
+        moved = np.nonzero(np.any(~np.isclose(self.cm.coords, self.orig, atol=1e-8), axis=1))[0]
+        names = {self.cm._names[k] for k in moved}
+        self.assertEqual(names, {'HG1', 'HG2', 'CD', 'HD1', 'HD2', 'CE', 'HE1', 'HE2', 'NZ', 'HZ1', 'HZ2', 'HZ3'})
+
+    def test_unbonded_atoms_are_refused(self):
+        with self.assertRaises(CoordManipulateError):
+            self.cm.apply_crot(Crot('GLYCAN_PENDANT,A,41,41,CA,CG,50.0'))

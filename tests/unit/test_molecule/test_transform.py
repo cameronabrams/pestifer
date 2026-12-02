@@ -120,3 +120,11 @@ class TestTransformList(unittest.TestCase):
         self.assertIsInstance(tl[0], Transform)
 
 
+
+
+class TestTransformListIdentity(unittest.TestCase):
+    def test_identity_transforms_are_distinct_objects(self):
+        tl = TransformList.identity(2)
+        self.assertIsNot(tl[0], tl[1])
+        tl[0].chainIDmap = {"A": "A"}
+        self.assertNotEqual(tl[1].chainIDmap, {"A": "A"})

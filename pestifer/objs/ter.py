@@ -98,10 +98,8 @@ class Ter(BaseObj):
 
 class TerList(BaseObjList[Ter]):
 
-    # _has_serials: ClassVar[bool] = False
-
     def describe(self):
-        return f'<TerList with {len(self)} TER records, has_serials={self._has_serials}>'
+        return f'<TerList with {len(self)} TER records>'
 
     @classmethod
     def from_pdb(cls, parsed: PDBRecordDict, model_id = None) -> "TerList":

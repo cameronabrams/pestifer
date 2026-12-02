@@ -5,9 +5,8 @@ RMSD between a selection in the pipeline system and the same (or a different)
 selection in a reference coordinate file, then applies that transformation
 to the pipeline system.
 
-VMD's ``measure fit`` is used to compute the 4×4 homogeneous transformation
-matrix; the reference molecule is loaded and deleted within the generated
-script so it leaves no persistent state.
+The transformation is computed by numpy Kabsch
+(``CoordManipulator.apply_align``).
 """
 import logging
 logger = logging.getLogger(__name__)

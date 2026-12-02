@@ -2,7 +2,7 @@
 """
 Defines the Segment class for generating and managing segments declared for psfgen
 """
-from typing import ClassVar, List, TYPE_CHECKING
+from typing import ClassVar, TYPE_CHECKING
 from pydantic import Field
 import logging
 
@@ -33,16 +33,13 @@ if TYPE_CHECKING:
 
 class Segment(BaseObj):
     """
-    This class represents a segment defined by a list of residue indices and provides methods to check if a bond intersects the segment.
-    It also provides methods to yield treadmilled versions of the segment and to check for equality with another segment.
-
     A segment represents a set of residues in which there are not repeated resids.
     """
     _required_fields = {'segtype', 'segname', 'chainID',
                         'residues', 'subsegments', 'parent_chain',
                         'specs'}
     _optional_fields = {'mutations', 'deletions', 'grafts', 'patches',
-                        'attachments', 'psfgen_segname', 'objmanager', 'parent_molecule'}
+                        'psfgen_segname', 'objmanager', 'parent_molecule'}
 
     segtype: str = Field(..., description="The type of the segment (e.g., 'protein', 'nucleicacid', 'glycan').")
     segname: str = Field(..., description="The name of the segment as it is understood by psfgen and in a PSF file.")
@@ -56,7 +53,6 @@ class Segment(BaseObj):
     deletions: DeletionList | None = Field(default=None, description="A list of deletions applied to the segment.")
     grafts: GraftList | None = Field(default=None, description="A list of grafts applied to the segment.")
     patches: PatchList | None = Field(default=None, description="A list of patches applied to the segment.")
-    attachments: List | None = Field(default=None, description="A list of attachments applied to the segment (Attachments are currently unimplemented).")
     psfgen_segname: str | None = Field(default=None, description="The segment name as understood by psfgen.")
     objmanager: ObjManager = Field(default_factory=ObjManager, description="The object manager for the segment, used to track and manage objects associated with the segment.")
     parent_molecule: 'Molecule' = Field(default=None, description="The parent molecule to which this segment belongs. This is set after the segment is constructed.")
@@ -184,6 +180,9 @@ class Segment(BaseObj):
         parent_residues = self.residues[:r2i]
         assert daughter_residues[0] is self.residues[r2i]
         self.residues = parent_residues
+        # the parent's subsegments still describe the uncleaved chain; recompute them with the
+        # same rule the protein constructor uses, so no interval reaches past the cut
+        self.subsegments = self.residues.state_bounds(lambda x: 'RESOLVED' if x.resolved else 'MISSING')
         # this set_chainID call must act DEEPLY on structures in the list items
         # that have chainID attributes AND we have to revisit all links!
         daughter_residues.set(chainID=daughter_chainID)
@@ -197,7 +196,7 @@ class SegmentList(BaseObjList[Segment]):
     """
     A list of segments in a molecular structure.
     This class represents a collection of segments and provides methods to manage and manipulate them.
-    It inherits from `AncestorAwareObjList` to maintain the context of the parent molecule.
+    It inherits from `BaseObjList`.
     """
 
     def __init__(self, data):
@@ -236,8 +235,9 @@ class SegmentList(BaseObjList[Segment]):
 
         Returns
         -------
-        SegmentList
-            A new SegmentList instance containing the generated segments.
+        SegmentList or None
+            ``self``, populated in place, when building from residues; ``None`` on the PSF
+            path, which also populates ``self`` in place.  Callers use ``self``.
         """
         if not all([x.segtype != 'UNSET' for x in residues.data]):
             raise ValueError(f'There are residues with UNSET segtype: {[(x.resname, x.chainID, x.resid.resid) for x in residues.data if x.segtype == "UNSET"]}')
@@ -471,7 +471,23 @@ class SegmentList(BaseObjList[Segment]):
             """ Since we are building from a complete psf/pdb set, there should be no
             chainID collisions, but each segment should represent only one chainID. """
             self.chainIDmanager.touch(my_chainID)
-            self.append(Segment(matching_residues, segname=seg.segname, specs=self.seq_spec, skip_uniquify=True))
+            new_seg = Segment(matching_residues, segname=seg.segname, specs=self.seq_spec, skip_uniquify=True)
+            self.append(new_seg)
+            self.register_segname(new_seg.segname, new_seg.segtype)
+
+    def register_segname(self, segname: str, segtype: str):
+        """
+        Record a segment that has been appended to this list in the per-segname bookkeeping
+        (``segnames``, ``segtype_of_segname``, ``counters_by_segtype``).
+
+        ``segnames`` is what a biological assembly's chain maps are generated from, so a segment
+        appended without being registered here is absent from every map; once any map is
+        non-empty, :meth:`~pestifer.molecule.transform.Transform.includes` then reports that
+        segment as not part of the image, and the psfgen writer skips it.
+        """
+        self.segnames.append(segname)
+        self.segtype_of_segname[segname] = segtype
+        self.counters_by_segtype[segtype] = self.counters_by_segtype.get(segtype, 0) + 1
 
     def get_residue_to_segname_map(self) -> dict:
         """Return a mapping from id(residue) → segname for all residues in all segments."""

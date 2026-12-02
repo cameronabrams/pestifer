@@ -7,8 +7,8 @@ from __future__ import annotations
 import logging
 import re
 
-from pidibble.pdbrecord import PDBRecord, PDBRecordList, PDBRecordDict
-from typing import ClassVar, TYPE_CHECKING
+from pidibble.pdbrecord import PDBRecordList, PDBRecordDict
+from typing import TYPE_CHECKING
 from collections import UserList
 
 from .asymmetricunit import AsymmetricUnit
@@ -26,10 +26,10 @@ class BioAssemb:
     A class for handling biological assemblies in molecular structures.
     This class represents a biological assembly, which can consist of multiple
     transformations applied to segments in an asymmetric unit.
-    It is initialized with a dictionary or an AsymmetricUnit, TransformList, or AncestorAwareObjList instance.
+    It is initialized with a dictionary or an AsymmetricUnit, TransformList, or PDBRecordList instance.
     If initialized with an AsymmetricUnit, it creates a default assembly with
-    the name 'A.U.' and an identity transformation.
-    If initialized with a TransformList or AncestorAwareObjList, it uses the transforms from that list.
+    the name ``Assembly<index>`` (``Assembly0`` by default) and an identity transformation.
+    If initialized with a TransformList, it uses the transforms from that list.
     If initialized with a dictionary, it expects the dictionary to contain the keys 'name', 'transforms', and 'index'.
     The class also maintains a static index to ensure unique assembly names.
 
@@ -86,12 +86,12 @@ class BioAssemb:
             elif isinstance(args[0], dict):
                 self.transforms = args[0].get('transforms', TransformList.identity(1))
             else:
-                logger.warning(f'I do not know how to initialize BioAssemb with {args[0]} (type{type(args[0])})')
+                raise TypeError(f'cannot initialize BioAssemb from {args[0]!r} (type {type(args[0]).__name__})')
         elif len(args) == 2:
             self.name = args[0]
             self.transforms = args[1]
         else:
-            logger.warning(f'I really do not know how to initialize BioAssemb with {args[0]} (type{type(args[0])})')
+            raise TypeError(f'cannot initialize BioAssemb from {len(args)} positional arguments')
         self.parent_molecule = None
 
     def set_parent_molecule(self, mol: 'Molecule'):

@@ -192,7 +192,7 @@ class Crot(BaseObj):
             case 'CHI1' | 'chi1' | 'CHI2' | 'chi2':
                 return f'{self.angle.upper()},{self.chainID},{self.resid1.resid},{self.degrees:.4f}'
             case 'ANGLEIJK' | 'angleijk':
-                return f'{self.angle},{self.segnamei},{self.resid1.resid},{self.atomi},{self.segnamejk},{self.residj.resid},{self.atomj},{self.residk.resid},{self.atomk},{self.degrees:.4f}'
+                return f'{self.angle},{self.segnamei},{self.residi.resid},{self.atomi},{self.segnamejk},{self.residj.resid},{self.atomj},{self.residk.resid},{self.atomk},{self.degrees:.4f}'
             case 'ALPHA' | 'alpha':
                 return f'{self.angle},{self.chainID},{self.resid1.resid},{self.resid2.resid},{self.resid3.resid}'
             case 'GLYCAN_PENDANT' | 'glycan_pendant':
@@ -217,19 +217,3 @@ class CrotList(BaseObjList[Crot]):
             A string describing the CrotList.
         """
         return f"CrotList with {len(self)} Crot objects"
-
-    # def write_TcL(self,W:PsfgenScripter,chainIDmap={},**kwargs):
-    #     """
-    #     Write the Tcl commands for all Crot objects in the list.
-        
-    #     Parameters
-    #     ----------
-    #     W : PsfgenScripter
-    #         The Psfgen script writer object to which the Tcl commands will be written.
-    #     chainIDmap : dict, optional
-    #         A dictionary mapping original chain IDs to new chain IDs. If not provided, the original chain ID will be used.
-    #     **kwargs : dict, optional
-    #         Additional keyword arguments that may be used in the future.
-    #     """
-    #     for c in self:
-    #         c.write_TcL(W,chainIDmap=chainIDmap,**kwargs)

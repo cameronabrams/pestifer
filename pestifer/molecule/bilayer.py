@@ -369,7 +369,7 @@ class Bilayer:
                     n_anion = int(np.round(Npm / np.abs(anion.charge), 0))
                     composition_dict[c].append({'name': cation_name, 'conf_key': cation_name, 'patn': n_cation, 'charge': cation.charge, 'MW': cation.mass})
                     composition_dict[c].append({'name': anion_name, 'conf_key': anion_name, 'patn': n_anion, 'charge': anion.charge, 'MW': anion.mass})
-        # set up some short-cut object labes
+        # set up some short-cut object labels
         self.slices = {'lower_chamber': {}, 'lower_leaflet': {}, 'upper_leaflet': {}, 'upper_chamber': {}}
         self.LC = self.slices['lower_chamber']
         self.LL = self.slices['lower_leaflet']
@@ -380,7 +380,7 @@ class Bilayer:
         # if the bilayer is asymmetric (each leaflet has a unique composition), we cannot assume a priori that
         # each leaflet in a patch has the same number of lipids.  We set a flag to indicate that the patch is 
         # asymmetric and that the number of lipids in each leaflet may need to be adjusted after equilibration
-        # and measurment of the pressure profile.
+        # and measurement of the pressure profile.
         ul_lx, ll_lx = [(x['name'], x['frac']) for x in self.slices['upper_leaflet']['composition']], [(x['name'], x['frac']) for x in self.slices['lower_leaflet']['composition']]
         self.asymmetric = set(ul_lx) != set(ll_lx)
 
@@ -943,7 +943,7 @@ class Bilayer:
         # the water that the barostat would then have to condense away.  Start each chamber just past
         # the outermost placed lipid atom -- keeping each chamber's (water-count-fixed) thickness -- and
         # shrink the box z to match, centering the now non-zero-based cell on its actual content (the
-        # xsc origin is the cell centre, so no coordinate shift is needed).
+        # xsc origin is the cell center, so no coordinate shift is needed).
         # The thickness this build just laid down, measured from the placed head groups rather
         # than predicted.  Reported here because nothing else reports it: a patch built 8 A thin
         # (ex17 patchB: 33.9 A, relaxing to 42.3 and still rising) was previously invisible until
