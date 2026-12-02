@@ -4,6 +4,8 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+## [3.33.0] - 2026-12-02
+
 ### Added
 
 - The NAMD log parser keeps `ns_per_day` in each timing record when NAMD 3 reports it.
