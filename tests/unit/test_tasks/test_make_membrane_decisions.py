@@ -1059,6 +1059,34 @@ class TestLongLipidNamesReachPsfgen(unittest.TestCase):
         self.assertEqual(calls.get('lipid_placeholders'), 'Q001',
                          'the Tcl split must be told the placeholder is a lipid')
 
+    def test_do_psfgen_stops_when_psfgen_fails(self):
+        """The script's result was assigned and never tested, so a failed patch build registered
+        a PSF/PDB that were never written and the failure surfaced stages later."""
+        from pestifer.core.errors import PestiferBuildError
+        t = _task()
+        t.next_basename = lambda *a, **k: None
+        t.basename = 'pg'
+        pg = mock.Mock()
+        pg.topologies = []
+        pg.runscript.return_value = 1
+        t.get_scripter = lambda name: pg
+        t.register_tops_streams_from_psfgen = lambda *a: None
+        t.register = mock.Mock()
+        t.register_tmpfiles_from_tcl = lambda *a: None
+        state = SimpleNamespace(pdb=SimpleNamespace(path=SimpleNamespace(name='g.pdb')))
+        t.get_current_artifact = lambda k: state
+        patch = self._bilayer(['POPC'], ['POPC'])
+        patch.addl_streamfiles = []
+        patch.box, patch.origin = [[10, 0, 0], [0, 10, 0], [0, 0, 10]], [5, 5, 5]
+        cwd = os.getcwd()
+        self.addCleanup(os.chdir, cwd)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(MMS, 'cell_to_xsc'):
+            os.chdir(d)
+            with self.assertRaises(PestiferBuildError):
+                t.do_psfgen(patch, 'patch')
+            os.chdir(cwd)
+        t.register.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

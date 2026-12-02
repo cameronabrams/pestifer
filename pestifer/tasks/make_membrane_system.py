@@ -1589,6 +1589,9 @@ class MakeMembraneSystemTask(BaseTask):
         pdb: Path = state.pdb.path
         result = pg.runscript(pdb=pdb.name, o=self.basename,
                               lipid_placeholders=','.join(aliases.values()))
+        if result != 0:
+            raise PestiferBuildError(f'{bilayer_name}: psfgen failed building the patch topology '
+                                     f'(code {result}); see {self.basename}.log')
         cell_to_xsc(patch.box, patch.origin, f'{self.basename}.xsc')
         patch.area = patch.box[0][0] * patch.box[1][1]
         self.register(dict(

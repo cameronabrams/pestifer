@@ -374,7 +374,10 @@ class RingCheckTask(BaseTask):
         self.record_outcome(deleted=len(to_delete),
                             deleted_residues=[f'{seg}:{resid}' for seg, resid in sorted(to_delete)])
         pg.writescript(self.basename)
-        pg.runscript()
+        result = pg.runscript()
+        if result != 0:
+            raise PestiferBuildError(f'ring_check: the psfgen script deleting the pierced residues '
+                                     f'failed (code {result}); see {self.basename}.log')
         self.register(dict(psf=PSFFileArtifact(self.basename), pdb=PDBFileArtifact(self.basename), xsc=state.xsc), key='state', artifact_type=StateArtifacts)
         self.register(self.basename, key='tcl', artifact_type=PsfgenInputScriptArtifact)
         self.register(self.basename, key='log', artifact_type=PsfgenLogFileArtifact)

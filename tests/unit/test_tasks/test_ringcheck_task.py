@@ -128,7 +128,7 @@ class TestRotatable(unittest.TestCase):
 class _DoCase(unittest.TestCase):
     """Drives ``do()`` with the detector and the rotation search stubbed."""
 
-    def _run(self, piercings, *, after_rotation=None, rotation_fails=None, **specs):
+    def _run(self, piercings, *, after_rotation=None, rotation_fails=None, script_result=0, **specs):
         specs.setdefault('segtypes', ['lipid', 'glycan', 'protein'])
         t = _task(**specs)
         state = mock.Mock()
@@ -139,6 +139,7 @@ class _DoCase(unittest.TestCase):
         t.register = mock.Mock()
         t._cleanup_declash_scratch = mock.Mock()
         self.scripter = mock.Mock()
+        self.scripter.runscript.return_value = script_result
         t.get_scripter = mock.Mock(return_value=self.scripter)
 
         # `_resolve_by_rotation` returns (fixed_pdb_or_None, UNRESOLVED_LIST).  It used to
@@ -319,6 +320,14 @@ class TestLipidDeletion(_DoCase):
         # the setting it names must be one the user can reach, including from the checks
         # make_membrane_system splices in, which no `delete:` key reaches
         self.assertIn('bilayer.ring_check_delete', msg)
+
+    def test_a_failed_deletion_script_stops_the_build(self):
+        """Its result was unchecked, so a failed delatom script re-registered a state whose
+        files were never written and the task reported success."""
+        with self.assertRaises(PestiferBuildError) as cm:
+            self._run([self.PIERCING], delete='piercee', script_result=1)
+        self.assertIn('failed', str(cm.exception))
+        self.task.register.assert_not_called()
 
     def test_a_residue_named_twice_is_deleted_once(self):
         two = [self.PIERCING, self.PIERCING]
