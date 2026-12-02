@@ -119,12 +119,13 @@ class MembraneEquilibrateTask(ChunkedEquilibrateTask):
             logger.warning(f'{self.taskname}: could not measure leaflet geometry ({e}); '
                            f'APL will use the lipids_per_leaflet spec if given')
         self._lipids_per_leaflet = int(specs.get('lipids_per_leaflet') or 0)
-        self._mon_d = DensityConvergenceMonitor(self._params_for('density', min_steps))
+        # the monitors count absolute steps; the floors are relative to this run's start
+        self._mon_d = DensityConvergenceMonitor(self._params_for('density', self._start_step + min_steps))
         # Area is a soft, slow mode; a larger floor (area_min_steps) prevents premature convergence on
         # a momentary flat spot during the initial area relaxation (see the area_* schema defaults).
         self._min_steps = min_steps
         self._area_min = max(min_steps, int(specs.get('area_min_steps') or 0) or min_steps)
-        self._mon_a = DensityConvergenceMonitor(self._params_for('area', self._area_min))
+        self._mon_a = DensityConvergenceMonitor(self._params_for('area', self._start_step + self._area_min))
         # P-P thickness: MEASURED and reported, deliberately NOT gated (2026-10-02).
         #
         # The gate watches density and area only, and area is the wrong observable to certify a

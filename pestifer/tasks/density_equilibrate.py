@@ -52,7 +52,7 @@ class DensityEquilibrateTask(ChunkedEquilibrateTask):
             drift_conf=float(specs['drift_conf']),
             burn_in=int(specs['burn_in']),
             window_frac=float(specs['window_frac']),
-            min_steps=min_steps,
+            min_steps=self._start_step + min_steps,   # the monitor counts absolute steps
             n_consecutive=int(specs['n_consecutive']),
             autocorr_reliability=float(specs['autocorr_reliability']),
         ))

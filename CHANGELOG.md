@@ -52,6 +52,12 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 - **`--refic-idx` now chooses the internal coordinate a single-molecule build starts from.**
   `CharmmResi.to_psfgen` read it from a `'refic-idx'` key no caller passes, so every build used
   index 0. An index out of range is now refused with a warning instead of raising.
+- **`min_steps` on `density_equilibrate` and `membrane_equilibrate` is now a floor on the steps
+  that run takes.** The convergence monitors compare it to the absolute NAMD step. Any run
+  starting past step `min_steps` therefore began with its floor already met: every
+  density_equilibrate after a minimize and NVT (examples 3-6), example 17's second calibration
+  patch, and the top-level membrane stages of examples 16 and 17. Those runs could certify
+  convergence earlier than their floors allow. This changes those examples' builds.
 
 ### Documentation
 

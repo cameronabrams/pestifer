@@ -69,6 +69,7 @@ class ChunkedEquilibrateTask(MDTask):
     """
 
     _ensemble = 'NPT'
+    _start_step = 0   #: absolute step this equilibration starts at; set by do() before _setup
     _provision_message = 'ensemble: NPT (convergence-driven)'
 
     def provision(self, packet: dict):
@@ -93,9 +94,13 @@ class ChunkedEquilibrateTask(MDTask):
         if not state or not state.psf:
             raise PestiferBuildError(f'{self.taskname}: no state PSF to compute observables from')
         self._rows = []
-        self._setup(state, min_steps)
-
         start_step = self.get_current_artifact_data('firsttimestep') or 0
+        # min_steps is a floor on steps THIS equilibration runs, like max_steps below.  The monitors
+        # compare it to absolute NAMD steps (the xst column), so _setup offsets it by this start;
+        # without that, a run starting past step min_steps -- every one after a minimize/NVT, or a
+        # second calibration patch -- began with its floor already met.
+        self._start_step = int(start_step)
+        self._setup(state, min_steps)
         total_steps = start_step
         # max_steps is a per-run BUDGET (steps THIS equilibration may run), not an absolute step ceiling.
         # A membrane_equilibrate whose firsttimestep is already large -- e.g. an asymmetric build's second
