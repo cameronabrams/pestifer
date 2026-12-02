@@ -33,3 +33,8 @@ class TestTer(unittest.TestCase):
         self.assertEqual(ter.chainID, pr.residue.chainID)
         self.assertEqual(ter.resname, pr.residue.resName)
         self.assertEqual(ter.resid, ResID(resseqnum=pr.residue.seqNum, insertion=pr.residue.iCode))
+
+
+class TestTerListDescribe(unittest.TestCase):
+    def test_describe(self):
+        self.assertEqual(TerList([]).describe(), "<TerList with 0 TER records>")
