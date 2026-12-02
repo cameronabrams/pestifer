@@ -6,7 +6,6 @@ psfgen log parsing utility
 
 import logging
 import os
-import re
 
 from .logparser import LogParser, get_single
 
@@ -31,37 +30,20 @@ class PsfgenLogParser(LogParser):
     """
     def __init__(self, basename='psfgen-logparser'):
         super().__init__()
-        self.line_idx = [0]  # byte offsets of lines
-        self.processed_line_idx = []
         self.metadata = {}
         self.basename = basename
 
     def update(self, bytes: str):
         """
-        Update the Psfgen log parser with new bytes of data. This method appends the new bytes to the byte collector and processes the lines in the log file.
-        
+        Update the Psfgen log parser with new bytes of data.  This method appends the new bytes to the byte collector and processes every line completed by them (see :meth:`process_complete_lines <pestifer.logparsers.logparser.LogParser.process_complete_lines>`).
+
         Parameters
         ----------
-        bytes : bytes
-            The bytes to update the log parser with. This can be a string or bytes object containing the log data.
+        bytes : str
+            The new log text; it need not begin or end on a line boundary.
         """
         super().update(bytes)
-        last_line_idx = self.line_idx[-1]
-        addl_line_idx = [m.start()+1+last_line_idx for m in re.finditer(os.linesep,self.byte_collector[last_line_idx:])]
-        scan_ldx = [last_line_idx]  # in case last line was incomplete in a previous pass
-        if len(addl_line_idx) > 1:
-            scan_ldx.extend(addl_line_idx)
-        for i, j in zip(scan_ldx[:-1], scan_ldx[1:]):
-            if i not in self.processed_line_idx:
-                line = self.byte_collector[i:j]
-                self.process_line(line)
-                self.processed_line_idx.append(i)
-        if len(addl_line_idx) > 1:
-            self.line_idx.extend(addl_line_idx)
-            last_line = self.byte_collector[addl_line_idx[-1]:]
-            if last_line.endswith(os.linesep):
-                self.process_line(last_line)
-                self.processed_line_idx.append(addl_line_idx[-1])
+        self.process_complete_lines()
 
     def process_line(self, line: str):
         """

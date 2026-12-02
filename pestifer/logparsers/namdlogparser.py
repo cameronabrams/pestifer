@@ -6,9 +6,7 @@ NAMD log parsing utility
 
 import logging
 import os
-import re 
 
-import numpy as np
 import pandas as pd
 
 from pathlib import Path
@@ -120,8 +118,6 @@ class NAMDLogParser(LogParser):
 
     def __init__(self, basename='namd-logparser'):
         super().__init__()
-        self.line_idx = [0]  # byte offsets of lines
-        self.processed_line_idx = []
         self.time_series_data = {}
         self.metadata = {}
         self.dataframes = {}
@@ -560,32 +556,15 @@ class NAMDLogParser(LogParser):
 
     def update(self, bytes: str):
         """
-        Update the NAMD log parser with new bytes of data. This method appends the new bytes to the byte collector and processes the lines in the log file. It identifies the end of each line and processes each line based on its content.  This is best used on a log file that is being written to, such as a live NAMD simulation log file.  For static files, use the :meth:`static <pestifer.logparsers.namdlogparser.NAMDLog.static>` method instead.
+        Update the NAMD log parser with new bytes of data.  This method appends the new bytes to the byte collector and processes every line completed by them (see :meth:`process_complete_lines <pestifer.logparsers.logparser.LogParser.process_complete_lines>`).  This is best used on a log file that is being written to, such as a live NAMD simulation log file.  For static files, use the :meth:`static <pestifer.logparsers.namdlogparser.NAMDLogParser.static>` method instead.
 
         Parameters
         ----------
-        bytes : bytes
-            The bytes to update the log parser with. This can be a string or bytes object containing the log data.
+        bytes : str
+            The new log text; it need not begin or end on a line boundary.
         """
         super().update(bytes) # this just appends the bytes to the byte_collector
-        last_line_idx = self.line_idx[-1] # recall byte index of last line processed
-        addl_line_idx = [m.start()+1+last_line_idx for m in re.finditer(os.linesep,self.byte_collector[last_line_idx:])]
-        scan_ldx = [last_line_idx] # in case last line was incomplete in a previous pass
-        if len(addl_line_idx) > 1:
-            scan_ldx.extend(addl_line_idx)
-        for i, j in zip(scan_ldx[:-1], scan_ldx[1:]):
-            if i not in self.processed_line_idx:
-                line = self.byte_collector[i:j]
-                result = self.process_line(line)
-                if result == -1:  # bail out key found, stop processing
-                    return
-                self.processed_line_idx.append(i)
-        if len(addl_line_idx) > 1:
-            self.line_idx.extend(addl_line_idx)
-            last_line = self.byte_collector[addl_line_idx[-1]:]
-            if last_line.endswith(os.linesep):
-                self.process_line(last_line)
-                self.processed_line_idx.append(addl_line_idx[-1])
+        self.process_complete_lines()
 
     def measure_progress(self):
         """
