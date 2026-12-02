@@ -550,6 +550,7 @@ class AsymmetricUnit:
             The segment to add to the asymmetric unit.
         """
         self.segments.append(seg)
+        self.segments.register_segname(seg.segname, seg.segtype)
 
     def ingest_grafts(self, grafts: GraftList, residues: ResidueList, links: LinkList):
         """

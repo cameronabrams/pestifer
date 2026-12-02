@@ -471,7 +471,23 @@ class SegmentList(BaseObjList[Segment]):
             """ Since we are building from a complete psf/pdb set, there should be no
             chainID collisions, but each segment should represent only one chainID. """
             self.chainIDmanager.touch(my_chainID)
-            self.append(Segment(matching_residues, segname=seg.segname, specs=self.seq_spec, skip_uniquify=True))
+            new_seg = Segment(matching_residues, segname=seg.segname, specs=self.seq_spec, skip_uniquify=True)
+            self.append(new_seg)
+            self.register_segname(new_seg.segname, new_seg.segtype)
+
+    def register_segname(self, segname: str, segtype: str):
+        """
+        Record a segment that has been appended to this list in the per-segname bookkeeping
+        (``segnames``, ``segtype_of_segname``, ``counters_by_segtype``).
+
+        ``segnames`` is what a biological assembly's chain maps are generated from, so a segment
+        appended without being registered here is absent from every map; once any map is
+        non-empty, :meth:`~pestifer.molecule.transform.Transform.includes` then reports that
+        segment as not part of the image, and the psfgen writer skips it.
+        """
+        self.segnames.append(segname)
+        self.segtype_of_segname[segname] = segtype
+        self.counters_by_segtype[segtype] = self.counters_by_segtype.get(segtype, 0) + 1
 
     def get_residue_to_segname_map(self) -> dict:
         """Return a mapping from id(residue) → segname for all residues in all segments."""

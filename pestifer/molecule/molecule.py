@@ -16,6 +16,7 @@ from .bioassemb import BioAssembList, BioAssemb
 from .chainidmanager import ChainIDManager
 from .segment import Segment
 
+from ..core.errors import PestiferBuildError
 from ..core.objmanager import ObjManager
 
 from ..objs.cleavagesite import CleavageSiteList
@@ -721,6 +722,30 @@ class Molecule:
                     })
         return tails
 
+    def _map_daughter_into_active_assembly(self, parent: Segment, daughter: Segment):
+        """
+        Put a segment created by cleavage into the chain maps of the already-activated
+        biological assembly, wherever its parent is.
+
+        The maps are generated once, at activation, from the A.U.'s segnames; a daughter created
+        afterwards is in none of them, and a non-empty map is authoritative about which segments
+        an image contains (:meth:`~pestifer.molecule.transform.Transform.includes`), so without
+        this the daughter would not be built.  Cleavage runs on the identity image of a rebuilt
+        state; a daughter for a non-identity image would need a fresh chain ID per image, which
+        nothing here assigns, so that case is refused rather than built wrongly.
+        """
+        ba = getattr(self, 'active_biological_assembly', None)
+        if ba is None:
+            return
+        for T in ba.transforms:
+            if not T.chainIDmap or parent.segname not in T.chainIDmap:
+                continue
+            if not T.is_identity():
+                raise PestiferBuildError(f'cannot cleave segment {parent.segname}: biological-assembly '
+                                         f'transform {T.index} is not the identity, and a cleavage '
+                                         f'daughter has no chain ID assigned in its image')
+            T.chainIDmap[daughter.segname] = daughter.segname
+
     def cleave_chains(self, clv_list: CleavageSiteList):
         """
         Cleave segments in the asymmetric unit based on a list of cleavage specifications.
@@ -745,9 +770,15 @@ class Molecule:
                 if not S.residues.filter(lambda x, clv=clv: x.resid == clv.resid1):
                     continue
                 DchainID = cm.next_unused_chainID()
+                # On a PSF-rebuilt molecule the chainID manager knows the atoms' chain IDs, not the
+                # segment names, which may be single letters too (e.g. a water segment 'B' whose
+                # atoms carry chain 'A'); a daughter must not take an existing segment's name.
+                while DchainID in au.segments.segnames:
+                    DchainID = cm.next_unused_chainID()
                 logger.debug(f'Cleaving segment {S.segname} at {clv} to make new segment with chainID {DchainID}')
                 D = S.cleave(clv, DchainID)
                 au.add_segment(D)
+                self._map_daughter_into_active_assembly(S, D)
 
                 ssbonds = topomods.get('ssbonds', [])
                 if ssbonds:
