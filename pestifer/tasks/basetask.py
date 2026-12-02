@@ -968,7 +968,7 @@ class VMDTask(BaseTask, ABC):
         # 'namd_global_config': self.config['user']['namd'],
         force_constant = specs.get('k', self.namd_global_config['harmonic']['spring_constant'])
         constrained_atoms_def = specs.get('atoms', 'all')
-        logger.debug(f'constraint spec: {specs["atoms"]}')
+        logger.debug(f'constraint spec: {constrained_atoms_def}')
         c_pdb = specs.get('consref', '')
         if not c_pdb:
             c_pdb = f'{self.basename}-constraints.pdb'
