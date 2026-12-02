@@ -693,3 +693,42 @@ class TestCifResidueMap(unittest.TestCase):
                                    charge=' '))
         cm = ResidueList([plain, inserted, missing, pdb_sourced]).cif_residue_map()
         self.assertEqual(cm, {'A:3': 'G:33', 'A:4': 'G:33A', 'A:5': 'G:33B'})
+
+
+class TestResidueSelectionsOnShortChains(unittest.TestCase):
+    """
+    BaseObjList.get returns a bare object for a single match, so a "chain" selected with get
+    stopped being a list when the chain held one residue.  Selections that must be lists use
+    filter.  Also: != is the negation of ==, which compares chainID too.
+    """
+
+    @staticmethod
+    def _res(resname, n, chainID, resolved=True, segtype='protein'):
+        return Residue(resname=resname, resid=ResID(n), chainID=chainID, resolved=resolved,
+                       segtype=segtype, segname=chainID, atoms=AtomList([]))
+
+    def test_ne_compares_chainID(self):
+        a, b = self._res('ALA', 10, 'A'), self._res('ALA', 10, 'B')
+        self.assertFalse(a == b)
+        self.assertTrue(a != b)
+        self.assertFalse(a != self._res('GLY', 10, 'A'))
+
+    def test_substitution_on_a_one_residue_chain(self):
+        rl = ResidueList([self._res('ALA', 1, 'A'), self._res('GLY', 1, 'B')])
+        slist = SubstitutionList([Substitution(chainID='B', resid1=ResID(1), resid2=ResID(1), subseq='W')])
+        seqadvs, deleted = rl.substitutions(slist)
+        self.assertEqual([(a.chainID, a.dbRes) for a in seqadvs], [('B', 'TRP')])
+
+    def test_renumber_with_a_single_protein_residue(self):
+        prot = self._res('ALA', 1, 'A')
+        lig = self._res('NAG', 1, 'A', segtype='glycan')
+        rl = ResidueList([prot, lig])
+        rl.renumber(LinkList([]))
+        self.assertEqual(prot.resid, ResID(1))
+        self.assertEqual(lig.resid, ResID(2))
+
+    def test_resrange_yields_residues_of_the_named_chain(self):
+        rl = ResidueList([self._res('ALA', 1, 'A'), self._res('GLY', 1, 'B'),
+                          self._res('SER', 2, 'A'), self._res('THR', 2, 'B')])
+        got = list(rl.resrange(Deletion(chainID='B', resid1=ResID(1), resid2=ResID(2))))
+        self.assertEqual([(r.chainID, r.resname) for r in got], [('B', 'GLY'), ('B', 'THR')])

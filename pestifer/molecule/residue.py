@@ -565,7 +565,7 @@ class Residue(ResiduePlaceholder):
             True if this residue does not have the same residue sequence number and insertion code as the other residue,
             False otherwise.
         """
-        return self.resid != other.resid if isinstance(other, Residue) else self.resid != ResID(other)
+        return not self.__eq__(other)
 
     def __le__(self,other):
         """
@@ -906,7 +906,7 @@ class ResidueList(BaseObjList[Residue]):
         assert hasattr(rngrec,'chainID'), 'resrange requires a chainID'
         assert hasattr(rngrec,'resid1'), 'resrange requires a resid1'
         assert hasattr(rngrec,'resid2'), 'resrange requires a resid2'
-        subR = self.get(lambda x: x.chainID == rngrec.chainID)
+        subR = self.filter(lambda x: x.chainID == rngrec.chainID)
         subR.sort()
         r1 = rngrec.resid1
         r2 = rngrec.resid2
@@ -918,7 +918,7 @@ class ResidueList(BaseObjList[Residue]):
                 idx2 = subR.index(R2)
                 assert idx2 >= idx1
                 for j in range(idx1, idx2 + 1):
-                    yield self[j]
+                    yield subR[j]
         return []
     
     def do_deletions(self, Deletions: DeletionList):
@@ -991,7 +991,7 @@ class ResidueList(BaseObjList[Residue]):
         for s in SL.data:
             subseq = s.subseq
             currsubidx = 0
-            chain: ResidueList = self.get(lambda x: x.chainID == s.chainID)
+            chain: ResidueList = self.filter(lambda x: x.chainID == s.chainID)
             r1 = chain.filter(lambda x: x.resid == s.resid1)[0]
             r2 = chain.filter(lambda x: x.resid == s.resid2)[0]
             # in sequence order, not storage order: resolved residues are stored ahead of missing
@@ -1083,7 +1083,7 @@ class ResidueList(BaseObjList[Residue]):
         links : :class:`~pestifer.objs.link.LinkList`
             A list of links that may contain residue sequence numbers that need to be updated.
         """
-        protein_residues: ResidueList = self.get(lambda x: x.segtype == 'protein')
+        protein_residues: ResidueList = self.filter(lambda x: x.segtype == 'protein')
         if protein_residues is None or len(protein_residues) == 0: return
         min_protein_resid = min([x.resid for x in protein_residues.data])
         max_protein_resid = max([x.resid for x in protein_residues.data])
@@ -1094,10 +1094,10 @@ class ResidueList(BaseObjList[Residue]):
         logger.debug(f'There are {len(protein_residues)} (resids {min_protein_resid} to {max_protein_resid}) protein residues and {len(non_protein_residues)} non-protein residues')
         assert len(self) == (len(protein_residues) + len(non_protein_residues))
         non_protein_residues_in_conflict = ResidueList([])
-        for np in non_protein_residues.data:
-            tst = protein_residues.get(lambda x: x.chainID == np.chainID and x.resid == np.resid)
+        for npr in non_protein_residues.data:
+            tst = protein_residues.get(lambda x: x.chainID == npr.chainID and x.resid == npr.resid)
             if tst:
-                non_protein_residues_in_conflict.append(np)
+                non_protein_residues_in_conflict.append(npr)
         for npc in non_protein_residues_in_conflict.data:
             non_protein_residues.remove(npc)
         logger.debug(f'There are {len(non_protein_residues_in_conflict)} non-protein residues with resid that conflict with protein residues')
