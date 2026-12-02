@@ -803,46 +803,6 @@ class ResidueList(BaseObjList[Residue]):
                 serlist.append(as_type(a.serial))
         return serlist
 
-    def atom_resseqnums(self, as_type=str):
-        """
-        Get a list of residue sequence numbers for all atoms in the residues.
-        
-        Parameters
-        ----------
-        as_type : type, optional
-            The type to which the residue sequence numbers should be converted. Default is str.
-        
-        Returns
-        -------
-        list
-            A list of residue sequence numbers.
-        """
-        rlist=[]
-        for res in self.data:
-            for a in res.atoms:
-                rlist.append(as_type(a.resseqnum))
-        return rlist
-    
-    def atom_resids(self, as_type=ResID):
-        """
-        Get a list of residue IDs for all atoms in the residues.
-        
-        Parameters
-        ----------
-        as_type : type, optional
-            The type to which the residue IDs should be converted. Default is str.
-        
-        Returns
-        -------
-        list
-            A list of residue IDs.
-        """
-        rlist=[]
-        for res in self.data:
-            for a in res.atoms:
-                rlist.append(as_type(a.resid))
-        return rlist
-
     def caco_str(self, upstream_reslist: ResidueList, seglabel: str, tmat: np.ndarray) -> str:
         """
         Generate a string representation of the ``caco`` command to position
@@ -906,22 +866,6 @@ class ResidueList(BaseObjList[Residue]):
                     yield subR[j]
         return []
     
-    def do_deletions(self, Deletions: DeletionList):
-        """
-        Apply a list of deletions to the residue list.
-        
-        Parameters
-        ----------
-        Deletions : list of :class:`~pestifer.objs.deletion.Deletion`
-            A list of deletion ranges to apply. Each deletion range should contain the chain ID, residue sequence numbers, and insertion codes for the start and end of the deletion range.
-        """
-        delete_us = []
-        for d in Deletions:
-            for dr in self.resrange(d):
-                delete_us.append(dr)
-        for d in delete_us:
-            self.remove(d)
-
     def apply_segtypes(self):
         """
         Apply segment types to residues based on their residue names.

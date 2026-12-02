@@ -322,6 +322,13 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ### Removed
 
+- **38 Python functions, methods and classes and 13 `PestiferUtil` Tcl procs that nothing called.**
+  Each had no reference anywhere in the code, tests, Tcl, schema or docs. They are internals,
+  which the newly stated interface policy lets a minor release remove; nothing a config or the
+  command line can reach changes. Among them: the lattice helpers `squareish_lattice` and
+  `orthohexagonal_patch`, `stereo_check`, `TaskDict`, `VMDScripter.write_crot`, and the Tcl procs
+  `namdbin2pdb`, `pdb2namdbin` and `wrap_domain`.
+
 - **`terminate.statefile`.** It was declared and documented but nothing read it. The check for
   config keys that nothing reads now ignores comments, which is how this one got past it.
 

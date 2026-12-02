@@ -398,7 +398,7 @@ class CoordManipulator:
         return r
 
     def _same_chain(self, q, r) -> bool:
-        ridx = self._residue_index()
+        self._residue_index()
         nres = len(self._rchain)
         if q < 0 or r < 0 or q >= nres or r >= nres:
             return False

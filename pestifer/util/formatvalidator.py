@@ -120,22 +120,3 @@ class FormatValidator:
 
 # ---- Convenience functions ----
 
-def validate_format(
-    fmt: str,
-    s: str,
-    field_patterns: Optional[Dict[str, str]] = None,
-    *,
-    greedy: bool = False,
-    flexible_ws: bool = False,
-) -> bool:
-    return FormatValidator(fmt, field_patterns, greedy=greedy, flexible_ws=flexible_ws).fullmatch(s)
-
-def extract_from_format(
-    fmt: str,
-    s: str,
-    field_patterns: Optional[Dict[str, str]] = None,
-    *,
-    greedy: bool = False,
-    flexible_ws: bool = False,
-) -> Optional[Dict[str, str]]:
-    return FormatValidator(fmt, field_patterns, greedy=greedy, flexible_ws=flexible_ws).extract(s)

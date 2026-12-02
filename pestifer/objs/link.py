@@ -622,9 +622,8 @@ class LinkList(BaseObjList[Link]):
             link.atom2 = link.residue2.atoms.get(lambda x: x.name == link.name2 and x.altloc == link.altloc2)
             link.set_patchname()
         # do cross-assignment to find true orphan links and dangling links
-        orphan_1 = ignored_by_ptnr1.assign_objs_to_attr('residue2', Residues, chainID='chainID2', resid='resid2')
-        orphan_2 = ignored_by_ptnr2.assign_objs_to_attr('residue1', Residues, chainID='chainID1', resid='resid1')
-        orphans = orphan_1 + orphan_2
+        ignored_by_ptnr1.assign_objs_to_attr('residue2', Residues, chainID='chainID2', resid='resid2')
+        ignored_by_ptnr2.assign_objs_to_attr('residue1', Residues, chainID='chainID1', resid='resid1')
         # each link whose first partner is absent orphans its second partner and everything
         # downstream of it; collect every such group, not just the last one
         rlist = []

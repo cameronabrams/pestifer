@@ -14,7 +14,6 @@ from   itertools            import product
 
 from   pidibble.pdbparse    import PDBParser
 
-from pestifer.objs import resid
 from pestifer.scripters.namd import NAMDScripter
 from pestifer.scripters.psfgen import PsfgenScripter
 

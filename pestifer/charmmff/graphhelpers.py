@@ -13,10 +13,6 @@ def elem(G: nx.Graph, n: int, element_attr: str = 'element'):
 def is_H(G: nx.Graph, n: int, element_attr: str = 'element'):  return elem(G, n, element_attr) == 'H'
 def is_C(G: nx.Graph, n: int, element_attr: str = 'element'):  return elem(G, n, element_attr) == 'C'
 def is_O(G: nx.Graph, n: int, element_attr: str = 'element'):  return elem(G, n, element_attr) == 'O'
-def is_N(G: nx.Graph, n: int, element_attr: str = 'element'):  return elem(G, n, element_attr) == 'N'
-def is_P(G: nx.Graph, n: int, element_attr: str = 'element'):  return elem(G, n, element_attr) == 'P'
-def is_S(G: nx.Graph, n: int, element_attr: str = 'element'):  return elem(G, n, element_attr) == 'S'
-
 def mark_cc_doubles_by_degree(G: nx.Graph, element_attr: str = 'element', set_other_cc_single: bool = True):
     """
     Set bond 'order' on C-C edges using node degrees only:
@@ -112,16 +108,6 @@ def carbon_component_from_neighbor(G: nx.Graph, start: int, S: set[int], element
             if is_C(G, w, element_attr) and w not in visited:
                 frontier.append(w)
     return G.subgraph(visited).copy()
-
-def leafs_in(sub: nx.Graph, avoid: int = None, element_attr: str = 'element'):
-    """Degree-1 nodes within sub; optionally ignore 'avoid'."""
-    leaves = []
-    for n in sub.nodes:
-        if avoid is not None and n == avoid:
-            continue
-        if sub.degree(n) <= 1:
-            leaves.append(n)
-    return leaves
 
 def anchor_paths(sub: nx.Graph, anchor_adj: int, element_attr: str = 'element'):
     """One path per terminal leaf within the connected piece containing anchor_adj."""

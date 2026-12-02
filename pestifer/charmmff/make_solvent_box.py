@@ -101,15 +101,6 @@ def pack_cubic(mol_coords: np.ndarray, nmol: int, edge: float, seed=None,
     return placed
 
 
-def _segid(i: int) -> str:
-    """A 4-character base-36 segid for the i-th molecule (covers 36^4 = 1.6M copies)."""
-    digits = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-    s = ''
-    for _ in range(4):
-        i, r = divmod(i, 36)
-        s = digits[r] + s
-    return s
-
 
 # VMD's solvate plugin hardwires the segid ``QQQ`` for the solvent box it tiles (it selects
 # ``segid QQQ`` and calls ``delatom QQQ``); a box built with any other segid does not tile --

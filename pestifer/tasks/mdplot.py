@@ -843,7 +843,6 @@ class MDPlotTask(BaseTask):
                     logger.debug(f'Column {col} found in multiple dataframes')
 
         timeseries = self.specs.get('timeseries', [])
-        time_step_column_names = self.specs.get('time_step_column_names', ['TS', 'step', 'steps'])
         histograms = self.specs.get('histograms', [])
         profiles = self.specs.get('profiles', [])
         if len(profiles) > 0:

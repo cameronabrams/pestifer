@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 from .charmmfftop import CharmmMassDict, CharmmMassList, CharmmResiDict, CharmmResi
-from .pdbrepository import PDBRepository, PDBInput
+from .pdbrepository import PDBRepository
 from ..core.labels import Labels
 from ..util.cacheable_object import CacheableObject, TarBytesFS
 from ..util.patch import apply_unified_diff
@@ -826,21 +826,11 @@ class CHARMMFFContent(CacheableObject):
             raise RuntimeError('CHARMMFFContent must be provisioned before accessing residues or patches')
         return self.residues.get_residue(resname)
 
-    def get_pres(self, presname: str) -> CharmmResi | None:
-        if not self.provisioned:
-            raise RuntimeError('CHARMMFFContent must be provisioned before accessing residues or patches')
-        return self.patches.get_residue(presname)
-
     def __contains__(self, resi_or_pres_name: str) -> bool:
         if not self.provisioned:
             raise RuntimeError('CHARMMFFContent must be provisioned before accessing residues or patches')
         return resi_or_pres_name in self.residues or resi_or_pres_name in self.patches
     
-    def checkout_pdb(self, name: str) -> PDBInput | None:
-        if not self.provisioned:
-            raise RuntimeError('CHARMMFFContent must be provisioned before accessing PDB repository')
-        return self.pdbrepository.checkout(name)
-
 class CHARMMFFStreamID:
     """
     A class for handling the CHARMM force field stream ID and substream ID.

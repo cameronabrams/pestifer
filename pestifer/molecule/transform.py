@@ -141,17 +141,6 @@ class Transform(BaseObj):
             return target
         return apply_tmat(self.tmat, np.asarray(target, dtype=float))
 
-    def set_chainIDmap(self, chainIDmap: dict[str, str]):
-        """
-        Sets the chain ID mapping for the transformation.
-        
-        Parameters
-        ----------
-        chainIDmap : dict
-            A dictionary mapping original chain IDs to new chain IDs.
-        """
-        self.chainIDmap = chainIDmap
-
     def is_identity(self):
         """
         Checks if the transformation is an identity transformation.

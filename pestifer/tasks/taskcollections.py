@@ -1,5 +1,5 @@
 import logging
-from collections import UserList, UserDict
+from collections import UserList
 
 
 from . import task_classes
@@ -68,8 +68,3 @@ class TaskList(UserList[BaseTask]):
                 prior = data[-1]
         return cls(data)
 
-class TaskDict(UserDict[str, BaseTask]):
-    """
-    A dictionary of task specifications.
-    """
-    pass

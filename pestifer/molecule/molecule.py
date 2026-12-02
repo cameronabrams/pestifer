@@ -137,7 +137,6 @@ class Molecule:
                 my_logger(source["prebuilt"], logger.debug)
                 psf = source['prebuilt']['psf']
                 pdb = source['prebuilt']['pdb']
-                xsc = source['prebuilt'].get('xsc', '')
                 logger.debug(f'Using prebuilt psf {psf} and pdb {pdb}')
                 p_struct = PDBParser(filepath=pdb).parse().parsed
             else:

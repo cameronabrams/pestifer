@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import logging
 
-from pydantic import Field
 logger = logging.getLogger(__name__)
 
 from pydantic import Field

@@ -140,36 +140,6 @@ class Example(BaseObj):
         """
         return yaml.dump(self.to_dict(ignore_none=True), default_flow_style=False)
 
-    def update_options(self, author_name: str = None, author_email: str = None, auxiliary_inputs: list[str] = None, outputs: list[str] = None) -> 'Example':
-        """
-        Update the optional attributes of the example in place.  Return the Example instance itself.
-        
-        Parameters
-        ----------
-        author_name : str, optional
-            The new name of the author of the example.
-        author_email : str, optional
-            The new email of the author of the example.
-        auxiliary_inputs : list[str], optional
-            A new list of auxiliary inputs for the example.
-        outputs : list[str], optional
-            A new list of outputs for the example.
-
-        Returns
-        -------
-        Example
-            The updated Example instance.
-        """
-        if author_name is not None:
-            self.author_name = author_name
-        if author_email is not None:
-            self.author_email = author_email
-        if auxiliary_inputs is not None:
-            self.auxiliary_inputs = auxiliary_inputs
-        if outputs is not None:
-            self.outputs = outputs
-        return self
-
 class ExampleList(BaseObjList[Example]):
     """
     Represents a list of examples.
@@ -179,24 +149,6 @@ class ExampleList(BaseObjList[Example]):
 
     def describe(self) -> str:  
         return f'ExampleList with {len(self.data)} examples'
-
-    @classmethod
-    def from_list_of_dicts(cls, examples_list) -> 'ExampleList':
-        """
-        Create an ExampleList from a list of dictionaries.
-        
-        Parameters
-        ----------
-        examples_list : list of dict
-            A list of dictionaries, each representing an example.
-        
-        Returns
-        -------
-        ExampleList
-            An instance of ExampleList containing the examples.
-        """
-        examples = [Example(**example_data) for example_data in examples_list]
-        return cls(examples)
 
     def append(self, example: Example):
         """
@@ -220,17 +172,6 @@ class ExampleList(BaseObjList[Example]):
             A YAML representation of the examples.
         """
         return yaml.dump([example.to_dict(ignore_none=True) for example in self.data], default_flow_style=False)
-
-    def to_list_of_dicts(self) -> list:
-        """
-        Convert the list of examples to a list of dictionaries.
-        
-        Returns
-        -------
-        list
-            A list of dictionaries, each representing an example.
-        """
-        return [example.to_dict(ignore_none=True) for example in self.data]
 
     def from_yaml(self, yaml_str: str, overwrite: bool = False):
         """

@@ -338,13 +338,6 @@ class BaseTask(ABC):
         self.log_message(msg)
         return self.result
         
-    def stash_current_artifact(self, key):
-        """
-        Stash the current artifact with the specified key into the history.
-        This method moves the current artifact from the context to the history list.
-        """
-        self.pipeline.stash(key)
-
     def get_current_artifact_data(self, key):
         """ 
         Get the current artifact data with the specified key from the context.

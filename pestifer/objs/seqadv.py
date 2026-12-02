@@ -301,11 +301,3 @@ class SeqadvList(BaseObjList[Seqadv]):
             self.remove(s)
         return delete_us
     
-    def update_from_residues(self):
-        """
-        Updates the chainID attribute of each Seqadv in the list from its residue.
-        This method iterates over each Seqadv in the list and calls its ``update_from_residue`` method.
-        It updates the chainID attribute of each Seqadv based on its residue attribute.
-        """
-        for s in self.data:
-            s.update_from_residue()

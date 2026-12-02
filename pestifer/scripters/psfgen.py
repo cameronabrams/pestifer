@@ -558,10 +558,8 @@ class PsfgenScripter(VMDScripter):
         seglabel: str = segment.segname
         image_seglabel: str = chainIDmap.get(seglabel, seglabel)
         is_image: bool = image_seglabel != seglabel
-        segtype: str = segment.segtype
         objmanager: ObjManager = segment.objmanager
         seqmods: dict = objmanager.get('seq', {})
-        topomods: dict = objmanager.get('topol', {})
         seg_grafts: GraftList = seqmods.get('grafts', GraftList([]))
 
         transform.register_mapping(segment.segtype, image_seglabel, seglabel)

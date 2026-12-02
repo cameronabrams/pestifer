@@ -24,25 +24,6 @@ class PestiferColorMap(UserList):
             cc = np.array(np.array(c) * 255, dtype=int)
             self.data.append(ColorRGB(*cc))
 
-    def hue(self, x: float):
-        """
-        Get a color from the colormap based on a float input in the range [0, 1].
-        
-        Parameters
-        ----------
-        x : float
-            A float value in the range [0, 1] to select a color from the colormap.
-        
-        Returns
-        -------
-        ColorRGB
-            The corresponding ColorRGB object from the colormap.
-        """
-        if x < 0.0 or x > 1.0:
-            raise ValueError("Input must be in the range [0, 1]")
-        index = int(x * (len(self.data) - 1))
-        return self.data[index]
-
 
 __plasma__ = PestiferColorMap('plasma')
 

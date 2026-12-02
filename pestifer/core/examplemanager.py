@@ -378,7 +378,6 @@ class ExampleManager:
                 else:
                     logger.warning(f'Declared output file {f} does not exist in {os.getcwd()}')
         else:
-            existing_yaml_file_path = self.scriptpath(example)
             if overwrite and user_yaml_file_path.is_file():
                 shutil.copy(user_yaml_file_path, example_inputs_subfolder)
             if example.auxiliary_inputs:

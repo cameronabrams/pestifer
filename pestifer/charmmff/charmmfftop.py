@@ -1264,11 +1264,11 @@ class CharmmResi:
         W.addline(r'}')
         # put reference atom at origin
         W.addline(f'psfset coord A 1 {refatom.name} '+r'{0 0 0}')
-        b1a1, b1a2, b1l = refic.bonds[0].name1, refic.bonds[0].name2, refic.bonds[0].length
+        b1a1, b1l = refic.bonds[0].name1, refic.bonds[0].length
         partner = b1a1
         # partner is the first atom in the IC, put along x-axis
         W.addline(f'psfset coord A 1 {partner} '+r'{'+f'{b1l:.5f}'+r' 0 0}')
-        a1a1, a1a2, a1a3, a1d = refic.angles[0].name1, refic.angles[0].name2, refic.angles[0].name3, refic.angles[0].degrees
+        a1a3, a1d = refic.angles[0].name3, refic.angles[0].degrees
         W.addline(f'set a [expr {a1d}*acos(-1.0)/180.0]')
         W.addline(f'set x [expr {b1l}*cos($a)]')
         W.addline(f'set y [expr {b1l}*sin($a)]')

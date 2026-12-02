@@ -153,27 +153,6 @@ class ResID(BaseObj):
             new_insertion_code = chr(new_ord)
             return ResID(resseqnum=self.resseqnum, insertion=new_insertion_code)
 
-    @staticmethod
-    def join_ri(resseqnum: int, insertion: str | None = None) -> str:
-        """
-        Joins a residue sequence number and an insertion code into a single string.
-
-        Parameters
-        ----------
-        resseqnum: int
-            The residue sequence number, e.g., 123.
-        insertion: str | None
-            The insertion code, e.g., ``A``. If there is no insertion code, this
-            should be an empty string or None.
-        
-        Returns
-        -------
-        str: The combined residue number and insertion code as a string.
-        """
-        if insertion is None or insertion == '':
-            return str(resseqnum)
-        return f'{resseqnum}{insertion}'
-
 class ResIDList(BaseObjList[ResID]):
     """
     A list of ResID objects.

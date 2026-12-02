@@ -217,21 +217,6 @@ class PSFTopoElementList(UserList[PSFTopoElement]):
         for b in self:
             b.ingest_coordinates(A, pos_key=pos_key, meta_key=meta_key)
 
-    @countTime
-    def assign_cell_indexes(self, LC: Linkcell):
-        """
-        Assign the link cell index to each topology element in the list based on their center of mass.
-        This method iterates over each PSF topology element in the list and calls the ``assign_cell_index`` method
-        of each element to determine and assign the link cell index using the provided link cell object.
-
-        Parameters
-        ----------
-        LC : LinkCell
-            The link cell object used to assign the link cell index to each topology element.
-        """
-        for b in self.data:
-            b.assign_cell_index(LC)
-
     def validate_images(self, box: np.ndarray):
         """
         Validate whether all topology elements in the list are within the same image based on the provided box

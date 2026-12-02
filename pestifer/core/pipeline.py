@@ -284,28 +284,6 @@ class PipelineContext:
         my_logger([x.name for x in file_artifacts], logger.debug, depth=1)
         return FileArtifactList([x for x in file_artifacts if x.exists()])
 
-    def context_to_string(self) -> str:
-        """ 
-        Report the current artifacts in the pipeline context.
-        
-        Returns
-        -------
-        str
-            A string representation of the current artifacts in the pipeline context.
-        """
-        return "\n".join([f"{k}: {a.data}" for k, a in self.head.items()])
-
-    def history_to_string(self) -> str:
-        """ 
-        Report the history of artifacts in the pipeline context.
-        
-        Returns
-        -------
-        str
-            A string representation of the history of artifacts in the pipeline context.
-        """
-        return "\n".join([f"{h.key}: {h.data} (produced by {h.produced_by})" for h in self.history])
-
     def stash(self, key: str) -> str:
         """
         Stash the current artifact under a new key.

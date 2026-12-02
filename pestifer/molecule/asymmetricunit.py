@@ -537,42 +537,6 @@ class AsymmetricUnit:
         self.segments.append(seg)
         self.segments.register_segname(seg.segname, seg.segtype)
 
-    def ingest_grafts(self, grafts: GraftList, residues: ResidueList, links: LinkList):
-        """
-        Ingests grafts into the asymmetric unit.
-
-        Parameters
-        ----------
-        grafts : GraftList
-            The list of grafts to ingest.
-        residues : ResidueList
-            The list of residues in the asymmetric unit.
-        links : LinkList
-            The list of links in the asymmetric unit.
-        """
-        for g in grafts.data:
-            graft_chainID = g.chainID
-            chain_residues = residues.newfilter(lambda x: x.chainID == graft_chainID)
-            # last_chain_residue_idx=residues.index(chain_residues[-1])
-            next_available_resid = max([x.resid for x in chain_residues]) + 1
-            g_topomods = g.source_molecule.objmanager.get('topol', {})
-            g_links = g_topomods.get('links', LinkList([]))
-            g.source_seg = g.source_molecule.asymmetric_unit.segments.get(lambda x: x.segname == g.source_chainID)
-            # build the list of new residues this graft contributes; the index residue is not included!
-            g.my_residues = ResidueList([])
-            for residue in g.source_seg.residues.data:
-                if residue > f'{g.source_resid1}' and residue <= f'{g.source_resid2}':
-                    residue.set_resid(next_available_resid)
-                    residue.set_chainID(graft_chainID)
-                    next_available_resid += 1
-                    g.my_residues.append(residue)
-            # only ingest links that are internal to this set of residues
-            ingested_links = 0
-            for l in g_links.data:
-                if l.residue1 in g.my_residues and l.residue2 in g.my_residues:
-                    links.append(l)
-                    ingested_links += 1
-            logger.debug(f'Chain {graft_chainID} of raw asymmetric unit ingests {len(g.my_residues)} residues and {ingested_links} links from graft {g.id}')
                 # residues.insert(last_chain_residue_idx+1,r)
                 # last_chain_residue_idx+=1
 

@@ -16,7 +16,6 @@ from ..molecule.residue import ResidueList
 
 from ..objs.align import Align
 from ..objs.transfer_coords import TransferCoords
-from ..objs.crot import Crot
 from ..objs.rottrans import RotTrans
 
 from ..util.util import reduce_intlist
@@ -293,53 +292,6 @@ class VMDScripter(TcLScripter):
         if cleanup:
             logger.debug(f'Post-execution clean-up: {len(self.F)} files removed.')
             self.F.flush()
-
-    def write_crot(self, crot: Crot, chainIDmap: dict = {}, molid: str = None):
-        """
-        Write a CROT object to the VMD script.
-        This method generates VMD commands to create a CROT object based on the provided CROT data.
-
-        Parameters
-        ----------
-        crot : Crot
-            The CROT object containing the data to be written to the script.
-        chainIDmap : dict, optional
-            A mapping of original chain IDs to new chain IDs. Default is an empty dictionary.
-        molid : str, optional
-            The molid variable name to operate on; defaults to the scripter's current molecule.
-        """
-
-        the_chainID = chainIDmap.get(crot.chainID, crot.chainID)
-        molid = f'${self.molid_varname}' if not molid else f'${molid}'
-        if crot.angle in ['PHI', 'PSI', 'OMEGA']:
-            self.addline('set r1 [[atomselect {} "chain {} and resid {} and name CA"] get residue]'.format(molid, the_chainID, crot.resid1.resid))
-            self.addline('set r2 [[atomselect {} "chain {} and resid {} and name CA"] get residue]'.format(molid, the_chainID, crot.resid2.resid))
-            if crot.resid1 <= crot.resid2:
-                direction = 'C'
-            else:
-                direction = 'N'
-            self.addline(f'brot {molid} $r1 $r2 {crot.angle.lower()} {direction} {crot.degrees}')
-        elif crot.angle in ['CHI1','CHI2']:  # this is a side-chain bond
-            self.addline('set r1 [[atomselect {} "chain {} and resid {} and name CA"] get residue]'.format(molid,the_chainID,crot.resid1.resid))
-            self.addline(f'brot {molid} $r1 -1 {crot.angle[:-1].lower()} {crot.angle[-1]} {crot.degrees}')
-        elif crot.angle=='ANGLEIJK':
-            logger.warning('ANGLEIJK is deprecated as an irotation (it is a rigid-body segment '
-                           'rotation, not an internal-coordinate one); use the transrot '
-                           'AXISANGLE movetype instead.')
-            self.addline('set rotsel [atomselect {} "segname {}"]'.format(molid,crot.segnamejk))
-            selI = f'segname {crot.segnamei} and resid {crot.residi.resid} and name {crot.atomi}'
-            selJ = f'segname {crot.segnamejk} and resid {crot.residj.resid} and name {crot.atomj}'
-            selK = f'segname {crot.segnamejk} and resid {crot.residk.resid} and name {crot.atomk}'
-            self._write_axisangle_rotation('rotsel', selI, selJ, selK, crot.degrees, molid)
-        elif crot.angle=='ALPHA':
-            self.addline('set r1 [[atomselect {} "chain {} and resid {} and name CA"] get residue]'.format(molid,the_chainID,crot.resid1.resid))
-            self.addline('set r2 [[atomselect {} "chain {} and resid {} and name CA"] get residue]'.format(molid,the_chainID,crot.resid2.resid))
-            self.addline('set rterm [[atomselect {} "chain {} and resid {} and name CA"] get residue]'.format(molid,the_chainID,crot.resid3.resid))
-            self.addline('fold_alpha $r1 $r2 $rterm {}'.format(molid))
-        elif crot.angle=='GLYCAN_PENDANT':
-            self.addline('glycan_pendant_rotate {} {} {} {} {} {} {}'.format(molid,the_chainID,crot.residi.resid,crot.residj.resid,crot.atomi,crot.atomj,crot.degrees))
-        else:
-            raise ValueError(f'Unknown CROT angle type: {crot.angle}')
 
     def write_rottrans(self, rottrans: RotTrans, molid: str = None):
         """Emit VMD commands for a rigid-body transformation of a (possibly partial) fragment.

@@ -573,12 +573,6 @@ class FileArtifactList(ArtifactList):
         """
         return all(artifact.exists() for artifact in self.data)
 
-    def paths_to_list(self) -> list[Path]:
-        """
-        Convert the list of artifact files in the caller to a list of their paths.
-        """
-        return [artifact.path for artifact in self.data]
-
     def unique_paths(self) -> FileArtifactList:
         """
         Reduce the list so that all paths are unique.
@@ -1208,13 +1202,6 @@ class CSVDataFileArtifact(DataFileArtifact):
     ext: str = 'csv'
 
 @dataclass
-class CSVDataFileArtifactList(DataFileArtifactList):
-    """
-    A list of CSV data file artifacts.
-    """
-    description: str = "List of CSV data files"
-
-@dataclass
 class PNGImageFileArtifact(FileArtifact):
     """
     A PNG image file artifact.
@@ -1224,9 +1211,3 @@ class PNGImageFileArtifact(FileArtifact):
     mime_type: str = 'image/png'
     nonstate_results: bool = True
 
-@dataclass
-class PNGImageFileArtifactList(FileArtifactList):
-    """
-    A list of PNG image file artifacts.
-    """
-    description: str = "List of PNG image files"

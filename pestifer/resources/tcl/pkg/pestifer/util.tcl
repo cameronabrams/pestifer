@@ -52,26 +52,6 @@ proc PestiferUtil::split_psf {psf pdb residues {prefix "section"}} {
    return $tmp_files
 }
 
-proc PestiferUtil::verify_no_mols {} {
-   catch {mol list} rv 
-   if { $rv == "ERROR) No molecules loaded." } {
-      return 1
-   }
-   return 0
-}
-
-proc PestiferUtil::shuffle_list {list} {
-    set n [llength $list]
-    for {set i [expr {$n - 1}]} {$i > 0} {incr i -1} {
-        set j [expr {int(rand() * ($i + 1))}]
-        # Swap elements i and j
-        set temp [lindex $list $i]
-        lset list $i [lindex $list $j]
-        lset list $j $temp
-    }
-    return $list
-}
-
 proc PestiferUtil::ess { count } {
    # returns the plural suffix for count: "" for exactly one, "s" otherwise (including zero)
    if { $count != 1 } {
@@ -81,59 +61,11 @@ proc PestiferUtil::ess { count } {
    }
 }
 
-# Logs a message to both the VMD console and to an open
-# log file
-proc PestiferUtil::double_log { logf message } {
-   vmdcon -info "$message"
-   puts $logf "$message"
-   flush $logf
-}
-
 # outputs the message if num is zero
 proc PestiferUtil::checknum { num msg } {
   if { $num == 0 } { 
     vmdcon -info "$msg"
   }
-}
-
-# returns -1 if x is negative, 1 otherwise
-proc PestiferUtil::mysign { x } {
-    if { $x < 0 } {
-        return -1
-    } else {
-        return 1
-    }
-}
-
-# returns the unit vector of an input vector
-proc PestiferUtil::hatvec { a_vec } {
-   return [vecnorm $a_vec]
-}
-
-# Wrap x into periodic domain [xlo,xhi]
-proc PestiferUtil::wrap_domain { x xlo xhi } {
-   set dsize [expr ($xhi) - ($xlo)]
-   if { [expr $x < $xlo] } {
-      set y [expr $x + $dsize]
-   } elseif { [expr $x > $xhi] } {
-      set y [expr $x - $dsize]
-   } else {
-      set y $x
-   }
-   return $y
-}
-proc PestiferUtil::getcellvec { {pad 0.1} } {
-   set sel [atomselect top all]
-   $sel frame 0
-   set mm [measure minmax $sel]
-   set ll [lindex $mm 0]
-   set ur [lindex $mm 1]
-   set sp [vecsub $ur $ll]
-   # puts "cellBasisVector1   [expr [lindex $sp 0] + $pad] 0.0 0.0"
-   # puts "cellBasisVector2   0.0 [expr [lindex $sp 1] + $pad] 0.0"
-   # puts "cellBasisVector3   0.0 0.0 [expr [lindex $sp 2] + $pad]"
-   # puts "cellOrigin         [measure center $sel]"
-   return "cellBasisVector1   [expr [lindex $sp 0] + $pad] 0.0 0.0\ncellBasisVector2   0.0 [expr [lindex $sp 1] + $pad] 0.0\ncellBasisVector3   0.0 0.0 [expr [lindex $sp 2] + $pad]\ncellOrigin         [measure center $sel]"
 }
 
 proc PestiferUtil::update_atomselect_macro { macro_name new_value overwrite } {
@@ -201,17 +133,6 @@ proc PestiferUtil::resequence { badsel goodsel } {
    return $badpos
 }
 
-proc PestiferUtil::letter_up { c {cyclic 0}} {
-   if { $c == "Z" } {
-      return "a"
-   }
-   if { $c == "z" && $cyclic == 1 } {
-      return "A"
-   }
-   scan $c %c i
-   return [binary format c* [expr $i + 1]]
-}
-
 proc PestiferUtil::renumber_as_insertion { atomsel root_resid root_insertion } {
     set orig_resid [$atomsel get resid]
     set orig_residue [$atomsel get residue]
@@ -262,32 +183,6 @@ proc PestiferUtil::restore { atomsel attributes data } {
     foreach attr $attributes values $data {
         $atomsel set $attr $values
     }
-}
-
-proc PestiferUtil::namdbin2pdb { psf coor pdb } {
-   mol new $psf
-   mol addfile $coor waitfor all
-   set a [atomselect top all]
-   $a writepdb $pdb
-}
-
-proc PestiferUtil::pdb2namdbin { pdb coor } {
-   mol new $pdb waitfor all autobonds off
-   set a [atomselect top all]
-   $a writenamdbin $coor
-}
-
-proc PestiferUtil::log_addframe { molid logid } {
-   if { $logid != "-1" } {
-     animate dup $logid
-     [atomselect $logid all] set x [[atomselect $molid all] get x]
-     [atomselect $logid all] set y [[atomselect $molid all] get y]
-     [atomselect $logid all] set z [[atomselect $molid all] get z]
-#     [atomselect $molid all] writepdb "tmp.pdb"
-#     animate read pdb tmp.pdb $logid
-     vmdcon -info "Molid $molid - logging molecule $logid has [molinfo $logid get numframes] frames."
-#     exec rm -f tmp.pdb
-   }
 }
 
 proc PestiferUtil::measure_bonds { psf coor infile fixedpdb outfile rfzr } {
@@ -362,33 +257,6 @@ proc PestiferUtil::measure_bonds { psf coor infile fixedpdb outfile rfzr } {
     $a writepdb $fixedpdb
     vmdcon -info "measure_bonds: results written to $outfile"
     vmdcon -info "   and fixed pdb written to $fixedpdb"
-}
-
-proc PestiferUtil::MaxRad { atomsel } {
-   set com [measure center $atomsel]
-   set cx [lindex $com 0]
-   set cy [lindex $com 1]
-   set maxrad -99.99
-   foreach x [$atomsel get x] y [$atomsel get y] {
-      set dx [expr $x - $cx]
-      set dy [expr $y - $cy]
-      set thisr2 [expr $dx*$dx + $dy*$dy]
-      if { $thisr2 > $maxrad } {
-         set maxrad $thisr2
-      }
-   }
-   return [expr sqrt($maxrad)]
-}
-
-proc PestiferUtil::IsIntersectionEmpty { list1 list2 } {
-
-   foreach elem $list1 {
-      if {[lsearch -exact $list2 $elem] != -1} {
-         return 0
-      }
-   }
-   return 1
-
 }
 
 proc PestiferUtil::deprotect_str_arg { arg } {

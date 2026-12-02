@@ -149,26 +149,6 @@ class PDBInput:
         c = conformers[conformerID]
         return c
 
-    def get_max_internal_length(self, conformerID: int = 0):
-        """
-        Get the maximum internal length for a given conformer ID. If no conformers are found, return 0.0. If the conformer ID is out of range, return 0.0.
-
-        Parameters
-        ----------
-        conformerID : int
-            The conformer ID to retrieve the maximum internal length for. Defaults to 0.
-        
-        Returns
-        -------
-        float
-            The maximum internal length for the specified conformer ID, or 0.0 if not found.
-        """
-        c = self.get_conformer_data(conformerID)
-        if c is None:
-            logger.warning('No conformer data available to provide max internal length.')
-            return 0.0
-        return c.get('max-internal-length', 0)
-
     def get_z_extent(self, conformerID: int = 0) -> float:
         """Coordinate z-span (``max_z - min_z``) of one conformer -- see :meth:`get_max_z_extent`."""
         text = self.pdbcontents.get(conformerID)

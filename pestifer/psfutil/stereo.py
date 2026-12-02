@@ -211,6 +211,3 @@ class StereoChecker:
         return self.check_coords(self.load_coords(pdb))
 
 
-def stereo_check(psf, pdb) -> list[StereoDefect]:
-    """Convenience wrapper: every stereochemistry defect in one frame of one system."""
-    return StereoChecker(psf).check(pdb)

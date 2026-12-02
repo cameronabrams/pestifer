@@ -92,5 +92,3 @@ class PSFRemarkList(UserList[PSFRemark]):
         return PSFSegmentRemarkList([r.data for r in self if isinstance(r.data, PSFSegmentRemark)])
     def get_patchremarks(self) -> PSFPatchRemarkList:
         return PSFPatchRemarkList([r.data for r in self if isinstance(r.data, PSFPatchRemark)])
-    def get_toporemarks(self) -> PSFTopoRemarkList:
-        return PSFTopoRemarkList([r.data for r in self if isinstance(r.data, PSFTopoRemark)])
