@@ -74,5 +74,29 @@ class TestPsfgenTransrotMoves(unittest.TestCase):
         self.assertEqual(t.result, 1)
 
 
+class TestAFailedCoormodFailsTheTask(unittest.TestCase):
+    """coormods() reports failure through self.result; do() must return it, not overwrite it
+    with declash()'s result and carry on from the unmodified structure."""
+
+    def test_do_returns_the_coormod_failure(self):
+        t = PsfgenTask.__new__(PsfgenTask)
+        t.result = 0
+        calls = []
+        t._validate_patch_names = lambda: None
+        t._incoming_state_without_source = lambda: False
+        t.ingest_molecules = lambda: None
+        t.base_molecule = types.SimpleNamespace(num_images=lambda: 1)
+        t._check_ion_aliases = lambda: None
+        t._widen_unclosable_gaps = lambda: None
+        t.psfgen = lambda: 0
+        def coormods():
+            t.result = 1
+        t.coormods = coormods
+        t.track_stereochemistry = lambda baseline=False: calls.append('track')
+        t.declash = lambda: calls.append('declash') or 0
+        self.assertEqual(t.do(), 1, 'a failed coormod is overwritten by declash and the task succeeds')
+        self.assertNotIn('declash', calls)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -126,6 +126,8 @@ class PsfgenTask(LoopClosureMixin, CoordModsMixin, VMDTask):
             return self.result
         # we now have a full coordinate set, so we can do coormods
         self.coormods()
+        if self.result != 0:
+            return self.result
         # The baseline is the structure as built and as asked for, before declash: closing loops,
         # placing tails and clearing piercings all move atoms nobody specified, so what they do is
         # tracked like any later stage's.  Taken at the end of psfgen, it filed a cis junction made
