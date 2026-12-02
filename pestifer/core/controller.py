@@ -263,7 +263,13 @@ class Controller:
             return None
         ft = str(self.from_task)
         if ft.isdigit():
-            return int(ft)
+            idx = int(ft)
+            # an index past the pipeline would skip every task and report a finished build
+            if idx not in {task.index for task in self.tasks}:
+                raise PestiferBuildError(
+                    f'--from {self.from_task!r}: no task with that index in the pipeline '
+                    f'(tasks are numbered 0-{len(self.tasks) - 1})')
+            return idx
         for task in self.tasks:
             if task.taskname == ft:
                 return task.index
@@ -295,6 +301,13 @@ class Controller:
         recorded fileset -- the same primitive a manual branch uses.  Raises on failure (a resume
         with no restored state would fail the first tail task confusingly)."""
         k = resume_from - 1
+        # state_entry() returns {} both for a task that recorded no STATE (an origin, fine) and
+        # for a task that never completed; only the first may be resumed after
+        if not any(e.get('index') == k for e in manifest.data.get('tasks', [])):
+            raise PestiferBuildError(
+                f'--restart: task {k:02d} has no record in the run manifest -- it never '
+                f'completed -- so the build cannot resume at task {resume_from:02d}; resume '
+                f'from an earlier task or rebuild with --fresh')
         state = manifest.state_entry(k)
         if not state:
             logger.info(f'--restart: task {k:02d} recorded no STATE fileset; the resume task is an '
