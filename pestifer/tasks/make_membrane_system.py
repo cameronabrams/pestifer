@@ -1692,8 +1692,18 @@ class MakeMembraneSystemTask(BaseTask):
             # For any converged plateau-gated patch the check could not fire -- so the fatal
             # calibration gate was blind to premature convergence, which is the dangerous case
             # (a confident, specific, wrong APL) and silent only on CEILING, which was already
-            # loud.  Recomputing cannot fix the statistic, but it does mean the audit derives its
-            # own answer instead of quoting the verdict it is auditing.
+            # loud.
+            #
+            # Recomputing does NOT make this audit independent, and nothing here should be read as
+            # if it did.  `_area_plateau_drift` is a pure function of the stage's recorded series,
+            # which do not change after the converging chunk, so it returns the very number the
+            # gate passed: |drift| < area_plateau_tol.  The callers test |drift| >
+            # _AREA_CONVERGENCE_TOL (0.005), so for a converged plateau-gated stage the check can
+            # fire only when area_plateau_tol > 0.005 -- with the recommended 0.005 it is a no-op,
+            # and it guards only the CEILING / md-terminated branch below.  The independent check
+            # on a converged stage is the stage's own rate gate (membrane_equilibrate
+            # area_rate_tol, via _area_rate_bound), which runs upstream, before convergence is
+            # declared.
             fresh = getattr(plateaued, '_area_plateau_drift', None)
             return fresh() if callable(fresh) else None
         return self._area_convergence(last_task, bilayer_name)
