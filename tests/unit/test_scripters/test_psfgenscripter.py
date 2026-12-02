@@ -31,6 +31,20 @@ class TestPsfgenScripter(unittest.TestCase):
         os.remove(self.p.basename+'.tcl')
         self.assertFalse(os.path.exists('testing.tcl'))
     
+    def test_post_regenerate_patches_do_not_leak_into_the_next_script(self):
+        """A heme build's PHEM patch is written after `regenerate` in ITS script only.  The
+        scripter is shared across a run, and the buffer used to survive `newscript`, so every
+        later psfgen script replayed the patch on a PSF that already had it."""
+        self.p.newscript('first')
+        self.p.addpostregenerateline('patch PHEM A:93 H:1')
+        self.p.writescript('first-state')
+        self.assertIn('patch PHEM A:93 H:1', open('first.tcl').read())
+        self.p.newscript('second')
+        self.p.writescript('second-state')
+        self.assertNotIn('PHEM', open('second.tcl').read())
+        for f in ('first.tcl', 'second.tcl'):
+            os.remove(f)
+
     def test_fetch_charmff_files(self):
         self.p.fetch_standard_charmm_topologies()
         self.assertTrue(os.path.isfile('top_all36_prot.rtf'))

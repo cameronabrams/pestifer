@@ -146,6 +146,10 @@ class PsfgenScripter(VMDScripter):
         # test a stale basename from an earlier task.
         self._written_psf = None
         self._written_pdb = None
+        # Post-regenerate patches (PHEM/FHEM) belong to the script whose segments declared them.
+        # Not clearing them here replayed one build's heme patches in every later psfgen script
+        # of the run -- ligate, ring_check, merge, membrane -- on a PSF that already has them.
+        self.postregencommands.reset()
         self.addline('package require psfgen')
         self.addline('psfcontext mixedcase')
         self.topologies = self.fetch_standard_charmm_topologies()
