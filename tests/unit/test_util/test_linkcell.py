@@ -41,6 +41,28 @@ class TestLinkcell(unittest.TestCase):
             cc=LC.cellndx_of_ldx(lc)
             # logger.debug(f'{c} {lc} {cc}')
             assert all(c==cc)
+    def test_wrap_point_raises_on_nonfinite_coordinates(self):
+        """NaN coordinates used to call exit(-1), terminating pestifer with only a DEBUG line;
+        an infinite one never left the wrapping loop."""
+        LC = Linkcell(np.array([[0, 0, 0], [100, 100, 100]], dtype=float), 10.0)
+        with self.assertRaises(ValueError):
+            LC.wrap_point(np.array([np.nan, 1.0, 1.0]))
+        with self.assertRaises(ValueError):
+            LC.wrap_point(np.array([1.0, np.inf, 1.0]))
+
+    def test_searchlist_has_no_duplicate_cells(self):
+        """With fewer than three cells along a dimension the -1 and +1 neighbors wrap to the
+        same cell; the search list repeated it, so every pair in it was tested twice."""
+        for side, cutoff in ((25.0, 10.0), (15.0, 10.0), (40.0, 10.0)):
+            LC = Linkcell(np.array([[0, 0, 0], [side, side, side]], dtype=float), cutoff)
+            nc = int(LC.cells_per_dim[0])
+            for i in range(int(LC.ncells)):
+                sl = LC.ldx_searchlist_of_ldx(i)
+                with self.subTest(nc=nc, i=i):
+                    self.assertEqual(len(sl), len(set(sl)))
+                    self.assertEqual(len(sl), min(nc, 3) ** 3)
+                    self.assertIn(i, sl)
+
     # def test_populate(self):
     #     box,orig=cell_from_xsc('test.xsc')
     #     sidelengths=np.diagonal(box)
