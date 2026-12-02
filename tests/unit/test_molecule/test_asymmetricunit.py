@@ -156,3 +156,12 @@ class TestSSBondsDelete(unittest.TestCase):
     def test_a_single_deletion_keeps_the_rest(self):
         kept, _ = self._kept(['A_14-A_38'])
         self.assertEqual(kept, {(5, 55), (30, 51)})
+
+
+class TestAsymmetricUnitManagersAreNotShared(unittest.TestCase):
+    """Default managers are fresh per instance; a default-argument instance was shared by every call."""
+
+    def test_default_managers_are_distinct(self):
+        a, b = AsymmetricUnit(), AsymmetricUnit()
+        self.assertIsNot(a.objmanager, b.objmanager)
+        self.assertIsNot(a.chainIDmanager, b.chainIDmanager)

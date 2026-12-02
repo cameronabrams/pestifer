@@ -117,11 +117,16 @@ class AsymmetricUnit:
     def __init__(self,
                  parsed: PDBRecordDict = None,
                  sourcespecs: dict = {},
-                 objmanager: ObjManager = ObjManager(),
-                 chainIDmanager: ChainIDManager = ChainIDManager(),
+                 objmanager: ObjManager = None,
+                 chainIDmanager: ChainIDManager = None,
                  psf: str | Path = None,
                  source_format: str = None):
 
+        # fresh managers per instance: a default-argument instance is shared by every call
+        if objmanager is None:
+            objmanager = ObjManager()
+        if chainIDmanager is None:
+            chainIDmanager = ChainIDManager()
         self.parent_molecule: Molecule = None
 
         missings = ResiduePlaceholderList([])
