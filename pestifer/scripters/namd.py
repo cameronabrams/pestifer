@@ -97,6 +97,16 @@ class NAMDScripter(TcLScripter):
         logger.debug(f'{self.ncpus} cpus are available for namd')
         self.default_ext = '.namd'
 
+    @property
+    def in_slurm_job(self) -> bool:
+        """Whether this process runs inside a SLURM job allocation.
+
+        ``slurmvars`` holds every environment variable whose name contains ``SLURM``, and a login
+        node can carry some (``SLURM_CONF``, for one) without being inside any job.  Only
+        ``SLURM_JOB_ID`` marks an allocation -- the same test ``Config`` uses to report one.
+        """
+        return 'SLURM_JOB_ID' in (self.slurmvars or {})
+
     def fetch_standard_charmm_parameters(self):
         """
         Fetch the standard CHARMM parameters from the configuration and copy them to the local directory.
@@ -140,7 +150,6 @@ class NAMDScripter(TcLScripter):
             that includes a pre-consolidated minimal ``.prm`` file.
         """
         super().newscript(basename)
-        self.scriptname = f'{basename}{self.default_ext}'
         self.banner('NAMD script')
         if skip_standard_params:
             self.parameters = []
@@ -438,10 +447,10 @@ class NAMDScripter(TcLScripter):
             # whose MPI lacks SLURM PMI support that aborts in MPI_Init, so no build needing an
             # uncached entry could start from a batch job at all (reported 2026-09-21, pestifer
             # 3.22.3, Picotte).  Launch it the way a login node would.
-            if self.slurmvars and kwargs.get('single_cpu_only', False):
+            if self.in_slurm_job and kwargs.get('single_cpu_only', False):
                 logger.info('single-molecule run: launching NAMD directly on 1 PE rather than '
                             'through the SLURM launcher, which a one-rank job does not need')
-            if self.slurmvars and not kwargs.get('single_cpu_only', False):
+            if self.in_slurm_job and not kwargs.get('single_cpu_only', False):
                 launcher = self.namd_config.get('cpu-parallel-launcher', 'auto')
                 if launcher == 'auto':
                     # A single-node multicore launch cannot span nodes, so use srun (an MPI
@@ -478,7 +487,7 @@ class NAMDScripter(TcLScripter):
             else:
                 c = Command(f'{self.charmrun} +p {use_cpu_count} {self.namd} {self.scriptname}')
         elif self.namd_type == 'gpu':
-            if len(self.slurmvars) > 0:
+            if self.in_slurm_job:
                 use_cpu_count = 8 if use_gpu_count == 1 else (use_gpu_count - 1) * 8 + 8 - (use_gpu_count - 1)
             else:
                 use_cpu_count = self.local_ncpus
@@ -510,7 +519,7 @@ class NAMDScripter(TcLScripter):
         assert hasattr(self, 'scriptname'), f'No scriptname set.'
         c = self._build_launch_command(**kwargs)
         logger.debug(f'NAMD launch command: {c.c}')
-        if self.slurmvars and self._single_node_launch:
+        if self.in_slurm_job and self._single_node_launch:
             # Node-local scratch is private to each node; only stage when the whole run is
             # on one node. A multi-node launch reads parameters from the shared filesystem.
             self._stage_params_to_local_scratch()
