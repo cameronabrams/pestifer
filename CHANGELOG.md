@@ -13,6 +13,11 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   system's charge off by one. The mutations it writes now also name HSD as the residue they
   replace, not the assigned name. A histidine pdb2pqr names but PROPKA does not list is
   reported.
+- **Non-water solvents keep their improper terms.** `CharmmResi.to_file`, which writes the
+  topology `solvate` builds replica solvent from, dropped every `IMPR` and `CMAP` card. Example
+  24's 1,758 acetones (CGenFF `RESI ACO`, `IMPR C1 C2 C3 O1`) were built with no carbonyl
+  improper in every release since 3.2.0. DMSO and acetonitrile, examples 23 and 26, define none
+  and were unaffected. `make pdb-collection`, the other caller, now carries them too.
 
 ### Documentation
 

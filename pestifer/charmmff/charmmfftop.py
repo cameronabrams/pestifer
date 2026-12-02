@@ -1126,17 +1126,33 @@ class CharmmResi:
         self.annotation['shortest_paths'] = {head: {tail: len(nx.shortest_path(WG, source=head, target=tail)) for tail in tails} for head in heads}
         my_logger(self.annotation, logger.debug)
 
+    def term_cards(self) -> list[str]:
+        """The residue's ``IMPR``/``IMPH`` and ``CMAP`` cards, comments stripped, in file order.
+
+        Upper-cased, as :meth:`from_blockstring` upper-cases the ``ATOM`` cards that
+        :meth:`to_file` writes: under psfgen's ``mixedcase`` the atom names on the two must match.
+        """
+        out = []
+        for line in (self.blockstring or '').split('\n')[1:]:
+            data, _ = linesplit(line.strip())
+            data = data.strip().upper()
+            if data[:4].upper() in ('IMPR', 'IMPH', 'CMAP'):
+                out.append(data)
+        return out
+
     def to_file(self, f):
         """
         Write the RESI/PRES block to *f*, reconstructed from the instance's
         parsed data.
 
         .. note::
-            Records not captured during parsing — ``IMPR``, ``CMAP``,
-            ``DONOR``, and ``ACCEPTOR`` — are omitted from the output.
-            These appear in standard CHARMM force-field topology files but
-            not in the custom patch files (e.g. ``pestifer.top``) that this
-            method is primarily intended to produce.
+            ``IMPR``/``IMPH`` and ``CMAP`` cards are copied verbatim from the
+            residue's original text: psfgen builds those terms only from the
+            topology it reads, so dropping them silently removes them from the
+            built molecule.  (They once were dropped, and every acetone that
+            ``solvate`` replicated came out with no carbonyl improper.)
+            ``DONOR`` and ``ACCEPTOR`` cards, which change no force-field term,
+            are still omitted.
 
         Parameters
         ----------
@@ -1162,6 +1178,10 @@ class CharmmResi:
                 flat = [n for p in pairs for n in p]
                 for i in range(0, len(flat), 8):
                     f.write(kw + ' ' + ' '.join(flat[i:i+8]) + '\n')
+
+        # Impropers and cross-terms, verbatim (the parser keeps no structured copy)
+        for card in self.term_cards():
+            f.write(card + '\n')
 
         # Internal coordinates
         for ic in self.ICs:
