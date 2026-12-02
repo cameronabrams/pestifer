@@ -285,7 +285,13 @@ class Graft(BaseObj):
         self.index_residues = ResidueList([])
         # Collect all source index resids: root + partners
         all_source_index_resids = [self.source_root] + list(self.source_partners)
+        # source_end caps the donor run, as write_graft_presegment caps the movers it writes; a
+        # residue past it is neither index nor donor.  activate() once ignored the cap, so donor
+        # resids, the renumbering and the donor links all counted residues that were never written.
+        end = self.source_end.resseqnum if self.source_end is not None else None
         for residue in self.source_seg.residues.data:
+            if end is not None and residue.resid.resseqnum > end and residue.resid not in all_source_index_resids:
+                continue
             if residue.resid in all_source_index_resids:
                 self.index_residues.append(residue)
             else:

@@ -59,6 +59,19 @@ class TestGraft(unittest.TestCase):
         graft2 = Graft(shortcode)
         self.assertEqual(graft2.obj_id, 1)
 
+    def test_activation_honors_source_end(self):
+        """write_graft_presegment writes movers only up to source_end; activate() must agree, or
+        the donor resids, the renumbering and the donor links count residues never written."""
+        mol = Molecule()
+        r = ResidueList([Residue(chainID='G', resname='NAG', resid=ResID(k), atoms=AtomList([]),
+                                 segtype='glycan', segname='G', resolved=True) for k in (1, 2, 3, 4)])
+        mol.asymmetric_unit.segments = SegmentList([Segment(chainID='G', segname='G', residues=r)])
+        g = Graft(chainID='A', target_root=ResID(666), source_pdbid='4ijk', source_chainID='G',
+                  source_root=ResID(1), source_end=ResID(2))
+        g.activate(mol)
+        self.assertEqual([x.resid.resseqnum for x in g.index_residues], [1])
+        self.assertEqual([x.resid.resseqnum for x in g.donor_residues], [2])
+
     def test_graft_activation(self):
         mol = Molecule() # empty donor molecule
         self.assertTrue(hasattr(mol, 'asymmetric_unit'))

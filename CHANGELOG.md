@@ -76,6 +76,10 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   those whose protein chain it excludes, so those glycans were built without their protein. The
   loop-gap list and peptide-bond `LINK` patches written for `ligate` also covered excluded
   chains. No example builds a subset of a glycosylated or loop-modeled assembly.
+- **A graft's `source_end` now limits the donor residues it is activated with.** The scripter
+  wrote movers only up to `source_end`, but the residue renumbering and the donor links counted
+  every residue past it, so the renumbering was skipped and psfgen got patches for residues
+  never written.
 
 ### Documentation
 
