@@ -106,18 +106,20 @@ class PsfgenLogParser(LogParser):
         line : str
             A line from the Psfgen log file that contains Psfgen-specific information to be processed. This can be a string or bytes object containing the log data.
         """
+        # the line still carries its newline (get_single needs it); test the ending without it
+        tail = line.rstrip()
         if line.startswith('total of'):
-            if line.endswith('atoms'):
+            if tail.endswith('atoms'):
                 self.metadata['number_of_atoms'] = int(get_single('total of', line))
-            elif line.endswith('bonds'):
+            elif tail.endswith('bonds'):
                 self.metadata['number_of_bonds'] = int(get_single('total of', line))
-            elif line.endswith('angles'):
+            elif tail.endswith('angles'):
                 self.metadata['number_of_angles'] = int(get_single('total of', line))
-            elif line.endswith('dihedrals'):
+            elif tail.endswith('dihedrals'):
                 self.metadata['number_of_dihedrals'] = int(get_single('total of', line))
-            elif line.endswith('impropers'):
+            elif tail.endswith('impropers'):
                 self.metadata['number_of_impropers'] = int(get_single('total of', line))
-            elif line.endswith('cross-terms'):
+            elif tail.endswith('cross-terms'):
                 self.metadata['number_of_cross_terms'] = int(get_single('total of', line))
-            elif line.endswith('explicit exclusions'):
+            elif tail.endswith('explicit exclusions'):
                 self.metadata['number_of_exclusions'] = int(get_single('total of', line))

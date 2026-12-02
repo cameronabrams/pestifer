@@ -179,3 +179,18 @@ def test_psfgen_log_fed_one_line_at_a_time():
     assert len(l.processed_line_idx) == len(lines)
     assert l.success()
     assert l.metadata['platform'] == 'LINUXAMD64,'
+
+
+def test_psfgen_log_totals():
+    """``psfgen) total of N ...`` lines were never recorded: the ending was tested on a line that
+    still carried its newline, so ``endswith('atoms')`` was always False."""
+    from pestifer.logparsers.psfgenlogparser import PsfgenLogParser
+    l = PsfgenLogParser()
+    l.update(PSFGEN_LOG)
+    assert l.metadata['number_of_atoms'] == 28411
+    assert l.metadata['number_of_bonds'] == 28799
+    assert l.metadata['number_of_angles'] == 52166
+    assert l.metadata['number_of_dihedrals'] == 76966
+    assert l.metadata['number_of_impropers'] == 4876
+    assert l.metadata['number_of_exclusions'] == 0
+    assert l.metadata['number_of_cross_terms'] == 1649
