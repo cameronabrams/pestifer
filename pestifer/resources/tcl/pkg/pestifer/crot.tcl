@@ -1,4 +1,12 @@
 # Author: Cameron F. Abrams, <cfa22@drexel.edu>
+#
+## **Retained for reference only.**  Nothing in pestifer loads this package -- no Python
+## module does ``package require PestiferCRot``; the only Tcl caller is the unmaintained
+## ``PestiferDeclash``.  It remains loadable by hand from your own VMD scripts, but it is not
+## part of any pestifer workflow and is not maintained.  Its work is now done in numpy by
+## ``pestifer/molecule/coordmanip.py`` (``apply_crot``, ``_brot``, ``_fold_alpha``), which
+## replaced it when the coordinate transforms were ported out of VMD/Tcl.
+#
 ## ``PestiferCRot`` -- This is a Pestifer Tcl package for VMD that provides tools for
 ## manipulating protein backbone and side chain torsion angles.
 ## It allows for the folding of alpha helices, rotation of phi, psi, and omega angles,
@@ -13,8 +21,8 @@
 ##
 ##  ``brot``: Generalized bond rotation for proteins, allowing for phi, psi, omega, and chi rotations.
 ##
-##  ``Crot_phi``, ``Crot_phi_toCterm``, ``Crot_psi``, ``Crot_psi_toCterm``, ``Crot_omega``, 
-##  ``SCrot_chi1``, ``SCrot_chi2``, ``Crot_psi_special``: Specific procedures for
+##  ``Crot_phi``, ``Crot_phi_toCterm``, ``Crot_psi``, ``Crot_psi_toCterm``, ``Crot_omega``,
+##  ``SCrot_chi1``, ``SCrot_chi2``: Specific procedures for
 ##   rotating phi, psi, omega angles and side chain chi angles in proteins.
 ##
 ##  ``new_alpha``: Folds a run of new residues into an alpha helix.
@@ -35,7 +43,7 @@ namespace eval ::PestiferCRot:: {
 }
 
 
-# Determine whether or not Sresidues q and r are in the same chain
+# Determine whether or not residues q and r are in the same chain
 # Parameters:
 # -----------
 # - q, r: absolute residue numbers
@@ -109,7 +117,7 @@ proc PestiferCRot::get_phi_psi_omega { r molid } {
 # Parameters:
 # -----------
 # - rbegin: absolute residue number at beginning of section to be folded
-# - rend: absolute residue number at and of section to be folded
+# - rend: absolute residue number at end of section to be folded
 # - rterm: absolute residue number at end of fragment to which rbegin and rend belong;
 #          residues greater than rend but less than or equal to rterm are not folded
 # - molid: molecule id
@@ -244,6 +252,7 @@ proc PestiferCRot::brot { molid r0 r1 angle_name rot deg} {
       }
    } else {
       vmdcon -error "angle name $angle_name not recognized"
+      return
    }
    lappend sels $rotators
 
@@ -337,8 +346,14 @@ proc PestiferCRot::rotate_pendant { molid index_i index_j deg {maxsize 1000} } {
       }
    }
    set rotators [atomselect $molid "index [join $pendant_indices]"]
-   set tmat [trans bond $index_i $index_j $deg degrees]
+   # `trans bond` takes two coordinate VECTORS (it rotates about v2 - v1), not atom indices
+   set pi [lindex [$ai get {x y z}] 0]
+   set pj [lindex [$aj get {x y z}] 0]
+   set tmat [trans bond $pi $pj $deg degrees]
    $rotators move $tmat
+   $rotators delete
+   $ai delete
+   $aj delete
 }
 
 # rotates all atoms in chain c-terminal to residue r up to and 
@@ -367,11 +382,12 @@ proc PestiferCRot::Crot_phi { r rend segname molid deg } {
    $n delete
 }
 
-# same as above, but treats last residue as C-terminus
+# as Crot_phi, but treats the last residue as the C-terminus.  NOTE the axis is p2-p1 here and
+# p1-p2 in Crot_phi, so the same deg rotates in the OPPOSITE sense.
 proc PestiferCRot::Crot_phi_toCterm { r rend segname molid deg } {
-   set rot [atomselect $molid "((residue $r and not name N and not name HN) or (residue > $r and residue <= $rend)) and segname $segname"]; checknum [$rot num] "no rot in Crot_phi";
-   set n [atomselect $molid "residue $r and name N"] ; checknum [$n num] "No N in Crot_phi";
-   set ca [atomselect $molid "residue $r and name CA"]; checknum [$ca num] "No CA in Crot_phi";
+   set rot [atomselect $molid "((residue $r and not name N and not name HN) or (residue > $r and residue <= $rend)) and segname $segname"]; checknum [$rot num] "no rot in Crot_phi_toCterm";
+   set n [atomselect $molid "residue $r and name N"] ; checknum [$n num] "No N in Crot_phi_toCterm";
+   set ca [atomselect $molid "residue $r and name CA"]; checknum [$ca num] "No CA in Crot_phi_toCterm";
    set p1 [lindex [$n get {x y z}] 0]
    set p2 [lindex [$ca get {x y z}] 0]
    set ax [vecsub $p2 $p1]
@@ -394,10 +410,12 @@ proc PestiferCRot::Crot_psi { r rend segname molid deg } {
    $co delete
 }
 
+# as Crot_psi, but treats the last residue as the C-terminus.  NOTE the axis is p2-p1 here and
+# p1-p2 in Crot_psi, so the same deg rotates in the OPPOSITE sense.
 proc PestiferCRot::Crot_psi_toCterm { r rend segname molid deg } {
-   set rot [atomselect $molid "((residue $r and name O) or (residue > $r and residue <= $rend)) and segname $segname"]; checknum [$rot num] "no rot in Crot_psi";
-   set ca [atomselect $molid "residue $r and name CA"]; checknum [$ca num] "No CA in Crot_psi";
-   set co [atomselect $molid "residue $r and name C"] ; checknum [$co num] "No C in Crot_psi";
+   set rot [atomselect $molid "((residue $r and name O) or (residue > $r and residue <= $rend)) and segname $segname"]; checknum [$rot num] "no rot in Crot_psi_toCterm";
+   set ca [atomselect $molid "residue $r and name CA"]; checknum [$ca num] "No CA in Crot_psi_toCterm";
+   set co [atomselect $molid "residue $r and name C"] ; checknum [$co num] "No C in Crot_psi_toCterm";
    set p1 [lindex [$ca get {x y z}] 0]
    set p2 [lindex [$co get {x y z}] 0]
    set ax [vecsub $p2 $p1]
@@ -438,9 +456,9 @@ proc PestiferCRot::SCrot_chi2 { r molid deg } {
 }
 
 proc PestiferCRot::Crot_psi_special { r rend segname molid deg } {
-   set rot [atomselect $molid "((residue > $r and residue < $rend) or (residue $rend and not name C and not name O)) and segname $segname"]; checknum [$rot num] "no rot in Crot_psi";
-   set ca [atomselect $molid "residue $r and name CA"]; checknum [$ca num] "No CA in Crot_psi";
-   set co [atomselect $molid "residue $r and name C"] ; checknum [$co num] "No C in Crot_psi";
+   set rot [atomselect $molid "((residue > $r and residue < $rend) or (residue $rend and not name C and not name O)) and segname $segname"]; checknum [$rot num] "no rot in Crot_psi_special";
+   set ca [atomselect $molid "residue $r and name CA"]; checknum [$ca num] "No CA in Crot_psi_special";
+   set co [atomselect $molid "residue $r and name C"] ; checknum [$co num] "No C in Crot_psi_special";
    set p1 [lindex [$ca get {x y z}] 0]
    set p2 [lindex [$co get {x y z}] 0]
    set ax [vecsub $p1 $p2]

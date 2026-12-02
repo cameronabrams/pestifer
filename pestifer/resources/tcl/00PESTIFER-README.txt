@@ -19,8 +19,6 @@ Packages:
     them and they are not maintained.
         - PestiferUtil        (in use)
             General utility procedures
-        - PestiferCRot        (in use)
-            Procedures for facilitating rotations around bonds
         - PestiferEnviron     (in use)
             Environment/setup procedures
         - PestiferIonize      (in use)
@@ -28,6 +26,9 @@ Packages:
         - PestiferAUTools
             Procedures for generating asymmetric units from full
             multimeric protein complexes
+        - PestiferCRot
+            Procedures for facilitating rotations around bonds
+            (superseded by pestifer/molecule/coordmanip.py)
         - PestiferAxes
             Procedures for detecting axes of rotational symmetry
             in multimeric protein complexes
