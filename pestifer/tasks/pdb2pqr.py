@@ -34,6 +34,39 @@ from ..util.progress import PDB2PQRProgress
 
 logger=logging.getLogger(__name__)
 
+HISTIDINE_NAMES = ('HSD', 'HSE', 'HSP')
+
+
+def assign_histidines(pka_table: pd.DataFrame, atoms) -> dict[str, list[tuple[str, int]]]:
+    """Write PDB2PQR's histidine names into the pKa table, in place.
+
+    PROPKA's summary lists every histidine as ``HIS``; which tautomer or charge state PDB2PQR
+    chose is only in the residue names of its PQR-derived PDB.  ``atoms`` is an iterable of
+    ``(resname, chainID, resseqnum)``, one per atom of that file.  Each histidine's table row
+    takes the assigned name, which :meth:`PDB2PQRTask.prep_mods` then turns into a mutation.
+
+    The table's ``resnum`` column is a plain ``int``, so the key here is the integer residue
+    number -- not a ``ResID``, which never compares equal to an int.  That mismatch once left
+    every histidine at the default HSD whatever PROPKA assigned.
+
+    Returns ``{name: [(chainID, resseqnum), ...]}``, one entry per residue.
+    """
+    assigned: dict[str, list[tuple[str, int]]] = {k: [] for k in HISTIDINE_NAMES}
+    seen = set()
+    for resname, chainID, resseqnum in atoms:
+        if resname not in HISTIDINE_NAMES or (chainID, int(resseqnum)) in seen:
+            continue
+        seen.add((chainID, int(resseqnum)))
+        assigned[resname].append((chainID, int(resseqnum)))
+    for hisname, residues in assigned.items():
+        for chainID, resnum in residues:
+            hit = (pka_table['resnum'] == resnum) & (pka_table['reschain'] == chainID)
+            if not hit.any():
+                logger.warning(f'pdb2pqr named {chainID}:{resnum} {hisname}, but the PROPKA table '
+                               f'has no row for it; it stays HSD')
+            pka_table.loc[hit, 'resname'] = hisname
+    return assigned
+
 class PDB2PQRTask(PsfgenTask):
     """
     PDB2PQRTask class for preparing PDB files for PQR generation using PDB2PQR.
@@ -143,26 +176,14 @@ class PDB2PQRTask(PsfgenTask):
         self.register(self.basename, key='pqr', artifact_type=PQRFileArtifact)
         logger.debug(f'PDB2PQR run completed; pka_table:\n{self.log_parser.metadata['pka_table'].to_string()}')
 
-        self.log_parser.metadata['histidines'] = {k:[] for k in ['HSD', 'HSE', 'HSP']}
+        his_atoms = []
         if os.path.exists(f'{self.basename}_pqr.pdb'):
             pqr = PDBParser(filepath=f'{self.basename}_pqr.pdb').parse().parsed
             AL = AtomList([Atom(x) for x in pqr['ATOM']])
-            self.prot_deprot_dict = {}
-            for a in AL.data:
-                if a.resname in ['HSD', 'HSE', 'HSP']:
-                    if not a.resid.resid in self.log_parser.metadata['histidines'][a.resname]:
-                        self.log_parser.metadata['histidines'][a.resname].append((a.chainID, a.resid))
-
+            his_atoms = [(a.resname, a.chainID, a.resid.resseqnum) for a in AL.data]
+        self.log_parser.metadata['histidines'] = assign_histidines(
+            self.log_parser.metadata['pka_table'], his_atoms)
         logger.debug(f'Protonated/deprotonated histidines: {self.log_parser.metadata["histidines"]}')
-
-        pka_table: pd.DataFrame = self.log_parser.metadata['pka_table']
-        allhismods = self.log_parser.metadata['histidines']
-        # replace the resname field in the pka_table with the histidine resnames
-        for hisname in ['HSD', 'HSE', 'HSP']:
-            if hisname in allhismods:
-                for chain_resnum in allhismods[hisname]:
-                    chainID, resnum = chain_resnum
-                    pka_table.loc[(pka_table['resnum'] == resnum) & (pka_table['reschain'] == chainID), 'resname'] = hisname
 
     def prep_mods(self):
         """
@@ -217,6 +238,8 @@ class PDB2PQRTask(PsfgenTask):
                 pat = Patch(shortcode)
                 self.objmanager.ingest(pat)
             if mut_resname:
-                shortcode = f"{row['reschain']}:{row['resname']},{row['resnum']},{mut_resname}"
+                # the residue was built as HSD, pestifer's default histidine; row['resname'] already
+                # holds the assigned name, so it cannot be the original
+                shortcode = f"{row['reschain']}:HSD,{row['resnum']},{mut_resname}"
                 mut = Mutation(shortcode)
                 self.objmanager.ingest(mut)

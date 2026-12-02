@@ -4,6 +4,16 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+### Fixed
+
+- **`pdb2pqr` now applies the histidine states PROPKA assigns.** It compared the pKa table's
+  integer residue numbers to `ResID` objects, which never match, so every histidine stayed HSD
+  whatever the pH. Example 20 (methylmalonyl-CoA mutase) was built this way in every release
+  through 3.32.0: PROPKA's HSE at A34, A331 and A386 and HSP at A627 were dropped, leaving the
+  system's charge off by one. The mutations it writes now also name HSD as the residue they
+  replace, not the assigned name. A histidine pdb2pqr names but PROPKA does not list is
+  reported.
+
 ### Documentation
 
 - **Example 17's `leaflet_ratio` of 1.056 is now measured on chemically correct builds.** Three
