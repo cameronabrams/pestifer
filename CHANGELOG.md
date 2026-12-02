@@ -37,6 +37,18 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   embedding depth comes from an OPM structure's dummy planes, their midpoint was also counted
   twice; that was harmless only because OPM's planes are symmetric about zero. Every example uses
   `z_value: 0`.
+- **The consolidated `_minimal.prm` every NAMD run reads now keeps the CHARMM values
+  exactly.** It was written with fixed decimals: CMAP at 2 places, which changed 1,852 of the
+  4-decimal Pro/Gly entries in `par_all36m_prot.prm` by up to 0.005 kcal/mol, and dihedral Kchi at
+  4, against CGenFF's 5. Every value is now written in its shortest exact form, checked by a
+  read-write-read of the release's protein, CGenFF and lipid parameter files. This affects every
+  build, by at most those amounts.
+- **psfgen scripts no longer replay an earlier script's post-regenerate patches.** The heme
+  patches (`PHEM`/`FHEM`) stayed in the shared scripter, so every later psfgen script in a run
+  re-applied them to a PSF that already had them. Example 19, the only heme example, runs one
+  psfgen script, so no example was affected.
+- **Inositol lipids get the glycolipid stream when their collection entry is built.** The test
+  for the inositol stream read `'initosol.str'` and matched nothing.
 
 ### Documentation
 

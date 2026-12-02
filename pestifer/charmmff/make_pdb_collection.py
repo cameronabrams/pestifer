@@ -139,6 +139,20 @@ The comment that kept these entries unstretched -- "the sampler opens every one 
 -- was true only because the sampler was turning their double bonds trans to do it."""
 
 
+def init_companion_streams(charmm_topfile: str) -> list[str]:
+    """Streams the single-molecule ``init`` build of a residue from ``charmm_topfile`` also needs.
+
+    A residue defined in one stream can take topology or parameters from another.  The
+    inositol entry once tested for ``'initosol.str'``, a typo that matched nothing, so inositol
+    lipids were built without the glycolipid stream.
+    """
+    if charmm_topfile.endswith('detergent.str'):
+        return ['toppar_all36_lipid_sphingo.str']
+    if charmm_topfile.endswith('inositol.str'):
+        return ['toppar_all36_carb_glycolipid.str']
+    return []
+
+
 def stretch_before_sampling(sampler: str, n_chains: int, min_end_to_end: float,
                             max_unsaturations: int = 0) -> bool:
     """Should the colvar-driven stretch run before this molecule is sampled?
@@ -812,10 +826,8 @@ def do_psfgen(resid: str, DB: CHARMMFFContent, RM: ResourceManager = None,
     if extension not in ['rtf', 'str']:
         raise ValueError(f'Invalid CHARMM topology file extension: {extension}. Expected .rtf or .str.')
     _add_charmmfile(W.charmmff_config, charmm_topfile, extension)
-    if charmm_topfile.endswith('detergent.str'):
-        _add_charmmfile(W.charmmff_config, 'toppar_all36_lipid_sphingo.str', 'str')
-    if charmm_topfile.endswith('initosol.str'):
-        _add_charmmfile(W.charmmff_config, 'toppar_all36_carb_glycolipid.str', 'str')
+    for companion in init_companion_streams(charmm_topfile):
+        _add_charmmfile(W.charmmff_config, companion, 'str')
 
     W.newscript('init')
     if topo.to_psfgen(W, refic_idx=refic_idx) == -1:
