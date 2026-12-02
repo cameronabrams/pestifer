@@ -90,20 +90,27 @@ class PDB2PQRTask(PsfgenTask):
         self.next_basename()
         self.base_molecule: Molecule = self.get_current_artifact_data('base_molecule')
         pH = self.specs.get('pH', 7.0)
-        # xsc=self.get_current_artifact_value('xsc')
 
-        prep_result = self.prep_input()
-        self.run_pdb2pqr(pH=pH)
+        # each stage below reads the previous one's output, so a failure must stop the task here
+        # rather than let the next stage run on a missing or stale file
+        result = self.prep_input()
+        if result != 0:
+            return result
+        result = self.run_pdb2pqr(pH=pH)
+        if result != 0:
+            return result
         self.prep_mods()
         self.chainIDmanager = ChainIDManager()
         self.update_molecule()
-        self.psfgen()
+        result = self.psfgen()
+        if result != 0:
+            return result
         self.pdb_to_coor(f'{self.basename}.pdb')
         self.register(dict(
             pdb=PDBFileArtifact(self.basename, pytestable=True), 
             psf=PSFFileArtifact(self.basename, pytestable=True), 
             coor=NAMDCoorFileArtifact(self.basename)), key='state', artifact_type=StateArtifacts)
-        return prep_result
+        return 0
     
     def prep_input(self):
         """
@@ -152,6 +159,11 @@ class PDB2PQRTask(PsfgenTask):
         ----------
         pH : float, optional
             The pH value to be used for titration state calculations. Default is 7.
+
+        Returns
+        -------
+        int
+            pdb2pqr's exit code: 0 on success.
         """
         # runs PDB2PQR on the prepped PDB file, generating a PQR file with titration states, and parses the results
         if shutil.which('pdb2pqr') is None:
@@ -169,7 +181,10 @@ class PDB2PQRTask(PsfgenTask):
         if self.provisions.get('progress-flag', True):
             self.log_parser.enable_progress_bar(PDB2PQRProgress())
 
-        c.run(logfile=f'{self.basename}_run.log', log_stderr=True, logparser=self.log_parser)
+        result = c.run(logfile=f'{self.basename}_run.log', log_stderr=True, logparser=self.log_parser)
+        if result != 0:
+            logger.error(f'pdb2pqr exited with code {result}; see {self.basename}_run.log')
+            return result
         self.log_parser.metadata['pka_table']['protonated'] = self.log_parser.metadata['pka_table']['respka'] > pH
         self.register(f'{self.basename}_run', key='pdb2pqr_log', artifact_type=LogFileArtifact)
         self.register(f'{self.basename}_pqr', key='pqr-pdb', artifact_type=PDBFileArtifact)
@@ -184,6 +199,7 @@ class PDB2PQRTask(PsfgenTask):
         self.log_parser.metadata['histidines'] = assign_histidines(
             self.log_parser.metadata['pka_table'], his_atoms)
         logger.debug(f'Protonated/deprotonated histidines: {self.log_parser.metadata["histidines"]}')
+        return 0
 
     def prep_mods(self):
         """
