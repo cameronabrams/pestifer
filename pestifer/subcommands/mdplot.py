@@ -124,7 +124,7 @@ class MDPlotSubcommand(Subcommand):
 
     def add_subparser(self, subparsers):
         super().add_subparser(subparsers)
-        self.parser.add_argument('--logs', type=str, default=[], nargs='+', help='list of one more NAMD logs in chronological order')
+        self.parser.add_argument('--logs', type=str, default=[], nargs='+', help='list of one or more NAMD logs in chronological order')
         self.parser.add_argument('--basename', type=str, default='mdplot', help='basename of output files')
         self.parser.add_argument('--figsize', type=int, nargs=2, default=[9, 6],
                                  help='figure size in inches (default: %(default)s)')

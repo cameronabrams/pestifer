@@ -38,11 +38,12 @@ nothing at all -- rather than by what they do, so a reader can place an unfamili
 having read the whole list.  The order follows a build's life: describe it, check it, build it,
 look at what came out.
 
-Note what the 'After the run' group contains.  Four of its five (``mdplot``, ``density-profile``,
-``follow-namd-log``, ``make-namd-restart``) read NAMD output and touch nothing of pestifer's, so
-they work equally well on a run pestifer never managed; only ``report-methods`` needs the
-``run-record.json`` a pestifer build leaves behind.  That is the one real seam in the command set,
-and naming it is the point -- see ``docs/design/namd-layer-extraction.md``.
+Note what the 'After the run' group contains.  Five of its six (``mdplot``, ``density-profile``,
+``pressure-profile-ewald``, ``follow-namd-log``, ``make-namd-restart``) read NAMD output and touch
+nothing of pestifer's, so they work equally well on a run pestifer never managed; only
+``report-methods`` needs the ``run-record.json`` a pestifer build leaves behind.  That is the one
+real seam in the command set, and naming it is the point -- see
+``docs/design/namd-layer-extraction.md``.
 """
 
 package_path = Path(__file__).resolve().parent.parent.parent
@@ -83,9 +84,9 @@ if is_source_package_with_git:
     # a maintainer tool; it does not exist for a pip-installed pestifer
     _subcommands.append(ModifyPackageSubcommand())
 
-# Present in group order.  Sorting here rather than by hand keeps the declaration list above free
-# to stay in import order, and makes a subcommand added without a group loud rather than silent:
-# it sorts to the end instead of landing somewhere arbitrary in the middle.
+# Present in group order.  Sorting here rather than by hand makes a subcommand added without a
+# group loud rather than silent: it sorts to the end instead of landing somewhere arbitrary in the
+# middle.
 _subcommands.sort(key=lambda s: (GROUPS.index(s.group) if s.group in GROUPS else len(GROUPS),))
 
 

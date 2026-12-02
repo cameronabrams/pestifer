@@ -152,12 +152,12 @@ class ExampleManager:
 
     def new_example_yaml(self, db_id: str = 'ABCD', build_type: str = 'minimal', outputfilename: str = None, title: str = '', findings=None, active_mods=None, pipeline_tasks=None):
         """
-        Generate a new example YAML file based on an existing example template.  The id can be a 4-letter PDB ID or an Alphafold/UNIPROT ID starting with "P".  The build_type can be either 'minimal' or 'full', which determines whether the generated YAML file contains only the psfgen task or all tasks including termination.
+        Generate a new example YAML file based on an existing example template.  The id can be a 4-character PDB ID or a UniProt accession (for its AlphaFold model).  The build_type can be either 'minimal' or 'full', which determines whether the generated YAML file contains only the psfgen task or all tasks including termination.
 
         Parameters
         ----------
         db_id : str, optional
-            The ID for the new example YAML file. It can be a 4-letter PDB ID or an Alphafold/UNIPROT ID starting with "P". Default is 'ABCD'.
+            The ID for the new example YAML file. It can be a 4-character PDB ID or a UniProt accession. Default is 'ABCD'.
         build_type : str, optional
             The type of build for the new example YAML file. It can be either 'minimal' or 'full'. Default is 'minimal'.
 

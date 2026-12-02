@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 USER_TOPPAR_DIR = Path("~/.pestifer/toppar").expanduser()
 """ Well-known per-user cache directory for custom CHARMM stream files. When
-this directory exists, it is implicitly prepended to ``charmmff.user_custom.searchpath``
+this directory exists, it is implicitly prepended to ``charmmff.searchpath``
 so that a build picks up any ``.str``/``.rtf``/``.prm`` files the user has
 dropped there without needing to declare it in YAML. Project-local searchpath
 entries override anything in the cache (last-loaded wins). """
@@ -81,7 +81,8 @@ class ResourceManager:
             return datetime.date(yr, mon, 1)
         charmmff_dir = Path(self.resource_path['charmmff'])
         return sorted(
-            [d for d in charmmff_dir.iterdir() if d.is_dir() and re.match(r'^[a-z]{3}\d{2}$', d.name)],
+            [d for d in charmmff_dir.iterdir() if d.is_dir() and re.match(r'^[a-z]{3}\d{2}$', d.name)
+             and d.name[:3] in _month_num],   # a non-month name would make date(yr, 0, 1) raise
             key=_key_to_date
         )
 
@@ -89,8 +90,8 @@ class ResourceManager:
         """Return the version-specific charmmff directory path.
 
         If *version_str* is given (e.g. ``'July2024'``), the corresponding
-        subdirectory is returned.  Otherwise the most-recently-modified
-        version directory is used as the default.
+        subdirectory is returned.  Otherwise the newest release, by the date in
+        its directory name (e.g. ``jul24``), is used as the default.
         """
         if version_str:
             key = charmmff_version_key(version_str)
@@ -101,7 +102,7 @@ class ResourceManager:
         version_dirs = self.charmmff_version_dirs()
         if not version_dirs:
             raise PestiferError(f'No CHARMMFF version directories found in {self.resource_path["charmmff"]}')
-        return version_dirs[-1]  # newest by mtime
+        return version_dirs[-1]  # newest release by the date in its name
 
     @property
     def charmmff_content(self):
@@ -124,7 +125,7 @@ class ResourceManager:
                 # the only key that worked could not survive validation.  The schema's own
                 # example named a third spelling, `pdbcollections`.  Found 2026-10-02 looking
                 # for a way to test a regenerated conformer collection without installing it.
-                # The legacy spelling is still honoured so a hand-built config dict keeps
+                # The legacy spelling is still honored so a hand-built config dict keeps
                 # working, but it is not the documented interface.
                 user_pdbcollections=self._charmmff_config.get('user_pdbcollections')
                                     or self._charmmff_config.get('pdbrepository', []),
@@ -165,10 +166,12 @@ class ResourceManager:
             retstr += f'        {p.replace(cp + os.sep, "") + os.sep}\n'
         return retstr
 
-    def show(self, out_stream: Callable = print, components: dict = {}, fullnames=False, missing_fullnames={}):
+    def show(self, out_stream: Callable = print, components: dict = {}):
         """
-        Show a summary of the specified components.
-        
+        Show a summary of the specified components.  Only ``examples`` and ``tcl`` have a
+        summary here; CHARMM residues are shown by ``show-resources resname`` and
+        ``show-resources pdb-repo``.
+
         Parameters
         ----------
         out_stream : callable, optional
@@ -176,10 +179,6 @@ class ResourceManager:
         components : dict, optional
             A dictionary specifying the components to show. The keys are the component names
             and the values are the specifications for each component.
-        fullnames : bool, optional
-            If True, show full names for the components. Default is False.
-        missing_fullnames : dict, optional
-            A dictionary of missing full names for the components. Default is an empty dictionary.
         """
         for c, spec in components.items():
             if not c in self._base_resources:
@@ -192,6 +191,9 @@ class ResourceManager:
                 with open(os.path.join(path, '00PESTIFER-README.txt'), 'r') as f:
                     msg = f.read()
                 out_stream(msg)
+            elif c == 'charmmff':
+                logger.warning('charmmff has no summary here; use `pestifer show-resources resname` '
+                               'or `pestifer show-resources pdb-repo`')
 
     def lookup_resname(self, resname: str) -> dict:
         """Look up a residue name in the CHARMM topologies/streams and in the built-in PDB
@@ -692,7 +694,7 @@ class ResourceManager:
             content = CHARMMFFContent(vd)
             for resname, topfile in content.resi_to_topfile_map.items():
                 merged.setdefault(resname, topfile)
-            # which residues bond to a neighbour: a chain residue's topology names a +/- atom
+            # which residues bond to a neighbor: a chain residue's topology names a +/- atom
             content.provision_residueobjects()
             for resname, resi in content.residues.items():
                 refs = any(n[:1] in '+-' for b in resi.bonds for n in (b.name1, b.name2))

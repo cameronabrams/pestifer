@@ -17,8 +17,8 @@ from ..charmmff.make_solvent_box import build_solvent_entry
 class MakePDBCollectionSubcommand(Subcommand):
     name: str = 'make-pdb-collection'
     group: str = 'Work with structures'
-    short_help: str = "create a PDB collection from a set of input files"
-    long_help: str = "Generate a PDB collection from a list of PDB files or IDs."
+    short_help: str = "sample CHARMM residue conformers (or build a solvent box) into a PDB collection"
+    long_help: str = "Sample conformers of a CHARMM residue (or build a solvent box) into a PDB collection."
 
     @staticmethod
     def func(args: ap.Namespace, **kwargs):
