@@ -716,6 +716,57 @@ Much of the remaining uncovered plotting code is styling, where the only honest 
 did not crash"; testing it would move the coverage number without improving the odds of catching a
 real bug.
 
+## Diagnostics that overstate (from the 3.33.0 sweep review)
+
+Every WARNING in the 3.33.0 sweep (96 builds) was reviewed on 2026-12-03. None of the items below
+changed a structure: each is a log line that says more than the evidence behind it, or says it
+louder than it needs to. A line that cries wolf on every build trains readers to skip the line
+that matters, which is the ex17 phase-warning lesson in CLAUDE.md. For 3.33.1 or 3.34.0.
+
+- [ ] **Loop closure's `THREADED` flag is a proxy, and its text claims a verdict.** It fires
+      when two non-adjacent Cα in a freshly closed loop are closer than 3 Å, and says "a crossed
+      backbone that minimization cannot undo". Seven sweep builds raised it (ex07 r1/r2, ex08 r2,
+      ex14 r1/r3, ex15 r1, ex25 r2). In every one the approach was gone in the deliverable
+      (min non-adjacent Cα 4.0-5.1 Å), the knot check was clean, and an independent disulfide-lasso
+      test found no crossing that the unflagged replicas did not also have. To do: reword it as
+      a close Cα approach at closure, and point to the finished-structure checks for the verdict.
+- [ ] **A disulfide-lasso threading check on the finished structure.** The knot check follows only
+      covalent backbone, so a loop threaded through a disulfide-closed ring is invisible to it. A
+      prototype is in the sweep-review scratch (`lasso3.py`, `deposit_lasso.py`). It closes each
+      disulfide ring (intra-chain, and inter-chain pairs of bridges), spans it with several
+      triangulations, and sums the signed crossings of every other strand. Lessons from the
+      prototype:
+    - Report a crossing only when every triangulation agrees. A tail that starts at the ring's
+      anchor crosses the anchor-vertex fan spuriously, so exclude the residues next to the anchor
+      as well as the anchor itself.
+    - Compare against the deposited structure, gaps bridged by straight segments. Native lassos
+      are common: 4ZXB's N-terminus through Cys647-Cys860, and 7XIX's C-terminal segment through
+      Cys379-Cys432 in all three protomers. Only a crossing the deposit lacks is a finding.
+- [ ] **The symmetric-patch "unequal lipid counts" warning misreads a sunken sterol.**
+      `membrane_leaflet_geometry` assigns each lipid by its whole-molecule center of mass. ex17
+      r1's patchB was 100/100 by head atoms (P, or O3 for CHL1) at both ends of its relaxation.
+      Yet it reported 99/101, because CHL1 L1-18 sits with its O3 6.3 Å below the midplane and
+      its ring system across it (center of mass +1.4 Å). No lipid changed leaflets. The mean
+      count, and so the calibrated APL, was unaffected. To do: assign by head atom, as the sweep's
+      `leaflets.py` does, and check every other consumer of that function for the same miscount.
+- [ ] **The missing-`obabel` WARNING appears on every build.** It fires on all 96 builds; none
+      uses `obabel`. Warn only when the config contains a task that needs it, and log at INFO
+      otherwise.
+- [ ] **Metal-coordination `LINK`s: "Could not identify patch for link".** PDB `LINK` records
+      to a coordinated ion are reported as unpatchable, twice per link: `ADP-MG`/`ASP-MG` in
+      ex21, the `X-CA` sites in ex23/24/26/31, and `GLU-MG`/`MG-HOH` in ex30, up to 34 lines per
+      build. Leaving them unbonded is right for CHARMM. Classify links to an ion as coordination
+      (not covalent), and log one INFO summary line.
+- [ ] **`merge` overlaps that are crystallographic waters.** In ex25, 4-5 heavy-atom pairs per
+      build sit closer than 1.2 Å, almost all a modeled V3 residue on a water carried in with a
+      Fab component. Drop a component's crystal waters that overlap another component's protein
+      at merge time, and warn only about what remains (one protein-protein pair, G311/H1, in
+      ex25 r2).
+- [ ] **"Quilt lateral area still drifting" on ex16 and ex17 in every replica.** It advises
+      lengthening the relaxation protocol, yet the `membrane_equilibrate` stages that follow it
+      CONVERGE in every replica. Qualify the line, or suppress it, when a later plateau-gated
+      stage certifies the area.
+
 ## Ideas / unsorted
 
 - [x] **Persist chain IDs across PSF→PDB regeneration.** A PSF has no chain column, so
