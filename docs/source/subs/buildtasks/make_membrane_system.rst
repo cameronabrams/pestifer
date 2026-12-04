@@ -334,7 +334,7 @@ response -- the slope :math:`-d\Delta\gamma/d\ln(n_\mathrm{upper}/n_\mathrm{lowe
 stiff on purpose: too soft a value suggests too large a move, which overshoots, while too stiff a
 value suggests too small a move, which repeated measurements close in on from one side.  On example
 17, a modulus of about 370 fitted to unrelaxed data sent the advice from 1.056 to 0.986, which read
-+59.7 +/- 14.8 mN/m relaxed, far past CHARMM-GUI's -19.7 +/- 3.1 for the same composition.  The two
++59.7 +/- 14.8 mN/m relaxed, far past CHARMM-GUI's -6.2 +/- 4.6 for the same composition.  The two
 relaxed measurements, at 0.986 and 1.056, give that composition a slope of about 860 mN/m, so
 even the default of 500 would overshoot there by nearly a factor of two.  A composition you have
 measured at two ratios should set its own.
@@ -343,8 +343,10 @@ Measure :math:`\Delta\gamma` on a *relaxed* membrane.  Example 17's quilt certif
 stage after about 0.1 ns while its area keeps relaxing with a time constant near 3 ns, and three
 of its builds read 20-45 mN/m more positive straight after the quilt than after a further 20 ns.
 Example 17 sets 1.056.  Three v3.32.0 builds, relaxed for 20 ns and measured the same way, read
-+14.2, -8.6 and -3.6 mN/m (mean +0.7 +/- 6.9), about 20 mN/m on the positive side of CHARMM-GUI's
--19.7 +/- 3.1; the comment in its config carries the history.
++14.2, -8.6 and -3.6 mN/m (mean +0.7 +/- 6.9).  Four CHARMM-GUI builds of the same composition,
+relaxed and measured the same way, read -19.7, -5.0, 0.0 and -0.2 (mean -6.2 +/- 4.6).  The
+difference, +6.9 +/- 8.3, is not detectable at this sample size, but its 95% interval (about -17 to
++31) cannot exclude an offset of 20 mN/m either; the comment in its config carries the history.
 The diagnostic checks this itself: it measures the lateral-area drift over its own pass and, when
 the 95% bound on that drift is at or above ``area_rate_tol`` (0.75 %/ns by default), it still
 prints the tensions but suggests no leaflet-count change and gives no "balanced" verdict.  To

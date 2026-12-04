@@ -80,9 +80,13 @@ tasks:
         #   0.986: +30.5, +69.6, +78.9 mN/m, mean +59.7 +/- 14.8 (2026-11-28, 6fbce354)
         #   1.056: +14.2,  -8.6,  -3.6 mN/m, mean  +0.7 +/-  6.9 (2026-12-02, v3.32.0 sweep,
         #          seeds 27021972-74)
-        # CHARMM-GUI's build of this composition, relaxed and measured the same way, reads
-        # -19.7 +/- 3.1, so 1.056 still leaves about +20.  0.986 was the correction an unrelaxed
-        # fit (K_A ~370, on pre-fix builds) suggested; it overshot.  The two clean points give a
+        # CHARMM-GUI's builds of this composition, relaxed and measured the same way, read
+        # -19.7 (2026-11-20), then -5.0, 0.0, -0.2 (2026-12-04, three more seeds): mean
+        # -6.2 +/- 4.6.  The difference from 1.056, +6.9 +/- 8.3, is not detectable with 3+4
+        # builds, but its 95% interval (~-17 to +31) cannot exclude 20 either.  (A single build
+        # had suggested a +20 gap; the replicas withdrew the claim, not the possibility.)
+        # 0.986 was the correction an unrelaxed fit (K_A ~370, on pre-fix builds) suggested;
+        # it overshot.  The two clean points give a
         # slope of ~860 mN/m.  (Earlier 1.056 numbers, -25.5 +/- 7.8 from 2026-11-18, came from
         # builds WITH trans oleoyl bonds and are void.)
         leaflet_ratio: 1.056
