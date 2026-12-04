@@ -197,6 +197,24 @@ what appears here is refined and reprioritized as the project evolves.
       post-hoc check only for an `md`-terminated ladder or a stage that hit its ceiling. The two can
       no longer disagree, and the ex17 workaround (hand-tightening `area_drift_tol`) is retired in
       favor of `area_plateau_tol: 0.005` on the calibration protocol.
+- [ ] **The quilt's tensionless stage certifies after ~0.1 ns, by default.** `membrane_equilibrate`
+      stage 1 (constant area, z barostatted) runs until density converges, 0.55-1.0 ns on ex17;
+      stage 2 (tensionless, area free) then stopped after 55k-60k steps (110-120 ps) in all three
+      3.33.0 replicas, "stationary for 3 consecutive checks" while the area was still falling
+      0.57-0.71% inside its own window. The quilt sets no area-specific tolerances, so the area
+      gate inherits the density ones, which a short noisy window passes. The area then fell
+      another 15-17% over 20 ns (tau ~3 ns). The ex17 config documents this and the opt-in
+      remedy (`area_rate_tol: 0.05`, 13-17 ns), but the default handoff is what a user gets, and
+      it is less relaxed than CHARMM-GUI's: its fixed six-stage protocol gives 1.6 ns of
+      laterally free NPT, after which its area falls only 4-6% more. Both builders contract by
+      similar totals from construction (CHARMM-GUI 15-16%, pestifer 18-21% on ex17), so the gap
+      is the stage-2 stop, not the packing. Do not "fix" it by freeing the area in stage 1: the
+      constant-area stage exists so a z-under-dense grid does not co-compact into a gel. Options:
+      a default area-rate gate on stage 2 (the calibration patches use 1.0, which releases at
+      ~0.5 ns, 6-7% above the plateau; 0.5 or 0.25 would sit between); a minimum tensionless
+      duration; or area-specific drift tolerances. Measure the build-time cost of each on ex16
+      and ex17 before choosing, and say in the stage's CONVERGED line how far the area is from
+      relaxed if the default stays.
 
 ## Resources / on-demand generation
 
