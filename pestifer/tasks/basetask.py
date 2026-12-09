@@ -31,6 +31,7 @@ from ..core.resourcemanager import ResourceManager
 from ..core.pipeline import PipelineContext
 
 from ..scripters import GenericScripter, VMDScripter
+from ..util.coord import standardize_pdb_columns
 from ..util.util import hmsf
 from ..util.provenance import stamp as provenance_stamp
 
@@ -716,6 +717,12 @@ class VMDTask(BaseTask, ABC):
             for line in pdb_lines:
                 if not line.startswith('REMARK') and not line.startswith('CRYST'):
                     f.write(line)
+        # catdcd writes an atom name of five or more characters in full (CHARMM's LPS and
+        # glycolipid streams carry ~50 such residues, e.g. UNDPP's H10A1), pushing every later
+        # column on that line right; a fixed-column reader then takes the wrong text as x/y/z.
+        # Same failure psfgen's six-character resnames had -- same remedy.  Coordinates only:
+        # the name/resname/resid columns of such a line stay shifted.
+        standardize_pdb_columns(out)
         if reference_pdb and Path(reference_pdb).exists():
             restore_chain_ids_from_reference(out, reference_pdb)
         return out
@@ -866,9 +873,11 @@ class VMDTask(BaseTask, ABC):
 
     def check_double_bonds(self, stop: bool = True):
         """After an md stage: every C=C whose isomer is not CHARMM's stops the build (``stop``) or is
-        warned about.  A held stage also says how hard it had to hold.  A check that cannot run says
-        so at INFO and does not stop anything: a missing state is not a wrong isomer."""
+        warned about.  A held stage also says how hard it had to hold.  A check that cannot run does
+        not stop anything -- a missing state is not a wrong isomer -- but says so at WARNING when
+        there was a state it could not read, and at INFO when there was none."""
         who = f'{self.taskname} ({self.basename})'
+        state = None
         try:
             state = self.get_current_artifact('state')
             checker = self._double_bond_checker(state)
@@ -877,7 +886,10 @@ class VMDTask(BaseTask, ABC):
             xyz = checker.load_coords(state.pdb.name)
             wrong = checker.check_coords(xyz)
         except Exception as e:
-            logger.info(f'{who}: double-bond isomer check skipped ({type(e).__name__}: {e})')
+            # no state: nothing to check, INFO.  A state that could not be read is a check that
+            # silently did not run on a real structure -- say so where it will be seen.
+            log = logger.warning if state is not None else logger.info
+            log(f'{who}: double-bond isomer check skipped ({type(e).__name__}: {e})')
             return
         held = getattr(self, '_double_bond_terms', None)
         if held:
