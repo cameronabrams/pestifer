@@ -14,6 +14,7 @@ from .basetask import VMDTask
 from ..core.command import Command
 from ..core.errors import PestiferError
 from ..scripters import VMDScripter
+from ..scripters.tcl import tcl_quote
 from ..util.progress import PestiferProgress
 
 logger = logging.getLogger(__name__)
@@ -93,9 +94,9 @@ class DesolvateTask(VMDTask):
             vt.addline(f'mol addfile {pdb}')
         vt.addline(f'set all_atoms [atomselect top "all"]')
         vt.addline(f'set N [$all_atoms num]')
-        vt.addline(f'set keepsel [atomselect top "{keepatselstr}"]')
+        vt.addline(f'set keepsel [atomselect top {tcl_quote(keepatselstr)}]')
         vt.addline(f'set keep_N [$keepsel num]')
-        vt.addline(f'set dumpsel [atomselect top "not ({keepatselstr})"]')
+        vt.addline(f'set dumpsel [atomselect top {tcl_quote(f'not ({keepatselstr})')}]')
         vt.addline(f'set dump_N [$dumpsel num]')
         vt.addline( 'vmdcon -info "Total atoms: $N; Keeping $keep_N; Dumping $dump_N; checksum [expr {$N == $keep_N + $dump_N}]"')
         vt.addline(f'vmdcon -info "Writing {idx_outfile}"')

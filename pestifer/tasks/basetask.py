@@ -31,6 +31,7 @@ from ..core.resourcemanager import ResourceManager
 from ..core.pipeline import PipelineContext
 
 from ..scripters import GenericScripter, VMDScripter
+from ..scripters.tcl import tcl_quote
 from ..util.coord import standardize_pdb_columns
 from ..util.util import hmsf
 from ..util.provenance import stamp as provenance_stamp
@@ -997,7 +998,7 @@ class VMDTask(BaseTask, ABC):
         vm.addline(f'mol new {pdb.name}')
         vm.addline(f'set a [atomselect top all]')
         vm.addline(f'$a set occupancy 0.0')
-        vm.addline(f'set c [atomselect top "{constrained_atoms_def}"]')
+        vm.addline(f'set c [atomselect top {tcl_quote(constrained_atoms_def)}]')
         vm.addline(f'$c set occupancy {force_constant}')
         vm.addline(f'$a writepdb {c_pdb}')
         vm.writescript()

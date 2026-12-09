@@ -11,6 +11,25 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   others) carry a lone pair that the solvent-box topology does not yet define. No shipped example
   uses one; support is on the roadmap.
 
+### Fixed
+
+- **Atom names of five or more characters no longer corrupt the coordinates read after each NAMD
+  stage.** catdcd writes such a name in full (CHARMM's LPS and glycolipid streams have about 50
+  residues with them, e.g. UNDPP's `H10A1`), shifting the rest of the line; the double-bond
+  isomer check skipped itself and the next `ring_check` crashed. Regenerated PDBs now have their
+  coordinate columns re-anchored, as psfgen's already were. A skipped isomer check on a real
+  structure now logs at WARNING.
+- **A VMD selection containing double quotes, `$` or brackets now reaches VMD intact.** VMD regex
+  selections such as `name "C.*"` were written into the generated Tcl unescaped, which broke the
+  line; in a membrane build's orient step that left the molecule unrotated and the build
+  completed upside down. All selections written into VMD scripts are now quoted for Tcl.
+- **A Tcl error in a VMD script now stops the task.** VMD runs past a failed line and exits 0, so
+  errors (and pestifer's own `PESTIFER-ERROR` guards, whose `exit 1` VMD also reports as 0) went
+  unnoticed. The VMD log is now checked after every run.
+- **Orienting a molecule checks its result.** After an ALIGN of the whole molecule (the membrane
+  builder's orient step, `transrot`), the source vector is re-measured and the task stops if it
+  does not lie along the target.
+
 ## [3.33.0] - 2026-12-02
 
 ### Added

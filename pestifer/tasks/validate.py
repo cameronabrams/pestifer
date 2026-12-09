@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import ClassVar
 from pestifer.core.artifacts import StateArtifacts, VMDLogFileArtifact, VMDScriptArtifact
 from pestifer.logparsers.logparser import VMDLogParser
+from pestifer.scripters.tcl import tcl_quote
 from pestifer.scripters.vmd import VMDScripter
 from pestifer.tasks.basetask import VMDTask
 
@@ -44,15 +45,16 @@ class AttributeTest:
         """
         Write the commands to the VMD script to execute this test.
         """
-        vt.addline(f'set test_selection [atomselect top "{self.selection}"]')
+        vt.addline(f'set test_seltext {tcl_quote(self.selection)}')
+        vt.addline('set test_selection [atomselect top $test_seltext]')
         vt.addline(f'set result [$test_selection get {self.attribute}]')
         target = self.value
         target_count = self.value_count
         vt.addline(f'set count [llength [lsearch -nocase -exact -all $result {target}]]')
         vt.addline(f'if {{$count != {target_count}}} {{')
-        vt.addline(f'    vmdcon "FAIL {self.attribute} has unexpected count $count of value {target} (expected {target_count}) in selection {self.selection}"')
+        vt.addline(f'    vmdcon "FAIL {self.attribute} has unexpected count $count of value {target} (expected {target_count}) in selection $test_seltext"')
         vt.addline(f'}} else {{')
-        vt.addline(f'    vmdcon "PASS {self.attribute} has expected count $count of value {target} (expected {target_count}) in selection {self.selection}"')
+        vt.addline(f'    vmdcon "PASS {self.attribute} has expected count $count of value {target} (expected {target_count}) in selection $test_seltext"')
         vt.addline(f'}}')
 
 class ConnectionTest:
@@ -81,7 +83,8 @@ class ConnectionTest:
         self.connection_count = connection_count
 
     def write(self, vt: VMDScripter):
-        vt.addline(f'set test_selection [atomselect top "{self.selection}"]')
+        vt.addline(f'set test_seltext {tcl_quote(self.selection)}')
+        vt.addline('set test_selection [atomselect top $test_seltext]')
         match self.connection_type:
             case 'interresidue':
                 vt.addline(f'set indexes [$test_selection get index]')
@@ -103,9 +106,9 @@ class ConnectionTest:
                 vt.addline(f'   }}')
                 vt.addline(f'}}')
                 vt.addline(f'if {{$count != {self.connection_count}}} {{')
-                vt.addline(f'   vmdcon "FAIL {self.name} has unexpected count $count (expected {self.connection_count}) in selection {self.selection} for interresidue bonds"')
+                vt.addline(f'   vmdcon "FAIL {self.name} has unexpected count $count (expected {self.connection_count}) in selection $test_seltext for interresidue bonds"')
                 vt.addline(f'}} else {{')
-                vt.addline(f'   vmdcon "PASS {self.name} has expected count $count (expected {self.connection_count}) in selection {self.selection}"')
+                vt.addline(f'   vmdcon "PASS {self.name} has expected count $count (expected {self.connection_count}) in selection $test_seltext"')
                 vt.addline(f'}}')
             case 'disulfide':
                 vt.addline(f'set indexes [$test_selection get index]')
@@ -129,9 +132,9 @@ class ConnectionTest:
                 vt.addline(f'   }}')
                 vt.addline(f'}}')
                 vt.addline(f'if {{$count != {self.connection_count}}} {{')
-                vt.addline(f'   vmdcon "FAIL {self.name} has unexpected count $count (expected {self.connection_count}) in selection {self.selection} for disulfide bonds"')
+                vt.addline(f'   vmdcon "FAIL {self.name} has unexpected count $count (expected {self.connection_count}) in selection $test_seltext for disulfide bonds"')
                 vt.addline(f'}} else {{')
-                vt.addline(f'   vmdcon "PASS {self.name} has expected count $count (expected {self.connection_count}) in selection {self.selection}"')
+                vt.addline(f'   vmdcon "PASS {self.name} has expected count $count (expected {self.connection_count}) in selection $test_seltext"')
                 vt.addline(f'}}')
             case 'glycosylation':
                 vt.addline(f'set indexes [$test_selection get index]')
@@ -157,9 +160,9 @@ class ConnectionTest:
                 vt.addline(f'    set count [llength [lsearch -nocase -exact -all $names C1]]')
                 vt.addline(f'}}')
                 vt.addline(f'if {{$count != {self.connection_count}}} {{')
-                vt.addline(f'    vmdcon "FAIL Selection {self.selection} has $count atoms bound to an external C1 atom (expected {self.connection_count})"')
+                vt.addline(f'    vmdcon "FAIL Selection $test_seltext has $count atoms bound to an external C1 atom (expected {self.connection_count})"')
                 vt.addline(f'}} else {{')
-                vt.addline(f'    vmdcon "PASS Selection {self.selection} has $count atoms bound to an external C1 atom"')
+                vt.addline(f'    vmdcon "PASS Selection $test_seltext has $count atoms bound to an external C1 atom"')
                 vt.addline(f'}}')
             case _:
                 # Unreachable: __init__ rejects unsupported types.  Raise rather than log,
@@ -193,9 +196,10 @@ class ResidueTest:
         self.value = value
 
     def write(self, vt: VMDScripter):
-        vt.addline(f'set test_selection [atomselect top "{self.selection}"]')
-        pass_msg = f'PASS {self.name} has expected relation {self.relation} to count $count (expected {self.value}) in selection {self.selection}'
-        fail_msg = f'FAIL {self.name} does not have expected relation {self.relation} to count $count (expected {self.value}) in selection {self.selection}'
+        vt.addline(f'set test_seltext {tcl_quote(self.selection)}')
+        vt.addline('set test_selection [atomselect top $test_seltext]')
+        pass_msg = f'PASS {self.name} has expected relation {self.relation} to count $count (expected {self.value}) in selection $test_seltext'
+        fail_msg = f'FAIL {self.name} does not have expected relation {self.relation} to count $count (expected {self.value}) in selection $test_seltext'
         match self.measure:
             case 'atom_count':
                 vt.addline(f'set count [$test_selection num]')

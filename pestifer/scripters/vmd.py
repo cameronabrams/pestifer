@@ -3,11 +3,13 @@
 import datetime
 import logging
 import os
+import re
 import subprocess
 
-from .tcl import TcLScripter
+from .tcl import TcLScripter, tcl_escape, tcl_quote
 
 from ..core.command import Command
+from ..core.errors import PestiferBuildError
 
 from ..logparsers import VMDLogParser
 
@@ -22,6 +24,36 @@ from ..util.util import reduce_intlist
 from ..util.progress import PestiferProgress
 
 logger = logging.getLogger(__name__)
+
+# Messages only the Tcl interpreter (or VMD's atomselect) prints when a script line FAILS.  VMD runs
+# an ``-e`` script line by line and keeps going past an error, so the run exits 0 and every later
+# line that needed the failed one's result fails too -- a 3 h membrane build once finished normally
+# with the embedded molecule upside down that way.  Kept to interpreter-specific wording: across
+# ~10,000 VMD logs under ~/devtests (2026-10..12) these occurred only in runs that really broke.
+_TCL_ERROR = re.compile(
+    r'extra characters after close-(?:quote|brace)'
+    r'|can\'t read "[^"]*": no such variable'
+    r'|invalid command name "'
+    r'|wrong # args: should be'
+    r'|missing close-(?:bracket|brace)'
+    r'|cannot parse selection'
+    # pestifer's own guards: they `exit 1`, but VMD's exit status after an -e script is 0
+    # regardless (checked with VMD 2.0.0), so only the log carries the verdict
+    r'|PESTIFER-ERROR'
+)
+
+
+def first_tcl_error(logname: str):
+    """Return ``(line_number, line)`` of the first Tcl error in a VMD log, or ``None``.  The first
+    is the cause; the ones after it are usually its cascade."""
+    try:
+        with open(logname, errors='replace') as f:
+            for i, line in enumerate(f, 1):
+                if _TCL_ERROR.search(line):
+                    return i, line.rstrip('\n')
+    except FileNotFoundError:
+        return None
+    return None
 
 class VMDScripter(TcLScripter):
     """
@@ -276,8 +308,16 @@ class VMDScripter(TcLScripter):
         # rlwrap whenever `hash rlwrap` succeeds.  VMDNORLWRAP is that launcher's own opt-out
         # and is the only deterministic way to stay out of rlwrap; without it, a build with no
         # controlling terminal (a detached sweep, an sbatch job) gets rlwrap errors instead.
-        return c.run(logfile=self.logname, logparser=self.logparser,
-                     new_session=False, stdin=subprocess.DEVNULL)
+        result = c.run(logfile=self.logname, logparser=self.logparser,
+                       new_session=False, stdin=subprocess.DEVNULL)
+        err = first_tcl_error(self.logname)
+        if err is not None:
+            lineno, line = err
+            raise PestiferBuildError(
+                f'VMD script {self.scriptname} hit a Tcl error and VMD carried on past it: '
+                f'{line.strip()!r} ({self.logname} line {lineno}).  Every later line that needed '
+                f'that one\'s result is suspect, so the task stops here.')
+        return result
 
     def cleanup(self, cleanup=False):
         """
@@ -305,7 +345,7 @@ class VMDScripter(TcLScripter):
         """
         molid = f'${self.molid_varname}' if not molid else f'${molid}'
         sel = rottrans.sel or 'all'
-        self.addline(f'set mover [atomselect {molid} "{sel}"]')
+        self.addline(f'set mover [atomselect {molid} {tcl_quote(sel)}]')
         if sel != 'all':
             self._write_disconnection_guard(sel)
         if rottrans.movetype=='TRANS':
@@ -318,6 +358,8 @@ class VMDScripter(TcLScripter):
             self.addline(f'$mover move [trans center $COM axis {rottrans.axis} {rottrans.angle}]')
         elif rottrans.movetype=='ALIGN':
             self._write_align(rottrans, molid)
+            if sel == 'all':
+                self._write_align_postcheck(rottrans, molid)
         elif rottrans.movetype=='AXISANGLE':
             selI, selJ, selK = rottrans.axis_atoms
             self._write_axisangle_rotation('mover', selI, selJ, selK, rottrans.angle, molid)
@@ -333,9 +375,9 @@ class VMDScripter(TcLScripter):
         is the shared engine for the ``transrot`` ``AXISANGLE`` movetype and the deprecated
         ``ANGLEIJK`` irotation.
         """
-        self.addline(f'set _ri [measure center [atomselect {molid} "{selI}"]]')
-        self.addline(f'set _rj [measure center [atomselect {molid} "{selJ}"]]')
-        self.addline(f'set _rk [measure center [atomselect {molid} "{selK}"]]')
+        self.addline(f'set _ri [measure center [atomselect {molid} {tcl_quote(selI)}]]')
+        self.addline(f'set _rj [measure center [atomselect {molid} {tcl_quote(selJ)}]]')
+        self.addline(f'set _rk [measure center [atomselect {molid} {tcl_quote(selK)}]]')
         self.addline(f'set _axis [veccross [vecsub $_ri $_rj] [vecsub $_rj $_rk]]')
         self.addline(f'${mover_var} move [trans center $_rj origin $_rj axis $_axis {degrees} degrees]')
 
@@ -367,6 +409,29 @@ class VMDScripter(TcLScripter):
         self.addline(f'  $mover move [trans center $COM axis [vecnorm $_cross] $_angle]')
         self.addline(f'}}')
 
+    def _write_align_postcheck(self, rottrans: RotTrans, molid: str, max_deg: float = 1.0):
+        """After an ALIGN of the whole molecule, re-measure the source vector and exit non-zero
+        unless it now lies within ``max_deg`` of the target.  The rotation is exact, so this can
+        only fire when something upstream went wrong -- which is the point: a failed line in the
+        ALIGN once left a molecule unrotated with nothing to say so, and the build carried on for
+        three hours.  Only a selection-pair source can be re-measured; a literal vector cannot."""
+        if not self._is_selection_pair(rottrans.source):
+            return
+        # against the target as measured BEFORE the move (``$_tgt``, already normalized): a
+        # selection-pair target inside the moved molecule turns with it
+        self._write_align_vector(rottrans.source, molid, '_src_after')
+        self.addline(f'set _aln_cos [vecdot [vecnorm $_src_after] $_tgt]')
+        self.addline(f'if {{ $_aln_cos < [expr {{cos({max_deg} * 3.14159265358979 / 180.0)}}] }} {{')
+        self.addline(f'  puts "PESTIFER-ERROR: ALIGN did not carry the source vector onto the target: '
+                     f'cos(angle) = $_aln_cos after the rotation (source $_src_after, target $_tgt)"')
+        self.addline(f'  exit 1')
+        self.addline(f'}}')
+
+    @staticmethod
+    def _is_selection_pair(spec) -> bool:
+        return not (len(spec) == 3 and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                                           for v in spec))
+
     def _write_align_vector(self, spec: list, molid: str, varname: str):
         """Set Tcl variable ``varname`` to an ALIGN vector.
 
@@ -378,8 +443,8 @@ class VMDScripter(TcLScripter):
             self.addline(f'set {varname} [list {x} {y} {z}]')
         else:
             selA, selB = spec
-            self.addline(f'set _va [atomselect {molid} "{selA}"]')
-            self.addline(f'set _vb [atomselect {molid} "{selB}"]')
+            self.addline(f'set _va [atomselect {molid} {tcl_quote(selA)}]')
+            self.addline(f'set _vb [atomselect {molid} {tcl_quote(selB)}]')
             self.addline(f'set {varname} [vecsub [measure center $_vb weight mass] [measure center $_va weight mass]]')
             self.addline(f'$_va delete')
             self.addline(f'$_vb delete')
@@ -397,7 +462,7 @@ class VMDScripter(TcLScripter):
         self.addline(f'foreach _bl [$mover getbonds] {{')
         self.addline(f'  foreach _b $_bl {{')
         self.addline(f'    if {{ ![dict exists $_in_sel $_b] }} {{')
-        self.addline(f'      puts "PESTIFER-ERROR: transrot selection \\"{sel}\\" is not fully disconnected (a bond crosses the selection boundary); refusing to apply a rigid-body transform."')
+        self.addline(f'      puts "PESTIFER-ERROR: transrot selection \\"{tcl_escape(sel)}\\" is not fully disconnected (a bond crosses the selection boundary); refusing to apply a rigid-body transform."')
         self.addline(f'      exit 1')
         self.addline(f'    }}')
         self.addline(f'  }}')
@@ -420,18 +485,18 @@ class VMDScripter(TcLScripter):
         else:
             self.addline(f'mol load pdb {{{ref_pdb}}}')
         self.addline('set _ref_mol [molinfo top get id]')
-        self.addline(f'set _mob_fit [atomselect {molid} "{align.mobile_sel}"]')
-        self.addline(f'set _ref_fit [atomselect $_ref_mol "{ref_sel}"]')
+        self.addline(f'set _mob_fit [atomselect {molid} {tcl_quote(align.mobile_sel)}]')
+        self.addline(f'set _ref_fit [atomselect $_ref_mol {tcl_quote(ref_sel)}]')
         self.addline('set _n_mob [$_mob_fit num]')
         self.addline('set _n_ref [$_ref_fit num]')
         self.addline('if { $_n_mob != $_n_ref } {')
-        self.addline(f'    puts "PESTIFER-ERROR: align: mobile_sel \\"{align.mobile_sel}\\" has $_n_mob atoms but ref_sel \\"{ref_sel}\\" has $_n_ref atoms"')
+        self.addline(f'    puts "PESTIFER-ERROR: align: mobile_sel \\"{tcl_escape(align.mobile_sel)}\\" has $_n_mob atoms but ref_sel \\"{tcl_escape(ref_sel)}\\" has $_n_ref atoms"')
         self.addline('    exit 1')
         self.addline('}')
         self.addline('set _rmsd_before [measure rmsd $_mob_fit $_ref_fit]')
         self.addline(f'vmdcon -info "Align RMSD before: $_rmsd_before"')
         self.addline('set _M [measure fit $_mob_fit $_ref_fit]')
-        self.addline(f'set _mover [atomselect {molid} "{align.apply_to}"]')
+        self.addline(f'set _mover [atomselect {molid} {tcl_quote(align.apply_to)}]')
         self.addline('$_mover move $_M')
         self.addline('set _rmsd_after [measure rmsd $_mob_fit $_ref_fit]')
         self.addline(f'vmdcon -info "Align RMSD after: $_rmsd_after"')
@@ -456,12 +521,12 @@ class VMDScripter(TcLScripter):
             self.addline(f'mol load pdb {{{tc.donor_pdb}}}')
         self.addline('set _donor_mol [molinfo top get id]')
         if tc.pre_align:
-            self.addline(f'set _aln_donor [atomselect $_donor_mol "{tc.align_donor_sel}"]')
-            self.addline(f'set _aln_mob [atomselect {molid} "{tc.align_mobile_sel}"]')
+            self.addline(f'set _aln_donor [atomselect $_donor_mol {tcl_quote(tc.align_donor_sel)}]')
+            self.addline(f'set _aln_mob [atomselect {molid} {tcl_quote(tc.align_mobile_sel)}]')
             self.addline('set _n_aln_donor [$_aln_donor num]')
             self.addline('set _n_aln_mob [$_aln_mob num]')
             self.addline('if { $_n_aln_donor != $_n_aln_mob } {')
-            self.addline(f'    puts "PESTIFER-ERROR: transfer_coords align: align_donor_sel \\"{tc.align_donor_sel}\\" has $_n_aln_donor atoms but align_mobile_sel \\"{tc.align_mobile_sel}\\" has $_n_aln_mob atoms"')
+            self.addline(f'    puts "PESTIFER-ERROR: transfer_coords align: align_donor_sel \\"{tcl_escape(tc.align_donor_sel)}\\" has $_n_aln_donor atoms but align_mobile_sel \\"{tcl_escape(tc.align_mobile_sel)}\\" has $_n_aln_mob atoms"')
             self.addline('    exit 1')
             self.addline('}')
             self.addline('set _aln_M [measure fit $_aln_donor $_aln_mob]')
@@ -470,12 +535,12 @@ class VMDScripter(TcLScripter):
             self.addline('$_aln_donor delete')
             self.addline('$_aln_mob delete')
             self.addline('$_aln_all delete')
-        self.addline(f'set _donor_sel [atomselect $_donor_mol "{tc.donor_sel}"]')
-        self.addline(f'set _mob_sel [atomselect {molid} "{tc.mobile_sel}"]')
+        self.addline(f'set _donor_sel [atomselect $_donor_mol {tcl_quote(tc.donor_sel)}]')
+        self.addline(f'set _mob_sel [atomselect {molid} {tcl_quote(tc.mobile_sel)}]')
         self.addline('set _n_donor [$_donor_sel num]')
         self.addline('set _n_mob [$_mob_sel num]')
         self.addline('if { $_n_donor != $_n_mob } {')
-        self.addline(f'    puts "PESTIFER-ERROR: transfer_coords: donor_sel \\"{tc.donor_sel}\\" has $_n_donor atoms but mobile_sel \\"{tc.mobile_sel}\\" has $_n_mob atoms"')
+        self.addline(f'    puts "PESTIFER-ERROR: transfer_coords: donor_sel \\"{tcl_escape(tc.donor_sel)}\\" has $_n_donor atoms but mobile_sel \\"{tcl_escape(tc.mobile_sel)}\\" has $_n_mob atoms"')
         self.addline('    exit 1')
         self.addline('}')
         self.addline('$_mob_sel set {x y z} [$_donor_sel get {x y z}]')

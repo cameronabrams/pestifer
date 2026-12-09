@@ -9,6 +9,23 @@ from ..util.stringthings import FileCollector
 
 logger = logging.getLogger(__name__)
 
+
+def tcl_escape(text) -> str:
+    """Escape ``text`` for use inside a double-quoted Tcl word, so Tcl hands the command exactly
+    ``text``: backslash, double quote, ``$`` and square brackets are the characters Tcl would
+    otherwise act on there.  A VMD selection is user text -- ``name "C.*"`` is ordinary VMD regex
+    syntax -- and interpolated raw it ends the word early (``extra characters after close-quote``),
+    after which every line that needed the selection fails too."""
+    s = str(text)
+    for ch in ('\\', '"', '$', '[', ']'):
+        s = s.replace(ch, '\\' + ch)
+    return s
+
+
+def tcl_quote(text) -> str:
+    """``text`` as one double-quoted Tcl word that evaluates to exactly ``text``."""
+    return f'"{tcl_escape(text)}"'
+
 class TcLScripter(GenericScripter):
     """
     This class extends the GenericScripter class to provide functionality for creating and managing Tcl scripts.
