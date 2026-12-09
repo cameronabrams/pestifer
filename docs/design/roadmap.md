@@ -308,6 +308,14 @@ what appears here is refined and reprioritized as the project evolves.
     - a per-segment override in config (segname or selection → segtype); or
     - a recognized composite type (`glycolipid`) for a segment mixing lipid and glycan residues
       joined by bonds, treated as lipid by membrane embedding, `ring_check` and `validate`.
+  - **Where the split falls is rule order, not chemistry** (pestifer-sweep, 2026-12-09).
+    `charmmff/segtype_classifier.py` classifies by substring of the defining file's basename,
+    first match wins, and `('lipid', 'lipid')` precedes `('carb', 'glycan')`.
+    `toppar_all36_carb_glycolipid.str` is the only release file matching both, so UNDPP and
+    the dolichyl pyrophosphates (DL2PP, DL16PP, DL19PP) are `lipid` while every sugar from the
+    other `carb` files is `glycan`. Deciding that file's class deliberately is cheap and
+    independent, but it only moves the split; a segment spanning two files still spans two
+    segtypes, so the per-segment question above is what unblocks glycolipids.
   - To settle first: every consumer of `segtype` assumes one per segment or per residue —
     sweep `grep -rn segtype pestifer/` and decide, per call site, whether a composite segment
     reads as its majority type, as lipid, or needs its own branch.
