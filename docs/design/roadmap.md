@@ -293,6 +293,31 @@ what appears here is refined and reprioritized as the project evolves.
     `glycosylate` is for "build me this glycan" — they can share the target-attachment and
     hygiene code paths.
 
+- [ ] **Segments that span more than one segtype (glycolipids).** Raised 2026-12-08 by
+      lipid-builder while assembling Lipid II (UNDPP + AMU2AC + BGLCNA, joined by `LLLO` and
+      `14bb`, all from the shipped toppar). Segtype is keyed **by resname, globally**, and
+      `PSFSegment.validate` (`psfutil/psfcontents.py:118-131`) requires every residue in a
+      segment to share one segtype, so a `continuation` of a Lipid II PSF stops with
+      `ValueError: Residue 2 in segname L has segtype glycan, expected lipid`.
+      The resname override (`segtypes: {lipid: [AMU2AC, BGLCNA]}`) gets it through but retypes
+      those sugars **everywhere**, so a glycosylated membrane protein in the same system would
+      have its GlcNAc counted as lipid — which rules it out for the real target, a membrane
+      protein with Lipid II. Every CHARMM glycolipid has this shape (e.g. ceramide + sugar via
+      `CERA`).
+  - Two candidate forms, either keeping resname → segtype as the default:
+    - a per-segment override in config (segname or selection → segtype); or
+    - a recognized composite type (`glycolipid`) for a segment mixing lipid and glycan residues
+      joined by bonds, treated as lipid by membrane embedding, `ring_check` and `validate`.
+  - To settle first: every consumer of `segtype` assumes one per segment or per residue —
+    sweep `grep -rn segtype pestifer/` and decide, per call site, whether a composite segment
+    reads as its majority type, as lipid, or needs its own branch.
+  - **Smaller, independent:** the refusal surfaces as an uncaught traceback from
+    `ContinuationTask._verify_incoming_topology` (it calls `PSFContents` outside any handler),
+    not a `PestiferBuildError` naming the segment and the override; and `build --check` cannot
+    catch it because it never opens the incoming PSF.
+  - Workaround in use meanwhile: renamed local copies of the two sugars, classified lipid, in
+    lipid-builder's own stream file (no pestifer change).
+
 ## Tooling / packaging
 
 - [ ] **The per-user cache is keyed on version but not on which checkout wrote it.**
