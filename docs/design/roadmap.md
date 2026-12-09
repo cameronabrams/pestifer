@@ -34,6 +34,23 @@ what appears here is refined and reprioritized as the project evolves.
       that probe's own run went NaN in both modes from a hand-built vacuum setup, so it settles
       nothing;
     - until then, refuse a lone-pair solvent in `solvate` with an error naming it.
+  - **Two new examples to showcase lone-pair handling** (candidates chosen 2026-12-09 from RCSB
+    searches only; nothing built yet; notes in `~/devtests/pestifer/lp-candidates/`):
+    - **Modified residue — 5D81**, *P. putida* ketosteroid isomerase with 3-chloro-L-tyrosine
+      (`3CT`) at A57, 1.39 Å, 135 residues. `3CT` is a RESI in
+      `toppar_all36_prot_modify_res.str`, which is in `fileset.DEFAULT_FILES`, so this route is
+      **live in every build today**: a chain residue named `3CT` gets its lone pair
+      (`LONEPAIR COLINEAR LP1 CL CE2`) with no user setup. Atom names match CHARMM's exactly. Ring
+      atoms carry altlocs. The same stream defines `IYR`, `TYI`, `PHI`, `4BF`, `BYR`, `DBY`, `BTR`
+      and others under their PDB names (~150 RCSB entries), so this example covers the case a
+      user can hit without knowing it.
+    - **Ligand — 7L3B**, T4 lysozyme L99A with iodobenzene (`PIH`), 1.27 Å, room temperature.
+      CHARMM's `IODB` (`top_all36_cgenff.rtf`, `LONEPAIR COLINEAR LP I6 C6`) has the same
+      heavy-atom names as `PIH` (C1–C6, I6), so it needs only a `PIH -> IODB` residue alias; no
+      CGenFF program run. The ligand is modeled in two altlocs. T4L L99A is the standard
+      small-ligand cavity benchmark, with measured binding free energies. Alternates: 3DN4, 3DNA.
+    - Each should show, in its docs page, the PSF's `NUMLP` section and where the lone pair sits
+      after the build, and should run through MD stably.
 - [ ] **Solvent blends / mixtures.** `solvate` takes a single `solvent:` species today; add support
       for a **multi-component solvent** at a specified composition — e.g. a water/DMSO cosolvent mix
       or a ternary blend — for mixed-solvent / cosolvent-MD builds. Decisions to settle:
