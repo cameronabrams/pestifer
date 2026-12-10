@@ -20,9 +20,11 @@ tasks:
 - md:
     ensemble: nvt
 - density_equilibrate:
-    # Acetone decorrelates slowly (autocorrelation time 15-23 frames, against a median of
-    # about 6 across the other examples), so the running mean's standard error shrinks too
-    # slowly to pass the precision gate inside the default ceiling.  A 2026-08 sweep had all
+    # This system's density decorrelates more slowly than most, so the running mean's
+    # standard error shrinks too slowly to pass the precision gate inside the default
+    # ceiling.  The solvent is not the cause: a pure acetone box decorrelates at about the
+    # median rate of the other examples, and on matched windows this solvated system runs
+    # about 1.5-2x slower.  No mechanism is established.  A 2026-08 sweep had all
     # three replicas stop on CEILING at 100000; at 250000 two of three converged (115000 and
     # 227000 steps) but the 3.22.1 sweep's third stopped at the 250000 ceiling with its drift
     # already inside tolerance (0.0013) and only the precision gate unmet -- i.e. short of
