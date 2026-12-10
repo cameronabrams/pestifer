@@ -163,7 +163,7 @@ class TerminateTask(MDTask):
 
     def do(self) -> int:
         self.next_basename()
-        if 'chainmapfile' in self.specs:
+        if self.specs.get('chainmapfile'):   # opt-in: costs a full re-read of the system
             # A chain map is a convenience, and it is the only thing in this task that re-reads the
             # whole system as a Molecule -- so it is the one step here that can fail on a system
             # pestifer has otherwise built successfully (a 1.58M-atom build lost its package, its
@@ -176,6 +176,8 @@ class TerminateTask(MDTask):
                 logger.warning(f'could not write the chain map ({type(e).__name__}: {e}); '
                                'continuing -- the state files, parameters, package and run record '
                                'are unaffected')
+                # the message alone cannot say where it failed; keep the traceback in the log
+                logger.debug('chain map traceback:', exc_info=True)
         self._refuse_to_ship_a_piercing()
         self.track_stereochemistry(final=True)
         self.result = self.test_standard()

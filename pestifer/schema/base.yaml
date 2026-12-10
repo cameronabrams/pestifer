@@ -2758,9 +2758,8 @@ attributes:
             type: str
             default: my_system
           - name: chainmapfile
-            text: Desired name of the file describing all chain mapping
+            text: Name of a YAML file describing the chain mapping; written only when set, because writing it re-reads the whole system
             type: str
-            default: chainmap.yaml
           - name: test_standards
             text: Directives regarding generating or testing against standard files
             type: dict

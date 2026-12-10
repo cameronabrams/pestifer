@@ -13,7 +13,7 @@ Single-valued attributes:
 
   * ``basename``: Desired basename for final output files (default: my_system)
 
-  * ``chainmapfile``: Desired name of the file describing all chain mapping (default: chainmap.yaml)
+  * ``chainmapfile``: Name of a YAML file describing the chain mapping; written only when set, because writing it re-reads the whole system
 
 
 

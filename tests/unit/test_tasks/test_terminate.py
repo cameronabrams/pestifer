@@ -92,6 +92,58 @@ class TestChainmapFailureIsNotFatal(unittest.TestCase):
         self.assertEqual(t.do(), 0)
         self.assertTrue(t.chainmap_written)
 
+    def test_a_failure_keeps_its_traceback_at_debug(self):
+        """The WARNING carries only the message; the traceback must still reach the log."""
+        t = self._task()
+
+        def boom():
+            raise ValueError('list.remove(x): x not in list')
+
+        t.write_chainmaps = boom
+        with self.assertLogs('pestifer.tasks.terminate', level='DEBUG') as cm:
+            t.do()
+        tb = [r for r in cm.records if r.levelname == 'DEBUG' and r.exc_info]
+        self.assertTrue(tb)
+        self.assertIs(tb[0].exc_info[0], ValueError)
+
+
+class TestChainmapIsOptIn(unittest.TestCase):
+    """Writing the chain map re-reads the whole system as a Molecule -- about 14 minutes on a
+    400,000-residue system -- and nothing in pestifer reads the file back.  It used to default to
+    ``chainmap.yaml`` and so ran on every build; it is now written only when asked for."""
+
+    def _schema_specs(self, user):
+        import copy
+        from importlib.resources import files as pkg_files
+        import yaml
+        from ycleptic.walkers import dwalk
+        base = yaml.safe_load(open(str(pkg_files('pestifer.schema').joinpath('base.yaml'))))
+        cfg = {'tasks': [{'terminate': copy.deepcopy(user)}]}
+        dwalk(base, cfg)
+        return cfg['tasks'][0]['terminate']
+
+    def _task(self, specs):
+        t = TestChainmapFailureIsNotFatal._task(self)
+        t.specs = specs
+        t.copy_state_to_basename = lambda: None   # the schema supplies a basename
+        t.write_chainmaps = lambda: setattr(t, 'chainmap_written', True)
+        return t
+
+    def test_the_schema_default_does_not_write_it(self):
+        specs = self._schema_specs({})
+        self.assertFalse(specs.get('chainmapfile'))
+        t = self._task(specs)
+        self.assertEqual(t.do(), 0)
+        self.assertFalse(getattr(t, 'chainmap_written', False))
+
+    def test_setting_it_still_writes_it(self):
+        """POSITIVE CONTROL: the walk keeps a user's value, and do() acts on it."""
+        specs = self._schema_specs({'chainmapfile': 'cm.yaml'})
+        self.assertEqual(specs['chainmapfile'], 'cm.yaml')
+        t = self._task(specs)
+        self.assertEqual(t.do(), 0)
+        self.assertTrue(t.chainmap_written)
+
 
 class TestResumedRunDoesNotSweep(unittest.TestCase):
     """On a --restart the skipped tasks register nothing in this process's pipeline, so the sweep

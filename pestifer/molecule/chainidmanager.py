@@ -76,13 +76,26 @@ class ChainIDManager:
             #     logger.debug(f'Not sandbagging chainID {c} since it is reserved for a transform')
 
     def touch(self, chainID: str):
-        """ Mark chainID as used if it is not already """
-        if chainID not in self.Used:
-            logger.debug(f'Marking chainID {chainID} as used')
+        """ Mark chainID as used if it is not already.
+
+        A chain ID read from a file need not be one this manager would assign: a blank column 22
+        (a VMD-merged PDB, a hand-written fill segment) is in neither ``Unused`` nor
+        ``ReservedUnused``.  It is recorded as used all the same -- it can never collide with an
+        ID drawn from the pool, since it was never in it.  This used to ``list.remove`` from
+        ``Unused`` unconditionally and raise a bare ``ValueError`` naming nothing.
+        """
+        if chainID in self.Used:
+            logger.debug(f'ChainID {chainID!r} is already marked as used; touching it.')
+            return
+        if chainID in self.Unused:
             self.Unused.remove(chainID)
-            self.Used.add(chainID)
+        elif chainID in self.ReservedUnused:
+            self.ReservedUnused.remove(chainID)
         else:
-            logger.debug(f'ChainID {chainID} is already marked as used; touching it.')
+            logger.debug(f'ChainID {chainID!r} is outside the {self.format} chain-ID pool; '
+                         'recording it as used')
+        logger.debug(f'Marking chainID {chainID!r} as used')
+        self.Used.add(chainID)
 
     def check(self, proposed_chainID: str) -> str:
         """

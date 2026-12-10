@@ -4,6 +4,12 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+### Changed
+
+- **`terminate` writes the chain map only when `chainmapfile` is set.** It used to default to
+  `chainmap.yaml`, and writing it re-reads the whole system as a molecule (about 14 minutes on a
+  400,000-residue system). Nothing in pestifer reads the file back. Set `chainmapfile` to get it.
+
 ### Documentation
 
 - **The solvate docs warn that solvents with lone pairs are not yet supported.** CGenFF's aromatic
@@ -29,6 +35,10 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 - **Orienting a molecule checks its result.** After an ALIGN of the whole molecule (the membrane
   builder's orient step, `transrot`), the source vector is re-measured and the task stops if it
   does not lie along the target.
+- **A segment with a blank chain ID no longer breaks the chain map.** Rebuilding a system from
+  its PSF and PDB raised a bare `ValueError: list.remove(x): x not in list` when a segment's
+  chain column was blank, as in a PDB merged in VMD. Such a chain ID is now accepted. If the
+  chain map still fails, its traceback is now logged at DEBUG.
 
 ## [3.33.0] - 2026-12-02
 
