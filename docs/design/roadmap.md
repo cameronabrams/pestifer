@@ -611,6 +611,16 @@ what appears here is refined and reprioritized as the project evolves.
       force-field release it drew on. That makes the flag a trade of provenance for style, when
       it should be a trade of nothing. Setting the version and force-field lines beneath the
       logo would make the two banners interchangeable.
+- [ ] **A packaged production config carries no restart output by default.** Raised 2026-12-10
+      by the Lipid II assembly work. `terminate.package.namd` writes no `restartfreq` or
+      `restartname` unless the user adds them under `other_parameters`, so a long production
+      run killed by walltime or a node failure has nothing to resume from. Two related points:
+    - `mdtask.py` reads `specs['restartfreq']`, but no schema declares that key, so under
+      `package.namd` it is rejected and the branch is unreachable from a config. Declare it
+      there with a default suited to production (and emit a `restartname`), or drop the branch.
+    - The package temperature defaults to 300 K regardless of the temperature the `md` stages
+      before it ran at. A build equilibrated at 310 K packaged a 300 K production run, and
+      nothing said so. Warn when the package temperature differs from the last `md` stage's.
 
 ## Ring-piercing
 
