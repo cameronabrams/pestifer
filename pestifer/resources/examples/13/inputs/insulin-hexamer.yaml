@@ -7,7 +7,7 @@
 # Notes:
 #   - All waters are removed from the input PDB file
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: prod_2ins.tgz
+#   - A production tarball is generated: prod_2ins.tar.gz
 #
 title: hexameric insulin
 tasks:

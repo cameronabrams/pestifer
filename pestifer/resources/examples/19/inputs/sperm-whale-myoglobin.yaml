@@ -9,7 +9,7 @@
 #
 # Notes:
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: my_1mob.tgz
+#   - A production tarball is generated: my_1mob.tar.gz
 
 title: Sperm whale myoglobin
 tasks:

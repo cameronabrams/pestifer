@@ -11,7 +11,7 @@
 #   - Glycan stems are retained
 #   - mmCIF format numbering is used (this is different from HXB2 numbering)
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: prod_4tvp.tgz
+#   - A production tarball is generated: prod_4tvp.tar.gz
 #
 title: Closed, PGT122/35O22-Liganded HIV-1 BG505 Env SOSIP.664 Trimer (Fabs removed)
 tasks:

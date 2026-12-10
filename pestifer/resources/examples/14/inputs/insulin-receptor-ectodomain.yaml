@@ -9,7 +9,7 @@
 #   - Fab chains are excluded
 #   - Declashing is turned off
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: prod_4zxb.tgz
+#   - A production tarball is generated: prod_4zxb.tar.gz
 #
 title: insulin receptor ectodomain, Fabs removed
 tasks:

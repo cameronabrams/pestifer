@@ -12,7 +12,7 @@
 #   - Fine-tuning ramachandran rotations performed to avoid steric
 #     clashes when building in missing residues
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: prod_8fad.tgz
+#   - A production tarball is generated: prod_8fad.tar.gz
 #
 title: HIV-1 Env Trimer 8fad
 tasks:

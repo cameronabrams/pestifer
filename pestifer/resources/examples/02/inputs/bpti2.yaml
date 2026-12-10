@@ -8,7 +8,7 @@
 #   - The phospate ion is excluded, but all crystal waters are retained
 #   - Solution has 0.154 M NaCl
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: prod_6pti.tgz rooted in directory ready-to-run
+#   - A production tarball is generated: prod_6pti.tar.gz rooted in directory ready-to-run
 #
 title: BPTI with phosphate ion excluded in salty solution
 tasks:

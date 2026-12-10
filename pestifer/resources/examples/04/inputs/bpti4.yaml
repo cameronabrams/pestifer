@@ -9,7 +9,7 @@
 #   - All crystal waters are retained
 #   - A new disulfide is introduced via mutation
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: prod_6pti.tgz
+#   - A production tarball is generated: prod_6pti.tar.gz
 #
 title: BPTI, no phosphate, introducing a disulfide via mutations
 tasks:

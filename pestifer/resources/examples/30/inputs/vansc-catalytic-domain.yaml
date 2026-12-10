@@ -16,7 +16,7 @@
 #     them by residue type rather than by chain letter: a built system's letters are assigned by
 #     pestifer, not inherited from the deposit.
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: prod_8dx0_A.tgz
+#   - A production tarball is generated: prod_8dx0_A.tar.gz
 
 title: VanSC histidine kinase catalytic domain, biological assembly 1
 tasks:

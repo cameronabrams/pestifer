@@ -18,7 +18,7 @@
 #   - The three calcium ions bound between the EGF repeats need the CA -> CAL alias below, or
 #     psfgen builds the wrong residue.
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: prod_5mwb.tgz
+#   - A production tarball is generated: prod_5mwb.tar.gz
 
 title: Human Notch-2 EGF11-13 with O-fucose and O-glucose
 psfgen:

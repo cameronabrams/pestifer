@@ -9,7 +9,7 @@
 #   - Fab and sCD4 chains excluded
 #   - Missing V1/2 residues in each gp120 replaced with GGG
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: prod_5vn3.tgz
+#   - A production tarball is generated: prod_5vn3.tar.gz
 #
 title: HIV-1 Env Trimer 5vn3, excluding sCD4 and Fab chains, with Gly3 stubs replacing missing v1/2
 tasks:

@@ -22,7 +22,7 @@
 #     the default set, not substituted for it.  Leave it out and the build stops before NAMD runs,
 #     naming GLYM A2 and every unresolved term.
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: my_1uph_myrMA.tgz
+#   - A production tarball is generated: my_1uph_myrMA.tar.gz
 
 title: Myristoylated HIV-1 matrix protein
 charmmff:

@@ -17,7 +17,7 @@
 #     trimer 3-fold interleave rather than clashing; the residual soft overlaps are relaxed
 #     by the equilibration.
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: prod_4zmj.tgz
+#   - A production tarball is generated: prod_4zmj.tar.gz
 #
 title: Closed, Unliganded HIV-1 BG505 Env SOSIP-664 Trimer
 tasks:

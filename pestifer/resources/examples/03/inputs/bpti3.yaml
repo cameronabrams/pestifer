@@ -11,7 +11,7 @@
 #     shortcode formats
 #   - A disulfide is reduced
 #   - A self-terminating density_equilibrate task settles the box density
-#   - A production tarball is generated: prod_6pti.tgz
+#   - A production tarball is generated: prod_6pti.tar.gz
 #
 title: BPTI, no phosphate, some random mutations plus deletion of one disulfide
 tasks:
