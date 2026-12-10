@@ -345,7 +345,7 @@ what appears here is refined and reprioritized as the project evolves.
 
 ## Tooling / packaging
 
-- [ ] **The per-user cache is keyed on version but not on which checkout wrote it.**
+- [x] **The per-user cache is keyed on version but not on which checkout wrote it.** *Done (`1bb74ca8`): the key folds in a hash of the resource root.*
       `CacheableObject` names its files `<name>-v<major>.<minor>`, so two checkouts at the same
       version share one cache -- and the cached CHARMMFF content stores *absolute paths* to
       resource files. Building from a second checkout (a git worktree, a pip-installed copy
@@ -835,6 +835,27 @@ that matters, which is the ex17 phase-warning lesson in CLAUDE.md. For 3.33.1 or
       CONVERGE in every replica. Qualify the line, or suppress it, when a later plateau-gated
       stage certifies the area.
 
+## PDB and Tcl robustness (from the Lipid II assembly work, 2026-12)
+
+- [ ] **Identity columns stay shifted on PDB lines with a 5-character atom name.** `catdcd`
+      writes an atom name of five or more characters in full (`H10A1`, `H10A2`), which pushes
+      every later column right. `coor_to_pdb` now calls `standardize_pdb_columns`, which finds
+      the coordinates by value and puts them back in columns 31-54 (`16910606`). The name,
+      resName, chainID and resSeq columns on those lines are left shifted, so a fixed-column
+      reader still gets the wrong residue name and number there. 48 shipped RESI have such
+      names (in `lipid_lps` and `carb_glycolipid`). To do: list which consumers read those
+      columns from a `coor_to_pdb` output, then decide between rewriting the identity fields
+      (the name has to be cut or the record made non-standard) and having those consumers read
+      identity from the PSF instead.
+- [ ] **psfgen logs are not checked for Tcl errors.** VMD runs an `-e` script line by line,
+      carries on past an error, and exits 0 even after `exit 1`. `VMDScripter.runscript` now
+      scans its log and raises on the first Tcl error or `PESTIFER-ERROR` (`1f0e53d0`).
+      `PsfgenScripter.runscript` (`scripters/psfgen.py`) overrides it and does no such scan,
+      so a Tcl error in a psfgen script still lets the task go on. Before adding the scan,
+      check how `PsfgenLogParser` already classifies psfgen's own messages, so one error is
+      not reported twice, and sweep existing psfgen logs for lines the pattern would match on
+      a healthy build.
+
 ## Ideas / unsorted
 
 - [x] **Persist chain IDs across PSF→PDB regeneration.** A PSF has no chain column, so
@@ -868,7 +889,7 @@ that matters, which is the ex17 phase-warning lesson in CLAUDE.md. For 3.33.1 or
         resname→segtype lookup made non-crashing (`.get`) so a foreign custom-ligand resname
         classifies blank rather than `KeyError`-ing the parse. Pass-through interop
         (`continuation` → `md`/`membrane_equilibrate`/`terminate`) works today.
-  - [~] **P2 — additive edits.** A downstream `psfgen` consuming the `STATE` via a **readpsf-preserve**
+  - [x] **P2 — additive edits.** *Done: P2.0-P2.5 shipped.* A downstream `psfgen` consuming the `STATE` via a **readpsf-preserve**
         mode (`load_project`, `guesscoord=False`/`regenerate=False`), *not* segment-rebuild.
         - [x] **P2.0 — plumbing (Unreleased).** Pipeline-aware contract (`validate_pipeline` passes
               `available` to contracts that declare it; `psfgen` infers preserve-vs-build from what
@@ -926,7 +947,7 @@ that matters, which is the ex17 phase-warning lesson in CLAUDE.md. For 3.33.1 or
       hard-won constraint recorded in its header: the Tcl must reach VMD on **stdin**, never `-e`, or
       representations are never built and every render silently produces an image containing nothing
       but the corner axes.
-- [ ] **Drop the base.yaml dict-assertion test once ycleptic's `check-spec` ships a shape check.**
+- [x] **Drop the base.yaml dict-assertion test once ycleptic's `check-spec` ships a shape check.** *Done (`75bec92b`): ycleptic floor raised, assertion replaced by `TestCheckSpecCatchesAMisplacedAttribute`.*
       `tests/unit/test_tasks/test_validate.py`'s schema walk, and the ad-hoc assertion that every
       `attributes:` entry is a dict, exist because `yclept check-spec` validated *vocabulary* and not
       *structure*: it passed, exit 0, on a `base.yaml` where an attribute indented four spaces too
@@ -1031,7 +1052,7 @@ that matters, which is the ex17 phase-warning lesson in CLAUDE.md. For 3.33.1 or
       Open: (a) correct ex17's comment (false as written) — touches an example file the running
       sweep hashes, so not done unilaterally; (b) whether to flip the setting at all; (c) the real
       lever, conformer extension in the MC sampler. Probe kept at `~/devtests/pestifer/ld-vs-lo/`.
-- [ ] **ROOT CAUSE: the MC conformer sampler confines footprint but not direction — 90% of drawn
+- [x] *Done (`2e40b013`, `e18e4dfc`, `037cdfe5`).* **ROOT CAUSE: the MC conformer sampler confines footprint but not direction — 90% of drawn
       phospholipid conformers have a tail pointing out of the membrane.** Found 2026-10-02 chasing
       Defect 2. **Not fixed — changing the sampler changes every cached conformer and every
       membrane build, so it is Cameron's call.** Evidence:
@@ -1111,7 +1132,7 @@ that matters, which is the ex17 phase-warning lesson in CLAUDE.md. For 3.33.1 or
       (defence in depth, but alone it hides the sampler behind a better number); (3) reject folded
       conformers at load with a loud warning. **Unchecked:** ex16 is pure DMPC and its gate works;
       its conformers have not been examined and should be before generalizing.
-- [ ] **Five lipids still build folded, because their IC-built STARTING structure is folded.**
+- [x] **Five lipids still build folded, because their IC-built STARTING structure is folded.** *Done (`160e332d`, `7a3b3a82`).*
       Found 2026-10-02 running down the residue after the axial penalty (`2e40b013`). Collection
       and evidence: `~/devtests/pestifer/conformers-regen/` (README has the full table).
 
@@ -1136,7 +1157,7 @@ that matters, which is the ex17 phase-warning lesson in CLAUDE.md. For 3.33.1 or
       cardiolipins name theirs `P1`/`P3`. Eight of nine cardiolipins are fine; only `PMCL1` really
       folds. Shipped code was never affected — `membrane_pp_thickness` selects phosphorus by
       element mass and excludes multi-phosphorus lipids explicitly.
-- [ ] **Conformer duplication in the MC sampler (pre-existing, not from the axial work).** POPE
+- [x] **Conformer duplication in the MC sampler (pre-existing, not from the axial work).** *Done (`d47af283`).* POPE
       yields 4 distinct `head-tail-length` values out of 10 under the old sampler and 5 of 10
       under the new one, so decorrelation is not delivering ten distinct conformers. Ensemble
       diversity is the whole reason the grid packer draws per-lipid rather than stamping one
@@ -1223,7 +1244,7 @@ that matters, which is the ex17 phase-warning lesson in CLAUDE.md. For 3.33.1 or
       anchoring of a sterol 3-OH with a phosphate is actually WRONG needs the equilibrated
       structures: in a real bilayer the 3-OH sits ~3-6 A below the phosphate plane. pestifer-sweep
       holds those trajectories; I do not. Ask before changing placement semantics.
-- [ ] **Install the regenerated lipid.tgz** (`~/devtests/pestifer/conformers-regen/lipid-axialbias-20261002.tgz`,
+- [x] **Install the regenerated lipid.tgz** *Done (`f5e1e6db`, byte-identical; reshipped since).* (`~/devtests/pestifer/conformers-regen/lipid-axialbias-20261002.tgz`,
       266 entries) over `pestifer/resources/charmmff/feb26/pdbrepository/lipid.tgz`, and clear the
       stale `~/.pestifer/pdbrepository/feb26/lipid` autocache (58 old-sampler entries, which
       currently OUTRANK an explicit override — see the precedence item). Cameron asked for this
