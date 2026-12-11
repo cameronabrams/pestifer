@@ -5,8 +5,8 @@
 # Human cyclophilin A from its AlphaFold model, protonated with pdb2pqr.
 #
 # Why this protein: a monomer with no cofactor or metal, so the AlphaFold
-# model is the whole thing to be built.  Every residue but Met1 has pLDDT
-# above 90 (median 98.5; Met1 69.6).
+# model is the whole thing to be built.  Every residue but the two termini
+# has pLDDT above 90 (median 98.5; Met1 69.6, Glu165 84.3).
 #
 # What pdb2pqr decides here: at pH 7 no Asp or Glu is protonated, but the
 # histidine tautomers are.  psfgen alone makes all four histidines HSD;

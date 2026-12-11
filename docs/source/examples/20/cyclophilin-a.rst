@@ -3,7 +3,7 @@
 Cyclophilin A (Alphafold P62937)
 --------------------------------
 
-`Alphafold ID P62937 <https://alphafold.com/api/prediction/P62937>`_ is the predicted structure of human cyclophilin A, a 165-residue peptidyl-prolyl *cis-trans* isomerase.  It is a monomer with no cofactor or metal, so the AlphaFold model is the whole of what needs building, and the prediction is confident throughout: every residue except the initiator Met1 has a pLDDT above 90.  This example shows two things: fetching a model from the AlphaFold database rather than a PDB entry, and assigning protonation states with ``pdb2pqr``.
+`Alphafold ID P62937 <https://alphafold.com/api/prediction/P62937>`_ is the predicted structure of human cyclophilin A, a 165-residue peptidyl-prolyl *cis-trans* isomerase.  It is a monomer with no cofactor or metal, so the AlphaFold model is the whole of what needs building, and the prediction is confident throughout: every residue except the two termini has a pLDDT above 90 (Met1 69.6, Glu165 84.3; median 98.5).  This example shows two things: fetching a model from the AlphaFold database rather than a PDB entry, and assigning protonation states with ``pdb2pqr``.
 
 At pH 7, PROPKA protonates none of cyclophilin A's aspartates or glutamates.  What ``pdb2pqr`` does decide is which nitrogen each neutral histidine carries its proton on.  psfgen alone builds every histidine as ``HSD`` (proton on ND1).  ``pdb2pqr`` keeps His54, His70 and His92 as ``HSD`` and moves His126 to ``HSE`` (proton on NE2), and the second ``validate`` task checks exactly that, so a build that skipped ``pdb2pqr`` would fail it.
 
