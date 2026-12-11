@@ -47,7 +47,7 @@ You can use ``pestifer show-resources`` to list the examples:
            17      6e8w  hiv-mpertm3-membrane2           HIV-1 gp41 MPER-TM trimer 6e8w embedded in model viral bilayer (grid packer)
            18      5fkw  ecoli-polymerase                E. Coli replicative DNA polymerase complex bound to a primer-template DNA
            19      1mob  sperm-whale-myoglobin           Sperm whale myoglobin
-           20    P22033  methylmalonyl-coa-mutase        Mitochondrial methylmalonyl-CoA mutase (Alphafold P22033)
+           20    P62937  cyclophilin-a                   Cyclophilin A (Alphafold P62937)
            21      1aon  groel-groes-adp                 Asymmetric GroEL/GroES Chaperonin Complex
            22      2bgj  ferredoxin-fad                  Ferredoxin-NADP(H) Reductase from Rhodobacter capsulatus
            23      1scd  subtilisin-dmso                 Subtilisin Carlsberg in DMSO

@@ -6,6 +6,11 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ### Changed
 
+- **Example 20 is now human cyclophilin A (AlphaFold P62937).** It replaces methylmalonyl-CoA
+  mutase, whose adenosylcobalamin cofactor has no CHARMM36 parameters, so the example built the
+  enzyme without it. Cyclophilin A is a cofactor-free monomer. Its second `validate` now pins
+  pdb2pqr's histidine tautomers (His126 HSE, His54/70/92 HSD) and fails on a build without
+  pdb2pqr; at pH 7 pdb2pqr protonates no Asp or Glu in this protein.
 - **`terminate` writes the chain map only when `chainmapfile` is set.** It used to default to
   `chainmap.yaml`, and writing it re-reads the whole system as a molecule (about 14 minutes on a
   400,000-residue system). Nothing in pestifer reads the file back. Set `chainmapfile` to get it.

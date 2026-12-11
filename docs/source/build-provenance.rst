@@ -139,7 +139,7 @@ rather than dropped:
 
 .. code-block:: text
 
-    citations: note: P22033 (alphafold) has no deposited citation of its own -- the structure
+    citations: note: P62937 (alphafold) has no deposited citation of its own -- the structure
                      this build starts from
 
 What the report does not know
@@ -155,8 +155,8 @@ certain.
 A worked example
 ----------------
 
-Every conditional path in one place, from the AlphaFold methylmalonyl-CoA mutase build
-(:ref:`example methylmalonyl-coa-mutase`), which fetches a model rather than a PDB
+Every conditional path in one place, from the AlphaFold cyclophilin A build
+(:ref:`example cyclophilin-a`), which fetches a model rather than a PDB
 entry and protonates it with ``pdb2pqr``:
 
 .. code-block:: text
@@ -178,7 +178,7 @@ entry and protonates it with ``pdb2pqr``:
     citations: [PROPKA] Olsson MHM, Sondergaard CR, Rostkowski M, Jensen JH. ... J Chem Theory Comput 7, 525-537 (2011).
     citations:     ^ included because this build has a pdb2pqr task, which assigns pKa with PROPKA
     citations: --- and the coordinates this build was given ---
-    citations: note: P22033 (alphafold) has no deposited citation of its own -- the structure this build starts from
+    citations: note: P62937 (alphafold) has no deposited citation of its own -- the structure this build starts from
     citations: Software citations are derived from your input config, so they cover what
     citations: you asked for.  A structure that already carries glycans, nucleic acids or
     citations: ligands may owe further CHARMM parameter-set citations.

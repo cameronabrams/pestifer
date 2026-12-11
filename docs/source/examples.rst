@@ -16,7 +16,7 @@ Examples
    examples/13/insulin-hexamer
    examples/30/vansc-catalytic-domain
    examples/19/sperm-whale-myoglobin
-   examples/20/methylmalonyl-coa-mutase
+   examples/20/cyclophilin-a
    examples/21/groel-groes-adp
    examples/22/ferredoxin-fad
    examples/28/phosphoubiquitin
@@ -67,7 +67,7 @@ rather than assumed.
 - :doc:`examples/13/insulin-hexamer` — hexameric insulin (2ins); homo-oligomeric assembly from the asymmetric unit
 - :doc:`examples/30/vansc-catalytic-domain` — VanSC histidine kinase catalytic domain (8dx0); building one copy of a two-copy asymmetric unit by selecting its biological assembly
 - :doc:`examples/19/sperm-whale-myoglobin` — sperm whale myoglobin (1mob); heme cofactor handled via standard CHARMM parameters
-- :doc:`examples/20/methylmalonyl-coa-mutase` — mitochondrial methylmalonyl-CoA mutase; AlphaFold model (UniProt P22033) as the input source
+- :doc:`examples/20/cyclophilin-a` — human cyclophilin A; AlphaFold model (UniProt P62937) as the input source, protonated with pdb2pqr
 - :doc:`examples/21/groel-groes-adp` — asymmetric GroEL/GroES chaperonin complex (1aon); 21-chain assembly with ADP ligands
 - :doc:`examples/22/ferredoxin-fad` — ferredoxin-NADP(H) reductase (2bgj); FAD cofactor; chain exclusion
 - :doc:`examples/28/phosphoubiquitin` — ubiquitin phosphorylated at Ser65 and Ser57 (1ubq); installing a modification that is *not* in the input, by mutation (``SEP``, monoanion) and by patch (``SP2``, dianion)

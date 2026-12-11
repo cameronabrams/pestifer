@@ -1,0 +1,67 @@
+# Author: Cameron F. Abrams <cfa22@drexel.edu>
+#
+# pestifer input script
+#
+# Human cyclophilin A from its AlphaFold model, protonated with pdb2pqr.
+#
+# Why this protein: a monomer with no cofactor or metal, so the AlphaFold
+# model is the whole thing to be built.  Every residue but Met1 has pLDDT
+# above 90 (median 98.5; Met1 69.6).
+#
+# What pdb2pqr decides here: at pH 7 no Asp or Glu is protonated, but the
+# histidine tautomers are.  psfgen alone makes all four histidines HSD;
+# pdb2pqr keeps His54, His70 and His92 as HSD and moves His126 to HSE.
+# The second validate pins that, and fails on a build that skips pdb2pqr.
+#
+title: Cyclophilin A (Alphafold P62937)
+tasks:
+- fetch:
+    sourceID: P62937
+    source: alphafold
+- psfgen:
+- validate:
+    tests:
+      - residue_test:
+          name: 165 residues present
+          selection: protein
+          measure: residue_count
+          value: 165
+- md:
+    ensemble: minimize
+- pdb2pqr:
+    pH: 7.0
+- validate:
+    tests:
+      - residue_test:
+          name: His54, His70 and His92 are HSD (H on ND1)
+          selection: protein and chain A and resid 54 70 92 and name HD1
+          measure: atom_count
+          value: 3
+      - residue_test:
+          name: His126 is HSE (H on NE2)
+          selection: protein and chain A and resid 126 and name HE2
+          measure: atom_count
+          value: 1
+- solvate:
+    salt_con: 0.15
+- md:
+    ensemble: minimize
+- md:
+    ensemble: nvt
+    nsteps: 1000
+- density_equilibrate:
+- mdplot:
+    basename: solvated
+    timeseries:
+      - - a_x
+        - b_y
+        - c_z
+    grid: True
+- terminate:
+    basename: my_cypa
+    package:
+      basename: my_cypa
+      namd:
+        ensemble: npt
+        nsteps: 1000000
+        firsttimestep: 0

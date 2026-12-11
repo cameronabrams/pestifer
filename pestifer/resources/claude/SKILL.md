@@ -41,7 +41,7 @@ Pick by similarity to the target:
 - cofactors, ligands, metals: `sperm-whale-myoglobin` (heme), `ferredoxin-fad`,
   `groel-groes-adp`, `insulin-hexamer` (zinc)
 - one copy out of a multi-copy asymmetric unit: `vansc-catalytic-domain`
-- AlphaFold input: `methylmalonyl-coa-mutase`
+- AlphaFold input: `cyclophilin-a`
 - post-translational modifications: `phosphoubiquitin` (installing one), `myristoylated-matrix`
   (one already in the deposit)
 - N-glycosylated trimers, loops, cleavage: `hiv-sosip-env-ectodomain1`..`4`,
