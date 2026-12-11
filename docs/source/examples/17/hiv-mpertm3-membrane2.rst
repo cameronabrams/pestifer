@@ -24,7 +24,7 @@ Three features of that path are what make a dense, asymmetric raft build tractab
 
 **Each leaflet's phase is an input, not an outcome.**  The upper leaflet is a saturated, cholesterol-rich raft (sphingomyelin plus 47% cholesterol), so it is declared ``Lo`` and packed from an ordered, trans-biased conformer ensemble.  A liquid-ordered leaflet cannot be reached by equilibrating a fluid one: that is a phase transition rather than relaxation, and MD will not cross it on build timescales.  The lower leaflet is 43% cholesterol too, and its SOPE, SOPS and POPE are saturated at *sn*-1 (only *sn*-2 carries the cis double bond), so it orders as well and is also declared ``Lo``.  Declared ``Ld`` in earlier releases, it drifted toward ``Lo`` during equilibration, as pestifer's phase/composition warning predicted.
 
-**The calibration is what the grid is sized from.**  In the run shown below the two patches settled at **46.96** :math:`Å^2` per lipid for the upper leaflet and **53.07** :math:`Å^2` for the lower -- the asymmetry that the two-patch detour exists to quantify.  The water chambers above and below the bilayer are then filled by a ``solvate`` step at true liquid density, rather than tiled on a lattice.
+**The calibration is what the grid is sized from.**  In the run shown below the two patches settled at **44.61** :math:`Å^2` per lipid for the upper leaflet and **48.35** :math:`Å^2` for the lower -- the asymmetry that the two-patch detour exists to quantify, and present even though both leaflets are ``Lo``.  The water chambers above and below the bilayer are then filled by a ``solvate`` step at true liquid density, rather than tiled on a lattice.
 
 .. literalinclude:: ../../../../pestifer/resources/examples/17/inputs/hiv-mpertm3-membrane2.yaml
 
@@ -56,11 +56,11 @@ The calibration itself is the ``membrane_equilibrate`` stage that ends each patc
 
 .. figure:: 17-patchA-membrane.png
 
-           Density and lateral area vs time step for the upper-leaflet (``Lo``) calibration patch.  The area is held at the build value through stage 1, then relaxes from 50 to about 47 :math:`Å^2` per lipid once the tensionless stage begins.  Convergence is gated on the cumulative area *plateau*, not merely a locally flat slope, so a slowly-condensing cholesterol-rich leaflet cannot stop early.
+           Density and lateral area vs time step for the upper-leaflet (``Lo``) calibration patch.  The area is held at the build value through stage 1, then relaxes from 50 to about 44.6 :math:`Å^2` per lipid once the tensionless stage begins.  Convergence is gated on the cumulative area *plateau*, not merely a locally flat slope, so a slowly-condensing cholesterol-rich leaflet cannot stop early.
 
 .. figure:: 17-patchB-membrane.png
 
-           The same for the lower-leaflet (``Ld``) calibration patch, which settles at a markedly larger area per lipid -- the quantitative asymmetry between the two leaflets.
+           The same for the lower-leaflet (``Lo``) calibration patch, which settles about 3.7 :math:`Å^2` per lipid larger than the upper one -- the quantitative asymmetry between the two leaflets.
 
 Once the per-leaflet areas are calibrated, the full asymmetric membrane is gridded at the stress-free per-leaflet counts and relaxed with the ``quilt`` protocol before the protein is embedded.
 
@@ -88,7 +88,7 @@ The ``mdplot`` task generated the following plots for the membrane-embedded syst
 
 .. figure:: 17-postembed-membrane.png
 
-           Density and lateral area for the post-embed ``membrane_equilibrate``, which squeezes out the voids left around the freshly-embedded protein.  This is the slowest of the four stages, which is why its step ceiling is the highest: void removal is inherently gradual, and the task keeps running until both observables are stationary rather than stopping at a fixed step count.
+           Density and lateral area for the post-embed ``membrane_equilibrate``, which squeezes out the voids left around the freshly-embedded protein while its C-alpha atoms are lightly restrained.  The area is still falling when this stage's gate is met, so a second, unrestrained ``membrane_equilibrate`` follows it before production; neither stops at a fixed step count.
 
 The ``density-profile`` subcommand produces a species-resolved mass-density profile along the bilayer normal from the equilibrated final frame.  For a multicomponent bilayer the ``--lipid-components`` option decomposes the total lipid density into one curve per lipid species, which exposes the leaflet asymmetry: the outer-leaflet PSM and POPC peak on one side, the inner-leaflet SOPE, SOPS, and POPE on the other, while cholesterol (CHL1) populates both leaflets.
 
