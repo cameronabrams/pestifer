@@ -365,6 +365,7 @@ tasks:
         basename: prod_6e8w
         namd:
           ensemble: NPgT
+          temperature: 310   # the build equilibrates at 310 K; the default is 300
           firsttimestep: 0
           dcdfreq: 10000
           xstfreq: 10000

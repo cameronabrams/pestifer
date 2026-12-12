@@ -1029,9 +1029,10 @@ that matters, which is the ex17 phase-warning lesson in CLAUDE.md. For 3.33.1 or
       Their two load-bearing cautions, worth keeping attached: **ex16's quilt gate is correct**, so a
       replacement must not simply run everything longer; and **do not ship a seed fix alone** — it
       improves the numbers while leaving them seed-dependent, hiding the defect.
-- [ ] **ex17's `lower_leaflet_phase: Ld` is a config defect — but fixing it recovers ~7%, not the
+- [x] **ex17's `lower_leaflet_phase: Ld` is a config defect — but fixing it recovers ~7%, not the
       deficit.** Measured 2026-10-02 with the build-time P-P logging from `46488ed2`.
       **Nothing changed in ex17; this is Cameron's call, and the sweep is mid-run.**
+      **Done 2026-12-10 (`b5029583`): ex17 declares the lower leaflet `Lo`.**
 
       ex17's config declares the lower leaflet Ld and justifies it: *"the cis double bond can't be
       ordered by the trans bias (its Lo ensemble == its fluid Ld one), so declare it Ld: same
