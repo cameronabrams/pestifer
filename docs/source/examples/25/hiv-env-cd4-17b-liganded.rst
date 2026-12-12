@@ -62,7 +62,7 @@ The equilibration therefore begins **cold and slow**.  The first dynamics stage 
 Running the build
 +++++++++++++++++
 
-Because it consumes pre-built structure files, this example is run as a sequence of scripts rather than a single ``pestifer run-example``.  Fetch the scripts with ``pestifer fetch-example hiv-env-cd4-17b-liganded`` and run them in order:
+Because it consumes pre-built structure files, this example is a sequence of six builds.  ``pestifer build-example hiv-env-cd4-17b-liganded`` runs all six for you, helpers first, in one directory.  To run them by hand instead, fetch the scripts with ``pestifer fetch-example hiv-env-cd4-17b-liganded`` and run them in order:
 
 .. code-block:: bash
 
@@ -80,6 +80,25 @@ The merged, unsolvated complex is a ~60,000-atom system: the Env trimer with its
     :align: center
 
     System density through equilibration, as reported by the self-terminating ``density_equilibrate`` task.  Density climbs steeply once the NPT schedule begins and then plateaus; the shaded regions are the discarded burn-in and the trailing window the convergence test is evaluated over, and the run stops of its own accord once the drift in that window falls below tolerance -- here at a final density of 1.03 g/cc.
+
+Timing the build
+++++++++++++++++
+
+Each of the six builds reports its own wall time, so the build log of ``pestifer build-example hiv-env-cd4-17b-liganded`` (its console output; redirect it to keep it, e.g. ``> build.log 2>&1``) holds **six** ``pestifer ends. Elapsed time`` lines and six ``Task durations:`` blocks, one per build, in the order the builds ran.  The last of them times the main script only.  Taking it as the time for the example leaves out the five helpers.
+
+In pestifer 3.34.0 and earlier, nothing in the log gives the total.  Add the six lines:
+
+.. code-block:: bash
+
+    grep -o 'pestifer ends\. Elapsed time [0-9:.]*' build.log |
+      awk '{split($5, t, ":"); s += t[1]*3600 + t[2]*60 + t[3]; n++}
+           END {printf "%d builds, %d:%02d:%06.3f\n", n, int(s/3600), int((s%3600)/60), s%60}'
+
+It should report ``6 builds``; fewer means a build failed or the log is incomplete.  The sum leaves out the second or two between consecutive builds.  For three replicate builds of this example with pestifer 3.34.0 on 24 cores, it gave 2:14:40, 2:20:25 and 2:29:51.  The helpers took 6 to 7 minutes of each, and the main script the rest.
+
+The same goes for anything computed from the ``Task durations:`` blocks: each block's percentages are of its own build's time, so the six blocks have to be combined in seconds, not in percentages.  ``run-record.json`` describes the main script only, because each build writes that file and the main script writes it last.
+
+Versions after 3.34.0 also end the log with one line covering all six builds, ``build-example 25 (hiv-env-cd4-17b-liganded) ends. Total elapsed time ...``, timed from fetching the scripts to the end of the main script.  It is worded so that a search for ``pestifer ends`` does not match it, so the recipe above gives the same answer on either version.
 
 .. raw:: html
 

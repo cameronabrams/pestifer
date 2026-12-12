@@ -4,6 +4,7 @@ The build-example subcommand.  Runs the system preparation for a specific exampl
 """
 import copy
 import logging
+import time
 
 from dataclasses import dataclass, field
 
@@ -13,7 +14,7 @@ from .build import RunSubcommand
 from .fetch_example import FetchExampleSubcommand
 
 from ..core.resourcemanager import ResourceManager
-from ..util.util import remove_argument
+from ..util.util import hmsf, remove_argument
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +38,22 @@ class RunExampleSubcommand(RunSubcommand):
         return self.parser
 
     @staticmethod
+    def _log_total(example, begin_time, n_aux, main_ran=True):
+        """One elapsed time for the whole example.  Each sub-build logs its own
+        ``pestifer ends. Elapsed time`` line, covering that config only; with helpers there are
+        several, and the last of them -- the one a reader or a parser naturally takes -- times
+        only the main config.  Worded to match neither ``pestifer ends`` nor ``Elapsed time``, so a
+        parser summing the per-build lines does not also count this one."""
+        if n_aux:
+            what = f'{n_aux} auxiliary + main' if main_ran else f'{n_aux} auxiliary, main not run'
+            logger.info(f'build-example {example.example_id} ({example.shortname}) ends. '
+                        f'Total elapsed time {hmsf(time.time() - begin_time)} over '
+                        f'{n_aux + int(main_ran)} builds ({what}); the per-build lines above each '
+                        f'time one build only.')
+
+    @staticmethod
     def func(args: Namespace, **kwargs):
+        begin_time = time.time()
         config = FetchExampleSubcommand.func(args, **kwargs)
         # Multi-step examples ship helper configs under inputs/aux/; checkout_example
         # flattens them into the CWD alongside the main script.  Run them first, in
@@ -65,7 +81,9 @@ class RunExampleSubcommand(RunSubcommand):
             if aux_rc:
                 logger.error(f'Example {example.example_id} ({example.shortname}): auxiliary script {aux} failed; '
                              f'not running the main script')
+                RunExampleSubcommand._log_total(example, begin_time, n, main_ran=False)
                 return aux_rc
         args.config = config
         controller = RunSubcommand.func(args, **kwargs)
+        RunExampleSubcommand._log_total(example, begin_time, len(aux_scripts))
         return controller

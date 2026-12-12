@@ -4,6 +4,22 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+### Fixed
+
+- **`run-record.json` no longer counts the packaged production run as run.** `terminate` writes
+  the packaged NAMD config without running it, but its run-record entry gave that run's steps,
+  ensemble and temperature as if the build had run them (example 15: 5,000,000 steps). They are
+  now recorded under `packaged`, and the methods text says the run was packaged and not run.
+- **`build-example` logs a total elapsed time for an example with helper configs.** Example 25
+  runs five helpers and its main config into one log, each with its own `pestifer ends. Elapsed
+  time` line, and the last line times the main config only. A final line now gives the total for
+  all six builds.
+
+### Documentation
+
+- **Example 25's page explains how to time the build**, including how to total the six per-build
+  times in a 3.34.0 log.
+
 ## [3.34.0] - 2026-12-12
 
 ### Changed
