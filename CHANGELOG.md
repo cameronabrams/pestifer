@@ -4,6 +4,8 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+## [3.34.0] - 2026-12-12
+
 ### Changed
 
 - **Example 20 is now human cyclophilin A (AlphaFold P62937).** It replaces methylmalonyl-CoA
