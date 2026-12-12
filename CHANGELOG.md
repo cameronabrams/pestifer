@@ -11,6 +11,11 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   enzyme without it. Cyclophilin A is a cofactor-free monomer. Its second `validate` now pins
   pdb2pqr's histidine tautomers (His126 HSE, His54/70/92 HSD) and fails on a build without
   pdb2pqr; at pH 7 pdb2pqr protonates no Asp or Glu in this protein.
+- **Example 17's lower leaflet is declared `Lo`.** It is 43% cholesterol with lipids saturated
+  at sn-1, so it orders; declared `Ld`, it drifted toward `Lo` during equilibration, as the
+  builder's phase/composition warning said in every build. That warning is now gone. Over three
+  replicas, ring piercings to resolve and seam lipid removals fell, though the ranges overlap
+  with 3.33.0's, and the build is no faster.
 - **`terminate` writes the chain map only when `chainmapfile` is set.** It used to default to
   `chainmap.yaml`, and writing it re-reads the whole system as a molecule (about 14 minutes on a
   400,000-residue system). Nothing in pestifer reads the file back. Set `chainmapfile` to get it.
