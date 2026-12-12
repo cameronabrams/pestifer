@@ -16,6 +16,8 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   builder's phase/composition warning said in every build. That warning is now gone. Over three
   replicas, ring piercings to resolve and seam lipid removals fell, though the ranges overlap
   with 3.33.0's, and the build is no faster.
+- **Examples 16 and 17 package their production run at 310 K.** Both equilibrate at 310 K, but
+  the packaged NAMD config fell back to the 300 K default.
 - **`terminate` writes the chain map only when `chainmapfile` is set.** It used to default to
   `chainmap.yaml`, and writing it re-reads the whole system as a molecule (about 14 minutes on a
   400,000-residue system). Nothing in pestifer reads the file back. Set `chainmapfile` to get it.
