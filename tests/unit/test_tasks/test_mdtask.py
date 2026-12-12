@@ -160,4 +160,60 @@ class TestMinimizeRecordsItsCycles(unittest.TestCase):
                 task.namdrun(script_only=True)
             finally:
                 os.chdir(cwd)
-        self.assertEqual(task.outcome['steps'], 137)
+        # script_only books the run under 'packaged' (see TestAScriptOnlyRunIsNotBookedAsRun);
+        # the step count is computed the same way for both
+        self.assertEqual(task.outcome['packaged']['steps'], 137)
+
+
+class TestAScriptOnlyRunIsNotBookedAsRun(unittest.TestCase):
+    """terminate writes the packaged production config through namdrun(script_only=True), and
+    namdrun recorded its outcome before the script_only return.  So terminate's run-record entry
+    claimed the production run as executed: example 15 recorded 5,000,000 steps NAMD never ran,
+    under the production ensemble and temperature."""
+
+    def _namdrun(self, script_only):
+        import os, shutil, tempfile
+        from pestifer.core.artifacts import (PDBFileArtifact, PSFFileArtifact, StateArtifacts)
+        from pestifer.core.config import Config
+        from pestifer.core.pipeline import PipelineContext
+        from pestifer.tasks.mdtask import MDTask
+        inputs = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'inputs'))
+        config = Config().configure_new()
+        cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                shutil.copy(os.path.join(inputs, 'existing.psf'), 'sys.psf')
+                shutil.copy(os.path.join(inputs, 'existing.pdb'), 'sys.pdb')
+                task = MDTask(specs=dict(ensemble='NVT', temperature=310, nsteps=5000000,
+                                         dcdfreq=0, xstfreq=0, minimize=0),
+                              taskname='terminate', index=0)
+                task.provision(dict(controller_index=0, pipeline=PipelineContext(),
+                                    resource_manager=config.RM, scripters=config.scripters,
+                                    namd_global_config=config['user']['namd']))
+                task.register(dict(psf=PSFFileArtifact('sys.psf'), pdb=PDBFileArtifact('sys.pdb'),
+                                   coor=None, xsc=None, vel=None),
+                              key='state', artifact_type=StateArtifacts)
+                task.next_basename()
+                task.namdrun(script_only=script_only)
+            finally:
+                os.chdir(cwd)
+        return task.outcome
+
+    def test_a_packaged_run_books_no_steps(self):
+        outcome = self._namdrun(script_only=True)
+        for key in ('steps', 'namd_runs', 'ensemble', 'temperature'):
+            self.assertNotIn(key, outcome, f'script_only booked {key!r} as run: {outcome}')
+
+    def test_a_packaged_run_is_recorded_as_packaged(self):
+        pkg = self._namdrun(script_only=True)['packaged']
+        self.assertEqual(pkg['steps'], 5000000)
+        self.assertEqual(pkg['ensemble'], 'nvt')
+        self.assertEqual(pkg['temperature'], 310.0)
+        self.assertTrue(pkg['config'].endswith('.namd'))
+
+    def test_the_methods_text_says_it_was_not_run(self):
+        from pestifer.util.methods_report import _protocol_summary
+        outcome = self._namdrun(script_only=True)
+        line, = _protocol_summary({'protocol': [{'index': 9, 'task': 'terminate', **outcome}]})
+        self.assertEqual(line, 'terminate (packaged for production: NVT, 5,000,000 steps; not run by the build)')

@@ -257,14 +257,24 @@ class MDTask(VMDTask):
         # Report what this invocation runs, for run-record.json.  Accumulated rather than
         # assigned: a chunked equilibration calls namdrun repeatedly, and the record should show
         # the total the task ran, not the size of its last chunk.
-        self.record_outcome(ensemble=ens, seed=seed or None,
-                            temperature=float(temperature) if temperature is not None else None,
-                            pressure=(float(pressure) if ens in ('npt', 'npgt') else None))
+        facts = dict(ensemble=ens, seed=seed or None,
+                     temperature=float(temperature) if temperature is not None else None,
+                     pressure=(float(pressure) if ens in ('npt', 'npgt') else None))
         # a minimize runs specs['minimize'] cycles; nsteps is unused there (and defaults to 2000,
         # which is what every minimize used to be recorded as)
         ran = specs['minimize'] if ens == 'minimize' else nsteps
-        self.outcome['steps'] = int(self.outcome.get('steps', 0)) + int(ran or 0)
-        self.outcome['namd_runs'] = int(self.outcome.get('namd_runs', 0)) + 1
+        if script_only:
+            # A script written and not run -- terminate's packaged production config -- is not
+            # something this build did.  Booked as run, it put the production run's steps,
+            # ensemble and temperature in terminate's run-record entry (example 15: 5,000,000
+            # steps NAMD never ran).  Record it apart, under the name of what it is.
+            self.outcome['packaged'] = {k: v for k, v in
+                                        dict(facts, steps=int(ran or 0), config=f'{self.basename}.namd').items()
+                                        if v is not None}
+        else:
+            self.record_outcome(**facts)
+            self.outcome['steps'] = int(self.outcome.get('steps', 0)) + int(ran or 0)
+            self.outcome['namd_runs'] = int(self.outcome.get('namd_runs', 0)) + 1
         params['structure'] = state.psf.name
         params['coordinates'] = state.pdb.name
         params['temperature'] = '$temperature'

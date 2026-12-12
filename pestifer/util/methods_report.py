@@ -107,6 +107,14 @@ def _protocol_summary(record):
             bits.append(f'{_fmt_int(steps)} steps')
         if step.get('adaptive'):
             bits.append('run to convergence' if step.get('converged') else 'ran to its step ceiling')
+        pkg = step.get('packaged')
+        if isinstance(pkg, dict):
+            # written for the user to run, not run by the build
+            what = ', '.join(b for b in (str(pkg.get('ensemble', '')).upper(),
+                                         f"{_fmt_int(pkg['steps'])} steps" if pkg.get('steps') else '')
+                             if b)
+            bits.append(f'(packaged for production: {what}; not run by the build)' if what
+                        else '(packaged for production; not run by the build)')
         lines.append(' '.join(bits))
     return lines
 
