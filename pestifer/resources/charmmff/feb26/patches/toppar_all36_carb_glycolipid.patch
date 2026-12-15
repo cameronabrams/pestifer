@@ -1,0 +1,20 @@
+--- toppar_all36_carb_glycolipid.str
++++ toppar_all36_carb_glycolipid_undpp_fixed.str
+@@ -21317,7 +21317,7 @@
+ ATOM H8A1  HGA2     0.09 !        |
+ ATOM H8A2  HGA2     0.09 !        |
+ GROUP               0.00 !        |
+-ATOM C8B   CG2D1   -0.15 !        C8B--H8B         (trans)
++ATOM C8B   CG2D1   -0.15 !        C8B--H8B         (cis)  
+ ATOM H8B   HGA4     0.15 !        ||
+ GROUP               0.00 !        ||   H8D1        
+ ATOM C8C   CG2D1    0.00 !        ||   |
+@@ -21568,7 +21568,7 @@
+ IC C8B    C7E   *C8A   H8A2       1.5020  112.20 -120.00  110.10   1.1110
+ IC C7E    C8A   C8B    C8C        1.5300  112.20  180.00  123.50   1.3400
+ IC C8C    C8A   *C8B   H8B        1.3400  123.50  180.00  116.00   1.1000
+-IC C8A    C8B   C8C    C8D        1.5020  123.50    0.00  123.50   1.5020
++IC C8A    C8B   C8C    C8D        1.5020  123.50  180.00  123.50   1.5020
+ IC C8E    C8B   *C8C   C8D        1.5020  123.50  180.00  123.50   1.5040
+ IC C8B    C8C   C8D    H8D1       1.3400  123.50  180.00  111.50   1.1110
+ IC H8D1   C8C   *C8D   H8D2       1.1110  111.50  120.00  111.50   1.1110

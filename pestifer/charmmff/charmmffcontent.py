@@ -415,9 +415,7 @@ class CHARMMFFContent(CacheableObject):
 
         for shortname, fullname in self.all_topology_files.items():
             try:
-                name_in_tarball = self.fs_resolver[shortname]
-                with self.toppar_fs.open(name_in_tarball) as f:
-                    contents = f.read().decode()
+                contents = self.release_file_text(shortname)
             except KeyError: # shortname is not in fs_resolver
                 with open(fullname, 'r') as f:
                     contents = f.read()
@@ -452,13 +450,29 @@ class CHARMMFFContent(CacheableObject):
                     patchtext = pf.read()
                 self.file_patches[f.stem] = patchtext
 
+    def release_file_text(self, shortname: str) -> str:
+        """The text of release file ``shortname`` as pestifer uses it: read from the tarball with
+        any unified patch in ``patches/`` applied.
+
+        Every reader of a release file goes through here.  The patches used to be applied only in
+        :meth:`copy_charmmfile_local`, the copy psfgen loads, while the Python-side readers (mass
+        table, residue map, :meth:`find_resis_and_patches`, :meth:`read_resi`) parsed the tarball
+        raw.  So a patched residue was built one way and described another: the UNDPP fix (one IC,
+        unit 8 cis) would have been built cis and then stopped by the double-bond check, whose
+        reference comes from :meth:`read_resi`.  Raises ``KeyError`` for a name not in the tarball."""
+        with self.toppar_fs.open(self.fs_resolver[shortname]) as f:
+            content = f.read().decode()
+        stem = os.path.splitext(shortname)[0]
+        if stem in getattr(self, 'file_patches', {}):
+            logger.debug(f'Applying unified patch {stem} to {shortname}')
+            content = apply_unified_diff(content, self.file_patches[stem])
+        return content
+
     def _initialize_resi_to_topfile_map(self):
         self.resi_to_topfile_map = {}
         for shortname, fullname in self.all_topology_files.items():
             try:
-                name_in_tarball = self.fs_resolver[shortname]
-                with self.toppar_fs.open(name_in_tarball) as f:
-                    lines = f.read().decode().splitlines()
+                lines = self.release_file_text(shortname).splitlines()
             except KeyError: # shortname is not in self.fs_resolver
                 if not os.path.exists(fullname):
                     raise FileNotFoundError(f'File {fullname} not found in any CHARMM force field content')
@@ -573,9 +587,7 @@ class CHARMMFFContent(CacheableObject):
         logger.debug(f'Resnames {resnames}')
         for shortname, fullname in self.all_topology_files.items():
             try:
-                name_in_tarball = self.fs_resolver[shortname]
-                with self.toppar_fs.open(name_in_tarball) as f:
-                    contents = f.read().decode()
+                contents = self.release_file_text(shortname)
             except KeyError: # shortname is not in fs_resolver
                 with open(fullname, 'r') as f:
                     contents = f.read()
@@ -693,20 +705,13 @@ class CHARMMFFContent(CacheableObject):
                             f.write(f'! {l}' + '\n')
         elif ext is not None and basename in self.filenamemap[ext]:
             logger.debug(f'found {basename} at {self.filenamemap[ext][basename]} in tarball')
-            stem, dum = os.path.splitext(basename)
             longname = self.filenamemap[ext][basename]
-            with self.toppar_fs.open(self.fs_resolver[basename]) as f:
-                # logger.debug(f'Opening {longname} in tarball')
-                content = f.read().decode()
-                if 'cholesterol' in longname:  # the cholesterol substream has two models, and it specifies the first one by default
-                    # we will parse the conditional script to get the correct model
-                    parsed_content_dict = parse_conditional_script(content)
-                    parsed_content = parsed_content_dict['parsed']
-                    content = parsed_content
-                if stem in self.file_patches:
-                    patchtext = self.file_patches[stem]
-                    logger.debug(f'Applying unified patch {stem} to {basename}')
-                    content = apply_unified_diff(content, patchtext)
+            # patched here exactly as every Python-side reader sees it (release_file_text); a patch
+            # is a diff of the file as shipped, so it applies before the cholesterol model is chosen
+            content = self.release_file_text(basename)
+            if 'cholesterol' in longname:  # the cholesterol substream has two models, and it specifies the first one by default
+                # we will parse the conditional script to get the correct model
+                content = parse_conditional_script(content)['parsed']
             lines = content.splitlines()
             # logger.debug(f'type of lines is {type(lines)}')
             # logger.debug(f'found {len(lines)} lines in {basename} in tarfile')
@@ -806,9 +811,7 @@ class CHARMMFFContent(CacheableObject):
         shortname = self.get_topfile_of_resname(resname)
         if shortname is not None:
             try:
-                name_in_tarball = self.fs_resolver[shortname]
-                with self.toppar_fs.open(name_in_tarball) as f:
-                    contents = f.read().decode()
+                contents = self.release_file_text(shortname)
             except KeyError:
                 with open(self.all_topology_files[shortname], 'r') as f:
                     contents = f.read()

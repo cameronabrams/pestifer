@@ -14,6 +14,17 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   runs five helpers and its main config into one log, each with its own `pestifer ends. Elapsed
   time` line, and the last line times the main config only. A final line now gives the total for
   all six builds.
+- **UNDPP (undecaprenyl pyrophosphate) builds with the correct double-bond geometry.**
+  Undecaprenyl has two trans double bonds and eight cis, but CHARMM36's `RESI UNDPP` (in
+  `toppar_all36_carb_glycolipid.str`) builds isoprene unit 8 trans, giving three trans. A patch
+  in pestifer's CHARMM patch set changes that one internal coordinate. The fix also makes the
+  double-bond check expect cis for unit 8. Without it, the check would pull a correctly built
+  UNDPP toward the wrong geometry and stop the build. Reported by a collaborator.
+- **pestifer's corrections to CHARMM files now reach everything that reads those files.** They
+  were applied only to the copy psfgen loads. pestifer's own reading of residues and patches
+  used the uncorrected file, including the reference the double-bond check uses. The Zn-histidine
+  patches `ZNHD`/`ZNHE` were affected too: pestifer built them correctly but described them
+  wrongly.
 
 ### Documentation
 
