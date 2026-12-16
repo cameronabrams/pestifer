@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``ASM``)
 ~~~~~~~~~~~~~~~
 
-.. image:: img/asm-conformers.png
+.. image:: img/asm-conformers.svg
    :width: 100%
    :alt: 10 ASM conformer(s) at a shared scale
 
 ==========  =============  ================
 Conformer   Head-tail (Å)  Max internal (Å)
 ==========  =============  ================
-``ASM-00``  13.54          23.20
-``ASM-01``  11.73          22.24
-``ASM-02``  11.90          22.02
-``ASM-03``  6.85           21.60
-``ASM-04``  12.63          24.35
-``ASM-05``  12.12          25.61
-``ASM-06``  12.09          26.08
-``ASM-07``  2.34           23.72
-``ASM-08``  7.52           23.38
-``ASM-09``  13.26          24.35
+``ASM-00``  6.43           24.11
+``ASM-01``  12.24          24.85
+``ASM-02``  6.08           20.83
+``ASM-03``  8.35           22.62
+``ASM-04``  7.14           23.68
+``ASM-05``  9.43           21.82
+``ASM-06``  2.77           23.81
+``ASM-07``  8.51           20.93
+``ASM-08``  6.66           19.74
+``ASM-09``  2.71           20.98
 ==========  =============  ================
 
 Liquid-ordered (``ASM__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/asm-lo-conformers.png
+.. image:: img/asm-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered ASM conformer(s) at a shared scale
 
 ==========  =============  ================
 Conformer   Head-tail (Å)  Max internal (Å)
 ==========  =============  ================
-``ASM-00``  15.55          29.41
-``ASM-01``  15.30          28.34
-``ASM-02``  15.66          28.55
-``ASM-03``  14.63          28.27
-``ASM-04``  15.75          28.72
-``ASM-05``  13.52          26.50
-``ASM-06``  14.06          27.51
-``ASM-07``  15.23          24.73
-``ASM-08``  13.57          28.72
-``ASM-09``  15.71          28.23
+``ASM-00``  9.48           29.26
+``ASM-01``  7.93           29.49
+``ASM-02``  6.47           29.45
+``ASM-03``  12.08          29.14
+``ASM-04``  8.65           29.21
+``ASM-05``  10.25          28.66
+``ASM-06``  10.67          29.30
+``ASM-07``  11.91          29.46
+``ASM-08``  8.46           29.20
+``ASM-09``  9.30           29.25
 ==========  =============  ================
 
 Provenance
@@ -79,8 +79,8 @@ Setting              ``ASM``       ``ASM__Lo``
 ===================  ============  ===========
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
-Trans bias           0.0           5.0
-Chain order          0.152         0.300
+Trans bias           0.0           40.0
+Chain order          0.078         0.271
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

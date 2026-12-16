@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/dopp2-conformers.png
+.. image:: img/dopp2-conformers.svg
    :width: 100%
    :alt: 10 DOPP2 conformer(s) at a shared scale
 
 ============  =============  ================  ================
 Conformer     Head-tail (Å)  Max internal (Å)  Min chain extent
 ============  =============  ================  ================
-``DOPP2-00``  10.76          25.79             0.51
-``DOPP2-01``  10.82          25.15             0.67
-``DOPP2-02``  10.88          25.64             0.67
-``DOPP2-03``  7.49           27.56             0.53
-``DOPP2-04``  10.29          27.29             0.66
-``DOPP2-05``  7.83           23.61             0.54
-``DOPP2-06``  7.87           25.45             0.54
-``DOPP2-07``  9.14           23.93             0.40
-``DOPP2-08``  9.40           26.64             0.61
-``DOPP2-09``  11.18          27.71             0.70
+``DOPP2-00``  10.64          23.39             0.52
+``DOPP2-01``  11.05          24.87             0.49
+``DOPP2-02``  9.44           22.57             0.50
+``DOPP2-03``  10.92          25.04             0.68
+``DOPP2-04``  10.06          23.10             0.52
+``DOPP2-05``  10.57          24.20             0.67
+``DOPP2-06``  8.86           25.53             0.59
+``DOPP2-07``  9.40           21.78             0.61
+``DOPP2-08``  11.44          26.43             0.71
+``DOPP2-09``  12.33          27.05             0.69
 ============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``DOPP2``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.116
+Chain order          0.114
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

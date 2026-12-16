@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/cer241-conformers.png
+.. image:: img/cer241-conformers.svg
    :width: 100%
    :alt: 10 CER241 conformer(s) at a shared scale
 
 =============  =============  ================
 Conformer      Head-tail (Å)  Max internal (Å)
 =============  =============  ================
-``CER241-00``  8.33           21.86
-``CER241-01``  0.98           28.06
-``CER241-02``  1.10           22.87
-``CER241-03``  9.70           29.61
-``CER241-04``  6.65           26.86
-``CER241-05``  4.38           30.33
-``CER241-06``  7.48           25.86
-``CER241-07``  6.46           27.70
-``CER241-08``  0.94           26.96
-``CER241-09``  6.27           25.40
+``CER241-00``  4.42           26.58
+``CER241-01``  4.31           22.25
+``CER241-02``  0.58           29.16
+``CER241-03``  3.46           22.59
+``CER241-04``  3.29           24.44
+``CER241-05``  5.12           22.97
+``CER241-06``  4.81           29.95
+``CER241-07``  2.56           26.91
+``CER241-08``  4.82           28.09
+``CER241-09``  5.40           27.13
 =============  =============  ================
 
 Provenance
@@ -55,7 +55,7 @@ Setting              ``CER241``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.080
+Chain order          0.076
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

@@ -28,7 +28,7 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``LPPC``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/lppc-conformers.png
+.. image:: img/lppc-conformers.svg
    :width: 100%
    :alt: 10 LPPC conformer(s) at a shared scale
 
@@ -50,7 +50,7 @@ Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 Liquid-ordered (``LPPC__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/lppc-lo-conformers.png
+.. image:: img/lppc-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered LPPC conformer(s) at a shared scale
 

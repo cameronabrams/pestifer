@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``POPE``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/pope-conformers.png
+.. image:: img/pope-conformers.svg
    :width: 100%
    :alt: 10 POPE conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``POPE-00``  13.52          24.53             0.72
-``POPE-01``  14.00          25.28             0.74
-``POPE-02``  13.55          25.83             0.72
-``POPE-03``  13.45          25.83             0.71
-``POPE-04``  3.88           24.98             0.27
-``POPE-05``  9.95           24.84             0.52
-``POPE-06``  8.78           21.99             0.50
-``POPE-07``  12.07          24.82             0.65
-``POPE-08``  13.34          26.32             0.70
-``POPE-09``  14.26          25.12             0.75
+``POPE-00``  9.67           25.93             0.54
+``POPE-01``  12.75          25.46             0.68
+``POPE-02``  13.99          24.21             0.74
+``POPE-03``  10.34          23.87             0.57
+``POPE-04``  10.66          24.26             0.58
+``POPE-05``  14.21          26.49             0.75
+``POPE-06``  11.36          23.71             0.59
+``POPE-07``  12.67          24.71             0.68
+``POPE-08``  5.91           26.12             0.31
+``POPE-09``  4.34           24.29             0.29
 ===========  =============  ================  ================
 
 Liquid-ordered (``POPE__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/pope-lo-conformers.png
+.. image:: img/pope-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered POPE conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``POPE-00``  15.87          26.62             0.83
-``POPE-01``  16.93          26.76             0.89
-``POPE-02``  16.77          27.64             0.87
-``POPE-03``  16.28          27.56             0.85
-``POPE-04``  15.57          26.90             0.81
-``POPE-05``  14.93          27.32             0.78
-``POPE-06``  17.14          28.29             0.88
-``POPE-07``  15.57          26.74             0.82
-``POPE-08``  15.44          27.31             0.81
-``POPE-09``  15.56          26.85             0.81
+``POPE-00``  14.60          27.00             0.77
+``POPE-01``  14.12          26.77             0.74
+``POPE-02``  15.37          26.76             0.80
+``POPE-03``  16.04          27.09             0.83
+``POPE-04``  14.84          26.52             0.78
+``POPE-05``  14.82          26.51             0.78
+``POPE-06``  16.08          26.69             0.83
+``POPE-07``  14.11          26.87             0.74
+``POPE-08``  14.26          26.75             0.75
+``POPE-09``  14.72          26.77             0.77
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -82,7 +82,7 @@ Setting              ``POPE``      ``POPE__Lo``
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
 Trans bias           0.0           40.0
-Chain order          0.163         0.279
+Chain order          0.134         0.311
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

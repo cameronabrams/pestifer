@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/sapi24-conformers.png
+.. image:: img/sapi24-conformers.svg
    :width: 100%
    :alt: 10 SAPI24 conformer(s) at a shared scale
 
 =============  =============  ================  ================
 Conformer      Head-tail (Å)  Max internal (Å)  Min chain extent
 =============  =============  ================  ================
-``SAPI24-00``  17.45          33.56             0.82
-``SAPI24-01``  16.27          30.95             0.76
-``SAPI24-02``  15.82          32.95             0.73
-``SAPI24-03``  12.62          32.85             0.60
-``SAPI24-04``  15.39          30.71             0.72
-``SAPI24-05``  13.64          31.67             0.64
-``SAPI24-06``  13.79          28.78             0.65
-``SAPI24-07``  12.96          31.45             0.61
-``SAPI24-08``  8.20           31.90             0.42
-``SAPI24-09``  15.62          34.16             0.72
+``SAPI24-00``  13.80          29.03             0.54
+``SAPI24-01``  14.17          28.47             0.56
+``SAPI24-02``  9.27           28.96             0.40
+``SAPI24-03``  14.51          29.45             0.57
+``SAPI24-04``  17.47          32.17             0.70
+``SAPI24-05``  17.54          30.78             0.70
+``SAPI24-06``  14.20          28.13             0.63
+``SAPI24-07``  13.24          29.14             0.59
+``SAPI24-08``  12.81          26.13             0.50
+``SAPI24-09``  14.72          29.32             0.66
 =============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``SAPI24``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.204
+Chain order          0.116
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

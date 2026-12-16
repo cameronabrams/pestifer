@@ -28,7 +28,7 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``DMPI2B``)
 ~~~~~~~~~~~~~~~~~~
 
-.. image:: img/dmpi2b-conformers.png
+.. image:: img/dmpi2b-conformers.svg
    :width: 100%
    :alt: 10 DMPI2B conformer(s) at a shared scale
 
@@ -50,7 +50,7 @@ Conformer      Head-tail (Å)  Max internal (Å)  Min chain extent
 Liquid-ordered (``DMPI2B__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/dmpi2b-lo-conformers.png
+.. image:: img/dmpi2b-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered DMPI2B conformer(s) at a shared scale
 

@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``DMPA``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/dmpa-conformers.png
+.. image:: img/dmpa-conformers.svg
    :width: 100%
    :alt: 10 DMPA conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DMPA-00``  10.81          22.68             0.84
-``DMPA-01``  6.28           19.42             0.38
-``DMPA-02``  5.12           22.66             0.49
-``DMPA-03``  11.01          21.45             0.82
-``DMPA-04``  9.03           20.71             0.73
-``DMPA-05``  11.06          22.63             0.85
-``DMPA-06``  10.89          21.10             0.75
-``DMPA-07``  11.62          22.61             0.88
-``DMPA-08``  9.50           22.33             0.76
-``DMPA-09``  5.83           21.60             0.54
+``DMPA-00``  8.65           20.80             0.71
+``DMPA-01``  11.71          22.18             0.86
+``DMPA-02``  10.29          20.89             0.73
+``DMPA-03``  6.39           19.11             0.57
+``DMPA-04``  10.04          19.68             0.67
+``DMPA-05``  7.34           21.88             0.63
+``DMPA-06``  10.30          21.15             0.80
+``DMPA-07``  9.44           21.97             0.76
+``DMPA-08``  10.80          21.41             0.66
+``DMPA-09``  6.99           21.72             0.61
 ===========  =============  ================  ================
 
 Liquid-ordered (``DMPA__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/dmpa-lo-conformers.png
+.. image:: img/dmpa-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered DMPA conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DMPA-00``  12.31          21.96             0.79
-``DMPA-01``  11.24          23.02             0.87
-``DMPA-02``  12.26          21.95             0.76
-``DMPA-03``  12.61          22.82             0.89
-``DMPA-04``  5.74           22.14             0.53
-``DMPA-05``  11.91          23.36             0.91
-``DMPA-06``  12.29          23.85             0.93
-``DMPA-07``  12.80          22.45             0.88
-``DMPA-08``  12.79          22.78             0.88
-``DMPA-09``  12.54          22.90             0.92
+``DMPA-00``  11.89          23.19             0.88
+``DMPA-01``  11.96          23.23             0.91
+``DMPA-02``  12.37          23.33             0.93
+``DMPA-03``  11.67          23.92             0.89
+``DMPA-04``  10.11          21.83             0.80
+``DMPA-05``  10.34          21.74             0.81
+``DMPA-06``  11.49          23.68             0.88
+``DMPA-07``  10.29          22.24             0.81
+``DMPA-08``  12.37          22.70             0.87
+``DMPA-09``  13.02          23.20             0.90
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -82,7 +82,7 @@ Setting              ``DMPA``      ``DMPA__Lo``
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
 Trans bias           0.0           5.0
-Chain order          0.227         0.306
+Chain order          0.174         0.311
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

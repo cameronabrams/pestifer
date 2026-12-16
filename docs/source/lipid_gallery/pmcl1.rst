@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``PMCL1``)
 ~~~~~~~~~~~~~~~~~
 
-.. image:: img/pmcl1-conformers.png
+.. image:: img/pmcl1-conformers.svg
    :width: 100%
    :alt: 10 PMCL1 conformer(s) at a shared scale
 
 ============  =============  ================  ================
 Conformer     Head-tail (Å)  Max internal (Å)  Min chain extent
 ============  =============  ================  ================
-``PMCL1-00``  0.14           24.46             0.31
-``PMCL1-01``  0.14           26.10             0.31
-``PMCL1-02``  0.14           25.20             0.25
-``PMCL1-03``  0.14           24.75             0.45
-``PMCL1-04``  0.14           26.41             0.46
-``PMCL1-05``  0.11           28.16             0.41
-``PMCL1-06``  0.14           28.48             0.48
-``PMCL1-07``  0.14           26.86             0.26
-``PMCL1-08``  0.14           27.58             0.31
-``PMCL1-09``  0.06           25.57             0.38
+``PMCL1-00``  0.17           29.61             0.38
+``PMCL1-01``  0.03           28.89             0.37
+``PMCL1-02``  0.00           29.93             0.37
+``PMCL1-03``  0.15           25.11             0.30
+``PMCL1-04``  0.02           29.68             0.37
+``PMCL1-05``  0.24           29.96             0.34
+``PMCL1-06``  0.57           28.09             0.35
+``PMCL1-07``  0.19           26.24             0.36
+``PMCL1-08``  0.01           27.90             0.36
+``PMCL1-09``  0.03           30.70             0.30
 ============  =============  ================  ================
 
 Liquid-ordered (``PMCL1__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/pmcl1-lo-conformers.png
+.. image:: img/pmcl1-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered PMCL1 conformer(s) at a shared scale
 
 ============  =============  ================  ================
 Conformer     Head-tail (Å)  Max internal (Å)  Min chain extent
 ============  =============  ================  ================
-``PMCL1-00``  0.14           30.56             0.48
-``PMCL1-01``  0.14           31.34             0.46
-``PMCL1-02``  0.14           31.64             0.46
-``PMCL1-03``  0.14           30.58             0.47
-``PMCL1-04``  0.14           31.34             0.46
-``PMCL1-05``  0.14           31.68             0.49
-``PMCL1-06``  0.14           31.06             0.48
-``PMCL1-07``  0.14           30.41             0.44
-``PMCL1-08``  0.14           30.50             0.46
-``PMCL1-09``  0.14           31.74             0.48
+``PMCL1-00``  0.59           34.34             0.31
+``PMCL1-01``  0.59           33.42             0.31
+``PMCL1-02``  0.59           30.06             0.30
+``PMCL1-03``  0.59           31.04             0.30
+``PMCL1-04``  0.59           33.74             0.30
+``PMCL1-05``  0.59           32.16             0.30
+``PMCL1-06``  0.59           31.15             0.30
+``PMCL1-07``  0.59           33.47             0.31
+``PMCL1-08``  0.59           33.16             0.30
+``PMCL1-09``  0.59           33.33             0.31
 ============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -82,7 +82,7 @@ Setting              ``PMCL1``     ``PMCL1__Lo``
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
 Trans bias           0.0           40.0
-Chain order          0.093         0.174
+Chain order          0.092         0.282
 MC seed              0             0
 Chains               5             5
 Cylinder APL         150.0 Å²      150.0 Å²

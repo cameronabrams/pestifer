@@ -28,7 +28,7 @@ A sterol is dominated by its rigid fused rings, so the collection carries one mi
 Fluid (``CHL1``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/chl1-conformers.png
+.. image:: img/chl1-conformers.svg
    :width: 188px
    :alt: 1 CHL1 conformer(s) at a shared scale
 
@@ -41,7 +41,7 @@ Conformer   Head-tail (Å)  Max internal (Å)  Min chain extent
 Liquid-ordered (``CHL1__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/chl1-lo-conformers.png
+.. image:: img/chl1-lo-conformers.svg
    :width: 188px
    :alt: 1 liquid-ordered CHL1 conformer(s) at a shared scale
 

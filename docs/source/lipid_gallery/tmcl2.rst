@@ -28,7 +28,7 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``TMCL2``)
 ~~~~~~~~~~~~~~~~~
 
-.. image:: img/tmcl2-conformers.png
+.. image:: img/tmcl2-conformers.svg
    :width: 100%
    :alt: 10 TMCL2 conformer(s) at a shared scale
 
@@ -50,7 +50,7 @@ Conformer     Head-tail (Å)  Max internal (Å)  Min chain extent
 Liquid-ordered (``TMCL2__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/tmcl2-lo-conformers.png
+.. image:: img/tmcl2-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered TMCL2 conformer(s) at a shared scale
 

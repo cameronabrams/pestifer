@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/ddops-conformers.png
+.. image:: img/ddops-conformers.svg
    :width: 100%
    :alt: 10 DDOPS conformer(s) at a shared scale
 
 ============  =============  ================  ================
 Conformer     Head-tail (Å)  Max internal (Å)  Min chain extent
 ============  =============  ================  ================
-``DDOPS-00``  12.67          28.35             0.69
-``DDOPS-01``  12.02          27.42             0.66
-``DDOPS-02``  10.31          32.06             0.60
-``DDOPS-03``  14.30          28.68             0.71
-``DDOPS-04``  14.65          31.52             0.76
-``DDOPS-05``  13.13          27.21             0.59
-``DDOPS-06``  7.66           27.70             0.50
-``DDOPS-07``  5.46           25.39             0.42
-``DDOPS-08``  10.02          26.87             0.59
-``DDOPS-09``  12.99          25.38             0.52
+``DDOPS-00``  9.34           22.81             0.64
+``DDOPS-01``  10.09          26.48             0.67
+``DDOPS-02``  12.00          24.54             0.74
+``DDOPS-03``  9.27           23.24             0.64
+``DDOPS-04``  13.07          24.10             0.72
+``DDOPS-05``  8.57           22.34             0.52
+``DDOPS-06``  10.59          22.25             0.60
+``DDOPS-07``  8.78           24.63             0.62
+``DDOPS-08``  11.30          24.74             0.71
+``DDOPS-09``  11.94          24.80             0.74
 ============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``DDOPS``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.153
+Chain order          0.092
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

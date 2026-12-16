@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``CER2``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/cer2-conformers.png
+.. image:: img/cer2-conformers.svg
    :width: 100%
    :alt: 10 CER2 conformer(s) at a shared scale
 
 ===========  =============  ================
 Conformer    Head-tail (Å)  Max internal (Å)
 ===========  =============  ================
-``CER2-00``  11.40          28.48
-``CER2-01``  11.09          25.41
-``CER2-02``  12.15          28.61
-``CER2-03``  11.76          29.39
-``CER2-04``  2.92           21.07
-``CER2-05``  8.24           29.70
-``CER2-06``  9.21           28.94
-``CER2-07``  11.95          26.51
-``CER2-08``  12.43          24.89
-``CER2-09``  6.53           29.52
+``CER2-00``  3.05           27.47
+``CER2-01``  3.44           25.68
+``CER2-02``  0.74           22.99
+``CER2-03``  2.42           29.34
+``CER2-04``  6.91           28.23
+``CER2-05``  1.38           27.20
+``CER2-06``  8.12           29.60
+``CER2-07``  3.45           30.84
+``CER2-08``  5.77           25.31
+``CER2-09``  1.50           29.18
 ===========  =============  ================
 
 Liquid-ordered (``CER2__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/cer2-lo-conformers.png
+.. image:: img/cer2-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered CER2 conformer(s) at a shared scale
 
 ===========  =============  ================
 Conformer    Head-tail (Å)  Max internal (Å)
 ===========  =============  ================
-``CER2-00``  10.43          31.80
-``CER2-01``  10.36          32.18
-``CER2-02``  13.08          33.41
-``CER2-03``  12.28          32.41
-``CER2-04``  12.89          33.29
-``CER2-05``  8.79           31.79
-``CER2-06``  12.21          32.34
-``CER2-07``  11.37          33.13
-``CER2-08``  10.67          33.59
-``CER2-09``  10.00          32.68
+``CER2-00``  3.12           34.41
+``CER2-01``  1.05           33.83
+``CER2-02``  2.50           33.59
+``CER2-03``  1.30           33.72
+``CER2-04``  1.29           32.21
+``CER2-05``  2.61           33.13
+``CER2-06``  1.88           33.49
+``CER2-07``  2.86           33.26
+``CER2-08``  3.20           33.37
+``CER2-09``  2.86           34.15
 ===========  =============  ================
 
 Provenance
@@ -79,8 +79,8 @@ Setting              ``CER2``      ``CER2__Lo``
 ===================  ============  ============
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
-Trans bias           0.0           10.0
-Chain order          0.146         0.281
+Trans bias           0.0           36.25
+Chain order          0.095         0.191
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

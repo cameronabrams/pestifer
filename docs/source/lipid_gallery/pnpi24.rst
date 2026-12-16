@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/pnpi24-conformers.png
+.. image:: img/pnpi24-conformers.svg
    :width: 100%
    :alt: 10 PNPI24 conformer(s) at a shared scale
 
 =============  =============  ================  ================
 Conformer      Head-tail (Å)  Max internal (Å)  Min chain extent
 =============  =============  ================  ================
-``PNPI24-00``  13.78          30.89             0.74
-``PNPI24-01``  13.97          33.23             0.77
-``PNPI24-02``  12.77          31.90             0.71
-``PNPI24-03``  10.20          29.04             0.57
-``PNPI24-04``  11.09          30.54             0.62
-``PNPI24-05``  14.16          30.02             0.68
-``PNPI24-06``  13.62          32.05             0.75
-``PNPI24-07``  13.59          32.26             0.75
-``PNPI24-08``  11.01          30.38             0.53
-``PNPI24-09``  13.50          31.45             0.65
+``PNPI24-00``  11.29          28.15             0.54
+``PNPI24-01``  13.21          29.58             0.63
+``PNPI24-02``  13.88          32.03             0.77
+``PNPI24-03``  14.72          30.66             0.71
+``PNPI24-04``  14.91          30.50             0.71
+``PNPI24-05``  12.30          30.05             0.59
+``PNPI24-06``  14.14          31.38             0.78
+``PNPI24-07``  15.99          31.91             0.76
+``PNPI24-08``  14.72          30.32             0.70
+``PNPI24-09``  14.14          31.17             0.68
 =============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``PNPI24``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.175
+Chain order          0.173
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

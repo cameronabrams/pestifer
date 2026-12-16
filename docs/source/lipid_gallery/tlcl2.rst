@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/tlcl2-conformers.png
+.. image:: img/tlcl2-conformers.svg
    :width: 100%
    :alt: 10 TLCL2 conformer(s) at a shared scale
 
 ============  =============  ================  ================
 Conformer     Head-tail (Å)  Max internal (Å)  Min chain extent
 ============  =============  ================  ================
-``TLCL2-00``  11.01          27.05             0.68
-``TLCL2-01``  10.46          28.78             0.63
-``TLCL2-02``  9.56           27.99             0.71
-``TLCL2-03``  0.47           26.62             0.29
-``TLCL2-04``  3.12           27.03             0.41
-``TLCL2-05``  9.31           27.41             0.69
-``TLCL2-06``  3.14           26.36             0.41
-``TLCL2-07``  5.19           28.34             0.50
-``TLCL2-08``  11.08          27.46             0.70
-``TLCL2-09``  9.17           27.20             0.64
+``TLCL2-00``  6.63           28.27             0.51
+``TLCL2-01``  10.50          30.22             0.48
+``TLCL2-02``  6.58           24.57             0.29
+``TLCL2-03``  10.92          27.82             0.55
+``TLCL2-04``  12.02          25.77             0.59
+``TLCL2-05``  4.71           27.15             0.43
+``TLCL2-06``  4.73           26.34             0.42
+``TLCL2-07``  10.53          27.86             0.67
+``TLCL2-08``  8.73           26.29             0.56
+``TLCL2-09``  6.02           28.65             0.49
 ============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``TLCL2``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.186
+Chain order          0.161
 MC seed              0
 Chains               4
 Cylinder APL         120.0 Å²

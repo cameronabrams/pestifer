@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/sapi35-conformers.png
+.. image:: img/sapi35-conformers.svg
    :width: 100%
    :alt: 10 SAPI35 conformer(s) at a shared scale
 
 =============  =============  ================  ================
 Conformer      Head-tail (Å)  Max internal (Å)  Min chain extent
 =============  =============  ================  ================
-``SAPI35-00``  16.12          33.16             0.76
-``SAPI35-01``  17.35          34.05             0.82
-``SAPI35-02``  13.50          30.16             0.64
-``SAPI35-03``  13.67          30.11             0.65
-``SAPI35-04``  14.76          32.82             0.70
-``SAPI35-05``  14.25          30.77             0.68
-``SAPI35-06``  16.30          33.09             0.77
-``SAPI35-07``  14.35          32.77             0.68
-``SAPI35-08``  16.09          33.29             0.76
-``SAPI35-09``  14.09          32.80             0.67
+``SAPI35-00``  14.66          32.78             0.70
+``SAPI35-01``  14.84          30.69             0.68
+``SAPI35-02``  10.98          30.41             0.50
+``SAPI35-03``  16.43          33.16             0.75
+``SAPI35-04``  15.90          31.31             0.74
+``SAPI35-05``  17.41          33.29             0.81
+``SAPI35-06``  14.53          31.12             0.69
+``SAPI35-07``  14.39          32.02             0.69
+``SAPI35-08``  17.12          34.04             0.80
+``SAPI35-09``  10.28          32.39             0.52
 =============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``SAPI35``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.217
+Chain order          0.161
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

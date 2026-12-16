@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``PSM``)
 ~~~~~~~~~~~~~~~
 
-.. image:: img/psm-conformers.png
+.. image:: img/psm-conformers.svg
    :width: 100%
    :alt: 10 PSM conformer(s) at a shared scale
 
 ==========  =============  ================
 Conformer   Head-tail (Å)  Max internal (Å)
 ==========  =============  ================
-``PSM-00``  14.35          21.38
-``PSM-01``  14.15          21.86
-``PSM-02``  14.09          21.33
-``PSM-03``  11.03          20.82
-``PSM-04``  14.75          21.63
-``PSM-05``  11.05          20.46
-``PSM-06``  13.19          20.92
-``PSM-07``  13.24          20.46
-``PSM-08``  13.40          20.22
-``PSM-09``  15.00          22.06
+``PSM-00``  14.80          21.98
+``PSM-01``  13.93          22.73
+``PSM-02``  11.56          20.80
+``PSM-03``  13.89          21.62
+``PSM-04``  16.23          22.56
+``PSM-05``  14.07          22.60
+``PSM-06``  12.55          18.54
+``PSM-07``  15.34          22.21
+``PSM-08``  11.78          18.22
+``PSM-09``  15.07          22.48
 ==========  =============  ================
 
 Liquid-ordered (``PSM__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/psm-lo-conformers.png
+.. image:: img/psm-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered PSM conformer(s) at a shared scale
 
 ==========  =============  ================
 Conformer   Head-tail (Å)  Max internal (Å)
 ==========  =============  ================
-``PSM-00``  16.56          22.19
-``PSM-01``  14.83          23.20
-``PSM-02``  15.03          22.77
-``PSM-03``  17.15          23.66
-``PSM-04``  16.39          23.23
-``PSM-05``  15.62          23.15
-``PSM-06``  15.60          22.27
-``PSM-07``  10.10          22.38
-``PSM-08``  14.92          23.24
-``PSM-09``  16.17          22.38
+``PSM-00``  13.53          23.44
+``PSM-01``  15.10          21.04
+``PSM-02``  16.97          23.41
+``PSM-03``  16.55          23.31
+``PSM-04``  15.26          23.60
+``PSM-05``  16.77          23.40
+``PSM-06``  16.12          23.76
+``PSM-07``  15.77          21.93
+``PSM-08``  14.85          23.14
+``PSM-09``  14.21          23.93
 ==========  =============  ================
 
 Provenance
@@ -79,8 +79,8 @@ Setting              ``PSM``       ``PSM__Lo``
 ===================  ============  ===========
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
-Trans bias           0.0           3.125
-Chain order          0.220         0.316
+Trans bias           0.0           5.0
+Chain order          0.233         0.323
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

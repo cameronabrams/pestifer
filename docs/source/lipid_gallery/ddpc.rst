@@ -28,7 +28,7 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``DDPC``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/ddpc-conformers.png
+.. image:: img/ddpc-conformers.svg
    :width: 100%
    :alt: 10 DDPC conformer(s) at a shared scale
 
@@ -50,7 +50,7 @@ Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 Liquid-ordered (``DDPC__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/ddpc-lo-conformers.png
+.. image:: img/ddpc-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered DDPC conformer(s) at a shared scale
 

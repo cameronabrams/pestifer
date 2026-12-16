@@ -18,7 +18,7 @@ Conformers
 
 A sterol is dominated by its rigid fused rings, so the collection carries one minimized structure for it rather than a sampled ensemble.
 
-.. image:: img/chm1-conformers.png
+.. image:: img/chm1-conformers.svg
    :width: 188px
    :alt: 1 CHM1 conformer(s) at a shared scale
 

@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/pdopc-conformers.png
+.. image:: img/pdopc-conformers.svg
    :width: 100%
    :alt: 10 PDOPC conformer(s) at a shared scale
 
 ============  =============  ================  ================
 Conformer     Head-tail (Å)  Max internal (Å)  Min chain extent
 ============  =============  ================  ================
-``PDOPC-00``  5.11           27.15             0.25
-``PDOPC-01``  7.27           23.93             0.36
-``PDOPC-02``  12.51          24.98             0.64
-``PDOPC-03``  4.86           23.56             0.27
-``PDOPC-04``  13.00          24.05             0.58
-``PDOPC-05``  16.10          27.16             0.73
-``PDOPC-06``  12.70          24.47             0.57
-``PDOPC-07``  9.92           26.29             0.46
-``PDOPC-08``  13.22          24.59             0.59
-``PDOPC-09``  13.15          23.95             0.58
+``PDOPC-00``  14.65          23.38             0.73
+``PDOPC-01``  14.98          23.55             0.71
+``PDOPC-02``  13.48          22.86             0.61
+``PDOPC-03``  12.57          23.40             0.68
+``PDOPC-04``  13.02          24.24             0.71
+``PDOPC-05``  11.56          23.70             0.63
+``PDOPC-06``  14.45          24.91             0.78
+``PDOPC-07``  13.31          21.14             0.61
+``PDOPC-08``  15.19          24.64             0.78
+``PDOPC-09``  16.05          22.70             0.71
 ============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``PDOPC``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.166
+Chain order          0.163
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``CER3E``)
 ~~~~~~~~~~~~~~~~~
 
-.. image:: img/cer3e-conformers.png
+.. image:: img/cer3e-conformers.svg
    :width: 100%
    :alt: 10 CER3E conformer(s) at a shared scale
 
 ============  =============  ================
 Conformer     Head-tail (Å)  Max internal (Å)
 ============  =============  ================
-``CER3E-00``  4.65           17.79
-``CER3E-01``  4.15           20.76
-``CER3E-02``  4.00           22.55
-``CER3E-03``  4.36           21.83
-``CER3E-04``  4.17           20.41
-``CER3E-05``  4.81           21.66
-``CER3E-06``  4.96           19.96
-``CER3E-07``  4.24           19.28
-``CER3E-08``  3.85           20.91
-``CER3E-09``  3.71           21.65
+``CER3E-00``  11.82          21.35
+``CER3E-01``  10.82          21.61
+``CER3E-02``  10.71          21.08
+``CER3E-03``  12.10          21.46
+``CER3E-04``  11.86          22.23
+``CER3E-05``  13.27          22.70
+``CER3E-06``  12.72          21.65
+``CER3E-07``  11.96          20.82
+``CER3E-08``  11.18          22.42
+``CER3E-09``  11.46          22.37
 ============  =============  ================
 
 Liquid-ordered (``CER3E__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/cer3e-lo-conformers.png
+.. image:: img/cer3e-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered CER3E conformer(s) at a shared scale
 
 ============  =============  ================
 Conformer     Head-tail (Å)  Max internal (Å)
 ============  =============  ================
-``CER3E-00``  12.99          22.20
-``CER3E-01``  11.50          23.18
-``CER3E-02``  14.08          24.41
-``CER3E-03``  14.33          23.05
-``CER3E-04``  15.25          22.74
-``CER3E-05``  12.56          24.89
-``CER3E-06``  13.32          24.29
-``CER3E-07``  14.46          22.47
-``CER3E-08``  14.06          24.40
-``CER3E-09``  14.03          24.62
+``CER3E-00``  2.73           24.66
+``CER3E-01``  2.54           23.94
+``CER3E-02``  2.48           24.25
+``CER3E-03``  2.42           21.84
+``CER3E-04``  2.27           23.99
+``CER3E-05``  2.44           22.17
+``CER3E-06``  2.43           23.55
+``CER3E-07``  2.38           23.19
+``CER3E-08``  2.38           22.71
+``CER3E-09``  2.34           23.57
 ============  =============  ================
 
 Provenance
@@ -79,8 +79,8 @@ Setting              ``CER3E``     ``CER3E__Lo``
 ===================  ============  =============
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
-Trans bias           0.0           7.5
-Chain order          0.174         0.294
+Trans bias           0.0           40.0
+Chain order          0.206         0.302
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

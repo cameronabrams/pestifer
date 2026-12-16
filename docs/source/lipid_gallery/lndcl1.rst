@@ -25,7 +25,7 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/lndcl1-conformers.png
+.. image:: img/lndcl1-conformers.svg
    :width: 100%
    :alt: 10 LNDCL1 conformer(s) at a shared scale
 

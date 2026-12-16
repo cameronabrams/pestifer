@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/dlipe-conformers.png
+.. image:: img/dlipe-conformers.svg
    :width: 100%
    :alt: 10 DLiPE conformer(s) at a shared scale
 
 ============  =============  ================  ================
 Conformer     Head-tail (Å)  Max internal (Å)  Min chain extent
 ============  =============  ================  ================
-``DLiPE-00``  10.49          25.77             0.58
-``DLiPE-01``  10.56          24.74             0.48
-``DLiPE-02``  13.90          26.59             0.74
-``DLiPE-03``  15.31          27.70             0.80
-``DLiPE-04``  15.62          26.76             0.82
-``DLiPE-05``  13.70          25.91             0.73
-``DLiPE-06``  14.92          26.15             0.79
-``DLiPE-07``  14.78          25.83             0.78
-``DLiPE-08``  16.32          28.23             0.85
-``DLiPE-09``  12.08          24.59             0.65
+``DLiPE-00``  13.10          23.26             0.59
+``DLiPE-01``  12.47          25.96             0.67
+``DLiPE-02``  15.04          25.50             0.75
+``DLiPE-03``  15.99          26.22             0.83
+``DLiPE-04``  15.30          24.68             0.73
+``DLiPE-05``  14.44          25.01             0.75
+``DLiPE-06``  7.50           23.91             0.44
+``DLiPE-07``  11.75          25.70             0.64
+``DLiPE-08``  14.50          25.43             0.76
+``DLiPE-09``  13.44          23.59             0.69
 ============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``DLiPE``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.221
+Chain order          0.164
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

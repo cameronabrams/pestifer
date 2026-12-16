@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``DPPA``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/dppa-conformers.png
+.. image:: img/dppa-conformers.svg
    :width: 100%
    :alt: 10 DPPA conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DPPA-00``  11.00          25.97             0.71
-``DPPA-01``  10.22          25.69             0.67
-``DPPA-02``  8.97           24.70             0.60
-``DPPA-03``  4.80           23.75             0.38
-``DPPA-04``  11.08          24.12             0.71
-``DPPA-05``  8.15           23.11             0.56
-``DPPA-06``  6.94           25.55             0.50
-``DPPA-07``  10.96          24.53             0.71
-``DPPA-08``  9.25           25.29             0.62
-``DPPA-09``  11.59          27.06             0.74
+``DPPA-00``  11.86          25.56             0.75
+``DPPA-01``  9.80           25.34             0.65
+``DPPA-02``  14.02          25.98             0.87
+``DPPA-03``  11.38          24.40             0.73
+``DPPA-04``  12.55          25.41             0.79
+``DPPA-05``  7.41           25.48             0.52
+``DPPA-06``  12.78          25.15             0.80
+``DPPA-07``  9.71           23.80             0.64
+``DPPA-08``  11.06          22.84             0.66
+``DPPA-09``  11.65          25.46             0.74
 ===========  =============  ================  ================
 
 Liquid-ordered (``DPPA__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/dppa-lo-conformers.png
+.. image:: img/dppa-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered DPPA conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DPPA-00``  11.71          27.27             0.75
-``DPPA-01``  12.10          27.44             0.77
-``DPPA-02``  12.46          27.63             0.79
-``DPPA-03``  12.06          26.29             0.77
-``DPPA-04``  12.10          27.64             0.77
-``DPPA-05``  11.53          27.77             0.74
-``DPPA-06``  11.80          27.93             0.75
-``DPPA-07``  11.34          27.76             0.73
-``DPPA-08``  12.00          27.63             0.76
-``DPPA-09``  11.29          27.45             0.72
+``DPPA-00``  14.31          27.00             0.88
+``DPPA-01``  14.89          27.56             0.91
+``DPPA-02``  14.72          27.53             0.91
+``DPPA-03``  13.06          27.65             0.82
+``DPPA-04``  12.55          27.44             0.79
+``DPPA-05``  10.80          27.58             0.70
+``DPPA-06``  13.28          26.54             0.83
+``DPPA-07``  14.75          27.46             0.91
+``DPPA-08``  12.84          27.08             0.81
+``DPPA-09``  13.59          26.44             0.85
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -81,8 +81,8 @@ Setting              ``DPPA``      ``DPPA__Lo``
 ===================  ============  ============
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
-Trans bias           0.0           40.0
-Chain order          0.162         0.317
+Trans bias           0.0           20.0
+Chain order          0.204         0.315
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

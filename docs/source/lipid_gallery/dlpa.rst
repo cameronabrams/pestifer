@@ -28,7 +28,7 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``DLPA``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/dlpa-conformers.png
+.. image:: img/dlpa-conformers.svg
    :width: 100%
    :alt: 10 DLPA conformer(s) at a shared scale
 
@@ -50,7 +50,7 @@ Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 Liquid-ordered (``DLPA__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/dlpa-lo-conformers.png
+.. image:: img/dlpa-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered DLPA conformer(s) at a shared scale
 

@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``LSM``)
 ~~~~~~~~~~~~~~~
 
-.. image:: img/lsm-conformers.png
+.. image:: img/lsm-conformers.svg
    :width: 100%
    :alt: 10 LSM conformer(s) at a shared scale
 
 ==========  =============  ================
 Conformer   Head-tail (Å)  Max internal (Å)
 ==========  =============  ================
-``LSM-00``  9.88           30.37
-``LSM-01``  6.87           32.62
-``LSM-02``  2.92           30.92
-``LSM-03``  6.05           30.47
-``LSM-04``  5.24           31.40
-``LSM-05``  6.19           27.39
-``LSM-06``  5.25           29.19
-``LSM-07``  8.09           30.85
-``LSM-08``  10.25          27.30
-``LSM-09``  6.91           31.99
+``LSM-00``  8.85           27.91
+``LSM-01``  6.81           29.41
+``LSM-02``  9.30           31.63
+``LSM-03``  8.62           31.43
+``LSM-04``  8.75           32.05
+``LSM-05``  1.40           32.77
+``LSM-06``  6.26           30.91
+``LSM-07``  7.20           29.07
+``LSM-08``  3.67           29.51
+``LSM-09``  3.01           27.96
 ==========  =============  ================
 
 Liquid-ordered (``LSM__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/lsm-lo-conformers.png
+.. image:: img/lsm-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered LSM conformer(s) at a shared scale
 
 ==========  =============  ================
 Conformer   Head-tail (Å)  Max internal (Å)
 ==========  =============  ================
-``LSM-00``  10.50          34.14
-``LSM-01``  11.42          34.34
-``LSM-02``  11.13          34.10
-``LSM-03``  11.96          33.70
-``LSM-04``  11.85          29.42
-``LSM-05``  9.92           34.60
-``LSM-06``  7.46           32.65
-``LSM-07``  11.81          34.33
-``LSM-08``  10.58          33.51
-``LSM-09``  9.01           32.31
+``LSM-00``  6.89           32.62
+``LSM-01``  7.71           33.99
+``LSM-02``  9.39           35.24
+``LSM-03``  8.33           34.66
+``LSM-04``  7.11           33.89
+``LSM-05``  9.58           33.44
+``LSM-06``  8.09           34.53
+``LSM-07``  9.47           33.15
+``LSM-08``  9.05           30.82
+``LSM-09``  9.87           34.20
 ==========  =============  ================
 
 Provenance
@@ -79,8 +79,8 @@ Setting              ``LSM``       ``LSM__Lo``
 ===================  ============  ===========
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
-Trans bias           0.0           6.25
-Chain order          0.192         0.317
+Trans bias           0.0           7.5
+Chain order          0.173         0.285
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

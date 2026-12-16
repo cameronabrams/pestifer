@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/popi35-conformers.png
+.. image:: img/popi35-conformers.svg
    :width: 100%
    :alt: 10 POPI35 conformer(s) at a shared scale
 
 =============  =============  ================  ================
 Conformer      Head-tail (Å)  Max internal (Å)  Min chain extent
 =============  =============  ================  ================
-``POPI35-00``  12.51          33.80             0.71
-``POPI35-01``  15.51          32.89             0.82
-``POPI35-02``  14.52          32.25             0.79
-``POPI35-03``  13.88          33.97             0.78
-``POPI35-04``  14.53          31.74             0.76
-``POPI35-05``  14.83          32.96             0.83
-``POPI35-06``  12.30          33.20             0.70
-``POPI35-07``  12.71          33.41             0.72
-``POPI35-08``  14.56          32.02             0.76
-``POPI35-09``  10.64          31.44             0.61
+``POPI35-00``  15.81          33.33             0.84
+``POPI35-01``  15.91          33.42             0.83
+``POPI35-02``  15.20          31.12             0.73
+``POPI35-03``  10.94          32.24             0.53
+``POPI35-04``  9.14           30.48             0.53
+``POPI35-05``  11.03          31.75             0.63
+``POPI35-06``  14.43          30.87             0.73
+``POPI35-07``  9.12           32.11             0.53
+``POPI35-08``  13.43          31.29             0.73
+``POPI35-09``  12.58          31.80             0.60
 =============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``POPI35``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.207
+Chain order          0.196
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

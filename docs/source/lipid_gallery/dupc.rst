@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/dupc-conformers.png
+.. image:: img/dupc-conformers.svg
    :width: 100%
    :alt: 10 DUPC conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DUPC-00``  8.07           29.59             0.48
-``DUPC-01``  8.35           28.61             0.39
-``DUPC-02``  9.21           27.46             0.53
-``DUPC-03``  9.35           33.58             0.54
-``DUPC-04``  7.01           28.47             0.33
-``DUPC-05``  13.19          32.25             0.72
-``DUPC-06``  9.40           28.48             0.54
-``DUPC-07``  5.27           29.00             0.35
-``DUPC-08``  3.20           26.93             0.25
-``DUPC-09``  10.16          33.24             0.57
+``DUPC-00``  3.83           32.41             0.28
+``DUPC-01``  6.34           30.36             0.40
+``DUPC-02``  3.37           25.01             0.26
+``DUPC-03``  11.11          32.56             0.62
+``DUPC-04``  4.90           27.52             0.33
+``DUPC-05``  11.28          30.99             0.63
+``DUPC-06``  7.91           26.94             0.37
+``DUPC-07``  12.95          31.66             0.70
+``DUPC-08``  13.98          30.75             0.75
+``DUPC-09``  14.78          30.70             0.79
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``DUPC``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.128
+Chain order          0.123
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

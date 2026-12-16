@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``DPPG``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/dppg-conformers.png
+.. image:: img/dppg-conformers.svg
    :width: 100%
    :alt: 10 DPPG conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DPPG-00``  12.71          28.47             0.77
-``DPPG-01``  13.24          25.74             0.67
-``DPPG-02``  14.45          29.03             0.86
-``DPPG-03``  13.65          29.00             0.82
-``DPPG-04``  12.58          27.40             0.76
-``DPPG-05``  12.66          27.40             0.74
-``DPPG-06``  12.38          27.44             0.75
-``DPPG-07``  11.87          28.27             0.72
-``DPPG-08``  13.23          25.97             0.71
-``DPPG-09``  14.14          26.22             0.71
+``DPPG-00``  12.22          26.01             0.71
+``DPPG-01``  10.12          26.08             0.63
+``DPPG-02``  11.31          27.11             0.70
+``DPPG-03``  12.08          26.01             0.72
+``DPPG-04``  13.24          26.63             0.76
+``DPPG-05``  8.70           26.68             0.56
+``DPPG-06``  12.91          29.80             0.78
+``DPPG-07``  9.92           23.43             0.49
+``DPPG-08``  9.13           28.02             0.58
+``DPPG-09``  11.72          27.25             0.72
 ===========  =============  ================  ================
 
 Liquid-ordered (``DPPG__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/dppg-lo-conformers.png
+.. image:: img/dppg-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered DPPG conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DPPG-00``  14.58          28.79             0.87
-``DPPG-01``  13.28          29.00             0.80
-``DPPG-02``  14.02          29.82             0.84
-``DPPG-03``  13.84          30.90             0.83
-``DPPG-04``  12.40          29.48             0.75
-``DPPG-05``  14.80          28.04             0.83
-``DPPG-06``  15.23          30.53             0.90
-``DPPG-07``  15.58          30.16             0.92
-``DPPG-08``  12.35          30.05             0.75
-``DPPG-09``  13.07          25.80             0.66
+``DPPG-00``  15.18          29.44             0.90
+``DPPG-01``  15.68          29.64             0.92
+``DPPG-02``  13.48          29.83             0.81
+``DPPG-03``  14.09          29.79             0.84
+``DPPG-04``  12.66          29.45             0.77
+``DPPG-05``  15.33          29.65             0.91
+``DPPG-06``  15.23          28.68             0.86
+``DPPG-07``  12.76          29.77             0.77
+``DPPG-08``  15.22          30.86             0.90
+``DPPG-09``  13.34          28.00             0.80
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -81,8 +81,8 @@ Setting              ``DPPG``      ``DPPG__Lo``
 ===================  ============  ============
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
-Trans bias           0.0           5.0
-Chain order          0.213         0.288
+Trans bias           0.0           10.0
+Chain order          0.167         0.301
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

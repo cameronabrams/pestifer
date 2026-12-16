@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``DPPE``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/dppe-conformers.png
+.. image:: img/dppe-conformers.svg
    :width: 100%
    :alt: 10 DPPE conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DPPE-00``  11.44          23.97             0.64
-``DPPE-01``  11.73          23.36             0.65
-``DPPE-02``  12.18          23.91             0.68
-``DPPE-03``  12.50          23.37             0.69
-``DPPE-04``  15.03          23.75             0.80
-``DPPE-05``  15.83          24.43             0.79
-``DPPE-06``  8.08           21.80             0.39
-``DPPE-07``  14.69          24.85             0.81
-``DPPE-08``  11.28          23.27             0.63
-``DPPE-09``  13.94          24.64             0.77
+``DPPE-00``  14.54          23.23             0.80
+``DPPE-01``  5.36           22.53             0.32
+``DPPE-02``  6.69           24.57             0.39
+``DPPE-03``  13.09          24.05             0.72
+``DPPE-04``  14.43          22.34             0.72
+``DPPE-05``  15.23          24.85             0.84
+``DPPE-06``  13.56          22.87             0.75
+``DPPE-07``  11.73          20.12             0.62
+``DPPE-08``  9.90           21.79             0.56
+``DPPE-09``  11.65          21.41             0.65
 ===========  =============  ================  ================
 
 Liquid-ordered (``DPPE__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/dppe-lo-conformers.png
+.. image:: img/dppe-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered DPPE conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DPPE-00``  15.59          26.52             0.86
-``DPPE-01``  14.91          26.29             0.82
-``DPPE-02``  15.44          25.50             0.85
-``DPPE-03``  15.08          26.72             0.83
-``DPPE-04``  15.50          23.55             0.81
-``DPPE-05``  15.15          26.28             0.83
-``DPPE-06``  15.61          25.10             0.86
-``DPPE-07``  15.13          24.33             0.80
-``DPPE-08``  15.20          25.42             0.84
-``DPPE-09``  15.53          26.24             0.85
+``DPPE-00``  15.72          23.57             0.85
+``DPPE-01``  15.38          25.06             0.84
+``DPPE-02``  15.79          24.68             0.87
+``DPPE-03``  15.53          25.11             0.85
+``DPPE-04``  15.56          24.07             0.84
+``DPPE-05``  15.66          24.09             0.86
+``DPPE-06``  14.08          24.21             0.78
+``DPPE-07``  15.33          26.00             0.84
+``DPPE-08``  15.84          24.00             0.84
+``DPPE-09``  14.03          25.24             0.77
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -81,8 +81,8 @@ Setting              ``DPPE``      ``DPPE__Lo``
 ===================  ============  ============
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
-Trans bias           0.0           7.5
-Chain order          0.204         0.319
+Trans bias           0.0           2.5
+Chain order          0.182         0.292
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

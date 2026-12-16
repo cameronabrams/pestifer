@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``SOPS``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/sops-conformers.png
+.. image:: img/sops-conformers.svg
    :width: 100%
    :alt: 10 SOPS conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``SOPS-00``  11.31          23.12             0.50
-``SOPS-01``  11.33          24.11             0.61
-``SOPS-02``  11.08          21.17             0.52
-``SOPS-03``  11.41          29.12             0.62
-``SOPS-04``  5.11           24.33             0.32
-``SOPS-05``  6.91           26.06             0.41
-``SOPS-06``  10.28          24.17             0.56
-``SOPS-07``  8.30           27.02             0.47
-``SOPS-08``  9.63           25.01             0.53
-``SOPS-09``  10.80          23.18             0.48
+``SOPS-00``  10.88          26.18             0.59
+``SOPS-01``  14.90          26.90             0.78
+``SOPS-02``  12.14          25.36             0.65
+``SOPS-03``  5.96           23.83             0.36
+``SOPS-04``  4.21           26.91             0.28
+``SOPS-05``  9.15           24.00             0.51
+``SOPS-06``  8.46           26.70             0.48
+``SOPS-07``  7.97           23.47             0.46
+``SOPS-08``  10.80          21.76             0.48
+``SOPS-09``  10.84          23.39             0.48
 ===========  =============  ================  ================
 
 Liquid-ordered (``SOPS__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/sops-lo-conformers.png
+.. image:: img/sops-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered SOPS conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``SOPS-00``  16.22          28.54             0.84
-``SOPS-01``  15.90          29.58             0.82
-``SOPS-02``  15.23          28.86             0.79
-``SOPS-03``  16.74          29.01             0.86
-``SOPS-04``  15.63          28.75             0.81
-``SOPS-05``  16.41          29.20             0.85
-``SOPS-06``  17.47          28.48             0.86
-``SOPS-07``  15.97          28.47             0.83
-``SOPS-08``  14.68          28.64             0.77
-``SOPS-09``  17.15          29.25             0.88
+``SOPS-00``  11.24          28.69             0.61
+``SOPS-01``  13.96          29.26             0.73
+``SOPS-02``  12.43          29.45             0.66
+``SOPS-03``  12.37          28.66             0.66
+``SOPS-04``  11.65          29.29             0.63
+``SOPS-05``  14.52          29.20             0.76
+``SOPS-06``  10.23          28.90             0.56
+``SOPS-07``  11.84          29.31             0.63
+``SOPS-08``  12.27          29.34             0.65
+``SOPS-09``  13.37          29.21             0.71
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -82,7 +82,7 @@ Setting              ``SOPS``      ``SOPS__Lo``
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
 Trans bias           0.0           40.0
-Chain order          0.112         0.311
+Chain order          0.127         0.260
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

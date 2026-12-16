@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``DLPS``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/dlps-conformers.png
+.. image:: img/dlps-conformers.svg
    :width: 100%
    :alt: 10 DLPS conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DLPS-00``  10.79          22.90             0.80
-``DLPS-01``  10.38          22.70             0.78
-``DLPS-02``  6.19           21.79             0.47
-``DLPS-03``  10.06          22.30             0.75
-``DLPS-04``  9.25           22.62             0.70
-``DLPS-05``  5.40           20.73             0.42
-``DLPS-06``  8.72           22.37             0.66
-``DLPS-07``  10.99          24.24             0.82
-``DLPS-08``  10.40          22.06             0.78
-``DLPS-09``  11.29          23.65             0.84
+``DLPS-00``  10.00          22.60             0.75
+``DLPS-01``  7.63           20.77             0.57
+``DLPS-02``  9.65           22.19             0.71
+``DLPS-03``  10.05          23.26             0.77
+``DLPS-04``  8.03           21.45             0.63
+``DLPS-05``  10.62          23.02             0.79
+``DLPS-06``  9.36           23.39             0.73
+``DLPS-07``  8.47           21.43             0.63
+``DLPS-08``  10.71          23.19             0.79
+``DLPS-09``  7.64           22.99             0.57
 ===========  =============  ================  ================
 
 Liquid-ordered (``DLPS__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/dlps-lo-conformers.png
+.. image:: img/dlps-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered DLPS conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DLPS-00``  10.49          24.01             0.79
-``DLPS-01``  11.07          23.72             0.83
-``DLPS-02``  10.61          23.42             0.79
-``DLPS-03``  11.55          24.36             0.86
-``DLPS-04``  11.48          24.01             0.85
-``DLPS-05``  10.57          23.38             0.79
-``DLPS-06``  11.11          23.49             0.83
-``DLPS-07``  10.62          24.73             0.80
-``DLPS-08``  11.15          24.11             0.83
-``DLPS-09``  11.28          24.91             0.84
+``DLPS-00``  11.85          24.47             0.88
+``DLPS-01``  10.16          23.17             0.78
+``DLPS-02``  11.61          23.41             0.85
+``DLPS-03``  11.00          23.82             0.84
+``DLPS-04``  10.83          25.41             0.83
+``DLPS-05``  11.75          24.78             0.90
+``DLPS-06``  12.01          25.09             0.92
+``DLPS-07``  10.59          24.49             0.82
+``DLPS-08``  11.76          24.51             0.90
+``DLPS-09``  11.69          24.20             0.86
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -81,8 +81,8 @@ Setting              ``DLPS``      ``DLPS__Lo``
 ===================  ============  ============
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
-Trans bias           0.0           20.0
-Chain order          0.209         0.281
+Trans bias           0.0           15.0
+Chain order          0.177         0.308
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

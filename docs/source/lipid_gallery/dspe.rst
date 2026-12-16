@@ -28,7 +28,7 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``DSPE``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/dspe-conformers.png
+.. image:: img/dspe-conformers.svg
    :width: 100%
    :alt: 10 DSPE conformer(s) at a shared scale
 
@@ -50,7 +50,7 @@ Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 Liquid-ordered (``DSPE__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/dspe-lo-conformers.png
+.. image:: img/dspe-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered DSPE conformer(s) at a shared scale
 

@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``BSM``)
 ~~~~~~~~~~~~~~~
 
-.. image:: img/bsm-conformers.png
+.. image:: img/bsm-conformers.svg
    :width: 100%
    :alt: 10 BSM conformer(s) at a shared scale
 
 ==========  =============  ================
 Conformer   Head-tail (Å)  Max internal (Å)
 ==========  =============  ================
-``BSM-00``  9.27           28.91
-``BSM-01``  10.83          29.39
-``BSM-02``  5.02           29.13
-``BSM-03``  5.33           27.26
-``BSM-04``  9.74           28.16
-``BSM-05``  10.36          29.59
-``BSM-06``  8.32           28.05
-``BSM-07``  9.49           27.76
-``BSM-08``  8.00           27.45
-``BSM-09``  10.92          26.25
+``BSM-00``  7.54           28.06
+``BSM-01``  9.49           27.05
+``BSM-02``  9.40           29.69
+``BSM-03``  7.96           29.88
+``BSM-04``  6.21           28.43
+``BSM-05``  7.26           28.92
+``BSM-06``  8.93           28.27
+``BSM-07``  8.19           26.31
+``BSM-08``  4.91           26.00
+``BSM-09``  7.09           30.80
 ==========  =============  ================
 
 Liquid-ordered (``BSM__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/bsm-lo-conformers.png
+.. image:: img/bsm-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered BSM conformer(s) at a shared scale
 
 ==========  =============  ================
 Conformer   Head-tail (Å)  Max internal (Å)
 ==========  =============  ================
-``BSM-00``  11.68          31.10
-``BSM-01``  10.09          30.02
-``BSM-02``  11.51          29.83
-``BSM-03``  9.42           29.90
-``BSM-04``  10.63          31.98
-``BSM-05``  11.64          26.59
-``BSM-06``  10.65          31.77
-``BSM-07``  10.14          30.26
-``BSM-08``  10.94          30.71
-``BSM-09``  9.91           31.08
+``BSM-00``  9.64           32.39
+``BSM-01``  9.73           31.42
+``BSM-02``  9.84           31.73
+``BSM-03``  9.19           31.77
+``BSM-04``  9.29           31.47
+``BSM-05``  5.94           31.52
+``BSM-06``  9.88           31.66
+``BSM-07``  8.86           32.89
+``BSM-08``  9.99           31.89
+``BSM-09``  9.67           32.03
 ==========  =============  ================
 
 Provenance
@@ -79,8 +79,8 @@ Setting              ``BSM``       ``BSM__Lo``
 ===================  ============  ===========
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
-Trans bias           0.0           5.0
-Chain order          0.200         0.298
+Trans bias           0.0           20.0
+Chain order          0.196         0.317
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

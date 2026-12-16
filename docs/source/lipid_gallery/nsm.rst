@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/nsm-conformers.png
+.. image:: img/nsm-conformers.svg
    :width: 100%
    :alt: 10 NSM conformer(s) at a shared scale
 
 ==========  =============  ================
 Conformer   Head-tail (Å)  Max internal (Å)
 ==========  =============  ================
-``NSM-00``  8.77           29.86
-``NSM-01``  5.77           30.18
-``NSM-02``  3.85           28.54
-``NSM-03``  8.48           31.36
-``NSM-04``  8.24           28.68
-``NSM-05``  1.47           28.16
-``NSM-06``  3.30           25.75
-``NSM-07``  8.39           28.58
-``NSM-08``  9.62           25.71
-``NSM-09``  9.64           29.91
+``NSM-00``  8.13           30.31
+``NSM-01``  8.27           30.83
+``NSM-02``  2.10           31.47
+``NSM-03``  6.81           24.59
+``NSM-04``  7.14           31.48
+``NSM-05``  8.06           31.11
+``NSM-06``  6.35           32.03
+``NSM-07``  4.28           25.93
+``NSM-08``  4.02           29.14
+``NSM-09``  8.37           31.21
 ==========  =============  ================
 
 Provenance
@@ -55,7 +55,7 @@ Setting              ``NSM``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.150
+Chain order          0.181
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

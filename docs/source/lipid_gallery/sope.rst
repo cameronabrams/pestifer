@@ -28,45 +28,45 @@ The grid packer draws a conformer per lipid from an ensemble, so what the ensemb
 Fluid (``SOPE``)
 ~~~~~~~~~~~~~~~~
 
-.. image:: img/sope-conformers.png
+.. image:: img/sope-conformers.svg
    :width: 100%
    :alt: 10 SOPE conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``SOPE-00``  14.11          25.16             0.72
-``SOPE-01``  4.06           26.40             0.28
-``SOPE-02``  4.77           20.58             0.31
-``SOPE-03``  13.49          24.57             0.71
-``SOPE-04``  11.42          26.54             0.62
-``SOPE-05``  12.65          25.14             0.67
-``SOPE-06``  14.53          24.04             0.65
-``SOPE-07``  9.78           23.09             0.54
-``SOPE-08``  12.06          23.34             0.63
-``SOPE-09``  9.82           22.70             0.54
+``SOPE-00``  10.04          26.94             0.55
+``SOPE-01``  5.92           20.96             0.35
+``SOPE-02``  6.95           22.97             0.41
+``SOPE-03``  13.23          25.86             0.70
+``SOPE-04``  8.48           22.43             0.48
+``SOPE-05``  14.37          24.19             0.69
+``SOPE-06``  6.70           24.54             0.40
+``SOPE-07``  7.59           26.59             0.44
+``SOPE-08``  4.59           26.69             0.30
+``SOPE-09``  9.22           23.19             0.52
 ===========  =============  ================  ================
 
 Liquid-ordered (``SOPE__Lo``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. image:: img/sope-lo-conformers.png
+.. image:: img/sope-lo-conformers.svg
    :width: 100%
    :alt: 10 liquid-ordered SOPE conformer(s) at a shared scale
 
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``SOPE-00``  16.40          28.86             0.85
-``SOPE-01``  17.61          29.11             0.90
-``SOPE-02``  17.07          29.12             0.88
-``SOPE-03``  16.98          29.35             0.88
-``SOPE-04``  14.84          28.88             0.78
-``SOPE-05``  11.99          28.33             0.64
-``SOPE-06``  16.81          28.95             0.87
-``SOPE-07``  14.73          28.31             0.77
-``SOPE-08``  17.48          27.28             0.85
-``SOPE-09``  14.57          29.34             0.76
+``SOPE-00``  13.27          29.35             0.70
+``SOPE-01``  12.68          28.35             0.68
+``SOPE-02``  12.21          28.90             0.65
+``SOPE-03``  12.17          29.22             0.65
+``SOPE-04``  12.84          29.21             0.68
+``SOPE-05``  12.57          29.31             0.67
+``SOPE-06``  11.96          29.28             0.64
+``SOPE-07``  14.55          29.11             0.76
+``SOPE-08``  12.62          29.32             0.67
+``SOPE-09``  12.29          29.31             0.66
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -81,8 +81,8 @@ Setting              ``SOPE``      ``SOPE__Lo``
 ===================  ============  ============
 Sampler              ``mc``        ``mc``
 Phase                none (fluid)  Lo
-Trans bias           0.0           10.0
-Chain order          0.103         0.303
+Trans bias           0.0           40.0
+Chain order          0.121         0.278
 MC seed              0             0
 Chains               2             2
 Cylinder APL         60.0 Å²       60.0 Å²

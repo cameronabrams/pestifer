@@ -2,8 +2,8 @@
 
 Every number on a page is read from the entry (its ``info.yaml`` and PSF) or computed from its
 conformers by pestifer's own geometry code; nothing is transcribed.  Run it from the repository
-root with the docs extras available (RDKit for the 2D drawings, VMD and ImageMagick for the
-contact sheets)::
+root with the docs extras available (RDKit and Open Babel for the 2D drawings; the contact
+sheets are drawn by ``lipidsheet.py`` and need nothing else)::
 
     uv run --extra ligand-paramgen python docs/source/lipid_gallery/build_gallery.py
 
@@ -14,9 +14,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as cf
 import math
-import os
 import shutil
-import subprocess
 import sys
 import tarfile
 import tempfile
@@ -31,20 +29,16 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO))
 
 from pestifer.charmmff.make_pdb_collection import acyl_chain_rows, chain_extensions  # noqa: E402
+import lipidsheet  # noqa: E402
 
 COLLECTION = REPO / 'pestifer' / 'resources' / 'charmmff' / 'feb26' / 'pdbrepository' / 'lipid.tgz'
 LO = '__Lo'
 
-# Contact-sheet geometry.  A conformer is rendered straight at tile size; lipidsnap.tcl views it
-# down the membrane normal, so on screen Y is the conformer's z and X is x cos15 - y sin15, and
-# VMD centers it on the mean of its heavy atoms, the ones drawn (within 0.1 A on POPC's ten
-# tiles; the all-atom mean is 1.2 A off, which drove tails into the tile's bottom edge).  Measured on POPC's ten fluid conformers at tile
-# height 332: a heavy-atom extent of d A draws as PX_PER_A_PER_SCALE * scale * d pixels, plus
-# STICK_PX for the stick radius (both fits within one pixel).
+# Contact-sheet geometry.  Each conformer is viewed down the membrane normal turned 15 degrees
+# about it (lipidsheet.project), centered on the mean of its drawn atoms.  One scale per entry,
+# fitted so the farthest drawn atom of ANY of its conformers reaches FILL of the half-tile.
 TILE_W, TILE_H, COLUMNS = 188, 332, 5
-PX_PER_A_PER_SCALE = 10.6 / 0.0954
-STICK_PX = 4.0
-FILL = 0.90          # the farthest atom of any conformer of the entry reaches 90% of the tile
+FILL = 0.90
 TILT = math.radians(15.0)
 
 GROUPS = [
@@ -104,15 +98,21 @@ class Ensemble:
             self.rows.append((c['pdb'][:-4], c['head-tail-length'], c['max-internal-length'], ext))
 
     def half_extents(self):
-        """Largest on-screen half-height and half-width of any conformer, from its heavy-atom mean."""
+        """Largest on-screen half-height and half-width (A) of any conformer, as drawn."""
+        bonds = self.bonds()
         hh = hw = 0.0
         for c in self.conformers:
             names, xyz = read_pdb(self.dir / c['pdb'])
-            heavy = xyz[[not n.startswith('H') for n in names]]
-            heavy = heavy - heavy.mean(axis=0)
-            hh = max(hh, np.abs(heavy[:, 2]).max())
-            hw = max(hw, np.abs(heavy[:, 0] * math.cos(TILT) - heavy[:, 1] * math.sin(TILT)).max())
+            keep = lipidsheet.drawn_atoms(names, bonds)
+            scr = lipidsheet.project(xyz[keep] - xyz[keep].mean(axis=0), TILT)
+            hh = max(hh, np.abs(scr[:, 1]).max())
+            hw = max(hw, np.abs(scr[:, 0]).max())
         return hh, hw
+
+    def bonds(self):
+        if not hasattr(self, '_bonds'):
+            self._bonds = lipidsheet.psf_bonds(self.psf)
+        return self._bonds
 
 
 class Entry:
@@ -133,50 +133,17 @@ class Entry:
         return [self.fluid] + ([self.lo] if self.lo else [])
 
     def scale(self):
+        """Pixels per A, shared by every conformer of the entry."""
         hh = max(e.half_extents()[0] for e in self.ensembles)
         hw = max(e.half_extents()[1] for e in self.ensembles)
-        s_h = (FILL * TILE_H / 2 - STICK_PX) / (PX_PER_A_PER_SCALE * hh)
-        s_w = (FILL * TILE_W / 2 - STICK_PX) / (PX_PER_A_PER_SCALE * hw)
-        return min(s_h, s_w)
+        pad_a, pad_px = lipidsheet.P_RADIUS, lipidsheet.OUTLINE_PX + 1.0
+        return min((FILL * TILE_H / 2 - pad_px) / (hh + pad_a), (FILL * TILE_W / 2 - pad_px) / (hw + pad_a))
 
 
-def render_sheet(ens: Ensemble, scale: float, out_png: Path, work: Path):
-    """One tile per conformer, in conformer order, tiled five across, saved as a palette PNG."""
-    tiles = []
-    for c in ens.conformers:
-        tile = work / f'{ens.name}-{c["pdb"][:-4]}.png'
-        with open(HERE / 'lipidsnap.tcl') as tcl:
-            subprocess.run(['vmd', '-dispdev', 'text', '-args', '-psf', str(ens.psf),
-                            '-coor', str(ens.dir / c['pdb']), '-o', str(tile),
-                            '-size', f'{TILE_W}x{TILE_H}', '-scale', f'{scale:.5f}'],
-                           stdin=tcl, capture_output=True, check=True)
-        if not tile.exists():
-            raise RuntimeError(f'VMD wrote no image for {ens.name} {c["pdb"]}')
-        tiles.append(str(tile))
-    cols = min(COLUMNS, len(tiles))
-    sheet = work / f'{ens.name}-sheet.png'
-    subprocess.run(['magick', 'montage', *tiles, '-tile', f'{cols}x{math.ceil(len(tiles) / cols)}',
-                    '-geometry', '+0+0', '-background', 'white', str(sheet)], check=True)
-    subprocess.run(['magick', str(sheet), '-depth', '8', '-colors', '64',
-                    '-define', 'png:compression-level=9', str(out_png)], check=True)
-    check_sheet(out_png, len(tiles))
-
-
-def check_sheet(png: Path, n: int):
-    """Every tile drawn and clear of its border: a blank tile is VMD's empty-scene failure (a
-    script fed with ``-e`` instead of on stdin), and a clipped one means the scale rule missed."""
-    from PIL import Image
-    a = np.asarray(Image.open(png).convert('L'))
-    cols = min(COLUMNS, n)
-    if a.shape != (math.ceil(n / cols) * TILE_H, cols * TILE_W):
-        raise RuntimeError(f'{png.name}: sheet is {a.shape[::-1]} for {n} conformers')
-    for k in range(n):
-        ink = a[(k // cols) * TILE_H:(k // cols + 1) * TILE_H, (k % cols) * TILE_W:(k % cols + 1) * TILE_W] < 245
-        if ink.sum() < 200:
-            raise RuntimeError(f'{png.name}: tile {k} is blank')
-        ys, xs = np.nonzero(ink)
-        if min(ys.min(), xs.min(), TILE_H - 1 - ys.max(), TILE_W - 1 - xs.max()) < 2:
-            raise RuntimeError(f'{png.name}: tile {k} reaches the edge of its tile')
+def render_sheet(ens: Ensemble, px_per_a: float, out_svg: Path):
+    """One tile per conformer, in conformer order, tiled five across."""
+    confs = [read_pdb(ens.dir / c['pdb']) for c in ens.conformers]
+    lipidsheet.write_sheet(confs, ens.bonds(), px_per_a, TILT, TILE_W, TILE_H, COLUMNS, out_svg)
 
 
 def table(rows, header):
@@ -219,8 +186,8 @@ def page(e: Entry, has_structure: bool) -> str:
                 f'``phase: Lo`` generates an ordered ensemble when a build first needs it. All '
                 f'conformers are rendered at one shared scale.', '']
     any_chains = False
-    for ens, title, img in ((e.fluid, f'Fluid (``{e.fluid.name}``)', f'{e.slug}-conformers.png'),
-                            (e.lo, f'Liquid-ordered (``{e.lo.name}``)' if e.lo else '', f'{e.slug}-lo-conformers.png')):
+    for ens, title, img in ((e.fluid, f'Fluid (``{e.fluid.name}``)', f'{e.slug}-conformers.svg'),
+                            (e.lo, f'Liquid-ordered (``{e.lo.name}``)' if e.lo else '', f'{e.slug}-lo-conformers.svg')):
         if ens is None:
             continue
         if e.lo:
@@ -292,22 +259,22 @@ def main():
         drawn = {}
         if not args.pages_only:
             import lipid2d
-            tiles = work / 'tiles'
-            tiles.mkdir()
 
             def one(e: Entry):
                 s = e.scale()
-                render_sheet(e.fluid, s, out / 'img' / f'{e.slug}-conformers.png', tiles)
-                if e.lo:
-                    render_sheet(e.lo, s, out / 'img' / f'{e.slug}-lo-conformers.png', tiles)
+                for ens, stem in ((e.fluid, f'{e.slug}-conformers'), (e.lo, f'{e.slug}-lo-conformers')):
+                    if ens is None:
+                        continue
+                    render_sheet(ens, s, out / 'img' / f'{stem}.svg')
+                    (out / 'img' / f'{stem}.png').unlink(missing_ok=True)   # the old VMD sheet
                 return e.resname, s
             with cf.ThreadPoolExecutor(args.jobs) as pool:
                 for name, s in pool.map(one, build):
-                    print(f'{name}: scale {s:.4f}', flush=True)
+                    print(f'{name}: {s:.2f} px/A', flush=True)
             for e in build:
                 svg = out / 'img' / f'{e.slug}-structure.svg'
                 try:
-                    lipid2d.draw(str(e.fluid.dir / e.fluid.conformers[0]['pdb']), str(svg))
+                    lipid2d.draw(str(e.fluid.dir / e.fluid.conformers[0]['pdb']), str(svg), charge=e.charge)
                     svg.with_suffix('.png').unlink(missing_ok=True)   # lipid2d's preview; pages use the SVG
                 except Exception as exc:
                     print(f'{e.resname}: no 2D drawing ({type(exc).__name__}: {exc})', flush=True)

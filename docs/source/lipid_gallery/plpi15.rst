@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/plpi15-conformers.png
+.. image:: img/plpi15-conformers.svg
    :width: 100%
    :alt: 10 PLPI15 conformer(s) at a shared scale
 
 =============  =============  ================  ================
 Conformer      Head-tail (Å)  Max internal (Å)  Min chain extent
 =============  =============  ================  ================
-``PLPI15-00``  14.96          30.10             0.76
-``PLPI15-01``  16.06          29.85             0.76
-``PLPI15-02``  16.07          29.94             0.76
-``PLPI15-03``  14.50          28.36             0.69
-``PLPI15-04``  11.81          29.62             0.56
-``PLPI15-05``  14.54          28.50             0.70
-``PLPI15-06``  14.72          28.89             0.70
-``PLPI15-07``  14.86          30.80             0.75
-``PLPI15-08``  16.81          32.46             0.85
-``PLPI15-09``  16.24          31.95             0.82
+``PLPI15-00``  16.39          29.90             0.79
+``PLPI15-01``  14.73          29.65             0.70
+``PLPI15-02``  16.06          30.23             0.80
+``PLPI15-03``  15.71          32.09             0.80
+``PLPI15-04``  11.13          30.92             0.56
+``PLPI15-05``  12.32          30.46             0.62
+``PLPI15-06``  15.73          29.61             0.74
+``PLPI15-07``  17.26          30.38             0.81
+``PLPI15-08``  15.24          31.64             0.77
+``PLPI15-09``  16.94          31.22             0.84
 =============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``PLPI15``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.208
+Chain order          0.224
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

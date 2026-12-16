@@ -25,23 +25,23 @@ Conformers
 
 The grid packer draws a conformer per lipid from this ensemble, so what the ensemble contains is what a built bilayer is made of. A leaflet declared ``phase: Lo`` generates an ordered ensemble when a build first needs it. All conformers are rendered at one shared scale.
 
-.. image:: img/plpi34-conformers.png
+.. image:: img/plpi34-conformers.svg
    :width: 100%
    :alt: 10 PLPI34 conformer(s) at a shared scale
 
 =============  =============  ================  ================
 Conformer      Head-tail (Å)  Max internal (Å)  Min chain extent
 =============  =============  ================  ================
-``PLPI34-00``  15.20          32.91             0.82
-``PLPI34-01``  13.26          32.47             0.75
-``PLPI34-02``  13.06          33.17             0.74
-``PLPI34-03``  13.15          33.48             0.75
-``PLPI34-04``  14.15          30.68             0.69
-``PLPI34-05``  11.54          32.37             0.66
-``PLPI34-06``  14.58          34.41             0.82
-``PLPI34-07``  13.61          31.81             0.76
-``PLPI34-08``  13.31          31.79             0.76
-``PLPI34-09``  15.53          33.46             0.85
+``PLPI34-00``  13.18          32.27             0.75
+``PLPI34-01``  11.20          31.51             0.54
+``PLPI34-02``  15.54          32.57             0.74
+``PLPI34-03``  15.52          33.90             0.87
+``PLPI34-04``  15.68          32.63             0.79
+``PLPI34-05``  12.01          30.79             0.58
+``PLPI34-06``  16.24          32.24             0.77
+``PLPI34-07``  12.87          31.50             0.73
+``PLPI34-08``  11.37          30.76             0.55
+``PLPI34-09``  12.02          29.57             0.66
 =============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
