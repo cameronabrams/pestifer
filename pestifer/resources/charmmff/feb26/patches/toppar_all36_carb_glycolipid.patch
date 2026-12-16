@@ -1,3 +1,12 @@
+RESI UNDPP: isoprene unit 8 cis.  Undecaprenyl is omega, di-trans, octa-cis (units 9 and 10
+trans, counted from the pyrophosphate); the shipped residue builds unit 8 trans as well.
+
+The shipped value is deliberate, not a typo: it implements the paper the file credits for
+DOL/UND, Kern et al., Biophys J 107:1885 (2014), doi:10.1016/j.bpj.2014.09.007, whose Fig. 1
+legend (p. 1886) gives undecaprenyl as "the first seven units have cis double bonds and next
+three have trans", and whose drawing says the same.  The same figure gets dolichol right.  So
+this patch corrects the published chemistry, not a transcription of it.
+
 --- toppar_all36_carb_glycolipid.str
 +++ toppar_all36_carb_glycolipid_undpp_fixed.str
 @@ -21317,7 +21317,7 @@

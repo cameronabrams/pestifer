@@ -9,6 +9,8 @@ The case that found it is ``RESI UNDPP`` (undecaprenyl pyrophosphate) in
 residue builds THREE trans units (8, 9 and 10, counted from the pyrophosphate): unit 8's proper IC
 ``C8A C8B C8C C8D`` reads 0.00 where every cis unit reads 180.00 (the torsion is to the methyl,
 CnD, so 180 puts the chain cis).  The same file's dolichyl residues get their di-trans end right.
+The 0.00 is not a typo: it implements Kern et al., Biophys J 107:1885 (2014), the paper the file
+credits for DOL/UND, whose Fig. 1 legend gives undecaprenyl seven cis units and three trans.
 ``patches/toppar_all36_carb_glycolipid.patch`` sets it to 180.00.  With the patch reaching psfgen
 only, the double-bond check (whose reference comes from ``read_resi``) would have held a correctly
 built cis unit 8 toward trans and stopped the build.

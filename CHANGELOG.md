@@ -16,7 +16,9 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   all six builds.
 - **UNDPP (undecaprenyl pyrophosphate) builds with the correct double-bond geometry.**
   Undecaprenyl has two trans double bonds and eight cis, but CHARMM36's `RESI UNDPP` (in
-  `toppar_all36_carb_glycolipid.str`) builds isoprene unit 8 trans, giving three trans. A patch
+  `toppar_all36_carb_glycolipid.str`) builds isoprene unit 8 trans, giving three trans. That is
+  not a typo in the file: it follows the paper the file cites for this residue (Kern et al.,
+  *Biophys J* 107:1885, 2014), which gives seven cis units and three trans. A patch
   in pestifer's CHARMM patch set changes that one internal coordinate. The fix also makes the
   double-bond check expect cis for unit 8. Without it, the check would pull a correctly built
   UNDPP toward the wrong geometry and stop the build. Reported by a collaborator.
