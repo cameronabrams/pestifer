@@ -36,6 +36,22 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   is unchanged except that its PSF now names the patch `ZNHD` where it said `ZNHE`. A PSF written
   by an earlier pestifer that records `ZNHE` or `ZNHD` used the reversed meaning; its bonds are
   correct as written, but pestifer now reads the patch name with CHARMM's meaning.
+- **Mixed-chain cardiolipins build with the right double bonds and no overlapping atoms.** In
+  CHARMM36's twelve mixed-chain cardiolipins (`toppar_all36_lipid_cardiolipin.str`), the odd chain
+  kept the internal coordinates of the all-linoleoyl residue, while its atom types say what the
+  chain is.
+  - **Linolenoyl residues** (`LNACL1`-`LNDCL2`): the third double bond (C15=C16) is built trans in
+    seven of the eight. Linolenic acid is all-cis. pestifer's double-bond check took its reference
+    from the same internal coordinates, so it kept those bonds trans.
+  - **Oleoyl residues** (`LOACL1/2`, `LOCCL1/2`): the oleoyl chain carried double-bond geometry on
+    saturated carbons. In `LOACL2` and `LOCCL2`, two hydrogens were built at the same point.
+    pestifer's earlier correction moved one of them onto the neighboring carbon instead.
+  - pestifer's correction now changes only the internal coordinates for these residues; no
+    parameters, charges or atom types change. Built from it, every double bond in all 22
+    cardiolipins is cis and no two atoms overlap. The prebuilt conformers of the twelve residues
+    are regenerated from it. In seven linolenoyl residues, every shipped conformer had the trans
+    bond. The oleoyl residues' shipped conformers were sound, because sampling had already
+    separated the overlapping hydrogens.
 - **Removing a file from pestifer's CHARMM resources now takes effect.** The cached copy of the
   force field was refreshed only when a file was added or changed, so a deleted correction went on
   being applied from the cache.

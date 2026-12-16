@@ -31,14 +31,16 @@ Corrections to upstream files (``patches/``)
 --------------------------------------------
 
 ``toppar_all36_lipid_cardiolipin.patch``
-   Corrects internal-coordinate (IC) table entries for cardiolipin acyl-chain
-   hydrogens. For the second hydrogen of several methylene pairs (``H12A``/``H12B``
-   and ``H13A``/``H13B`` on both the A- and C-chains), the released file repeats the
-   *previous* IC line's leading atom instead of naming the partner hydrogen — e.g.
-   ``IC CA13 CA11 *CA12 H12B`` where it should read ``IC H12A CA11 *CA12 H12B``. With
-   the wrong leading atom, ``guesscoord`` builds the two hydrogens of the pair at the
-   same position. The patch sets the correct leading atom so each hydrogen is placed
-   distinctly.
+   Corrects the twelve mixed-chain cardiolipins, whose odd chain kept the all-linoleoyl
+   residue's internal coordinates while its atom types are right for the chain it is.
+   In the linolenoyl residues (``LNACL1`` to ``LNDCL2``), C15=C16 is built trans in seven of
+   the eight; it now takes the residue's own cis C12=C13 values. In the oleoyl residues
+   (``LOACL1/2``, ``LOCCL1/2``), C12-C13 is saturated but carried double-bond geometry, and in
+   the -2 residues two hydrogens were built at one point; bonds, angles and hydrogen
+   placement there are now sp3. Only IC values change. Every other torsion is kept as
+   shipped, except one free torsion per residue, which is set to a staggered value that
+   keeps the built chain clear of the other three. The prebuilt conformers of these twelve
+   residues are generated from the corrected file.
 
 ``toppar_all36_carb_glycolipid.patch``
    Builds isoprene unit 8 of undecaprenyl pyrophosphate (``RESI UNDPP``) cis. Undecaprenyl
