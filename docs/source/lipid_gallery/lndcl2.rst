@@ -32,16 +32,16 @@ The grid packer draws a conformer per lipid from this ensemble, so what the ense
 =============  =============  ================  ================
 Conformer      Head-tail (Å)  Max internal (Å)  Min chain extent
 =============  =============  ================  ================
-``LNDCL2-00``  12.74          27.93             0.72
-``LNDCL2-01``  13.29          27.15             0.67
-``LNDCL2-02``  14.47          25.80             0.73
-``LNDCL2-03``  9.53           24.31             0.57
-``LNDCL2-04``  8.22           28.13             0.51
-``LNDCL2-05``  4.96           27.34             0.42
-``LNDCL2-06``  7.51           28.16             0.54
-``LNDCL2-07``  11.64          27.01             0.67
-``LNDCL2-08``  7.65           25.78             0.48
-``LNDCL2-09``  9.52           26.03             0.49
+``LNDCL2-00``  8.22           27.46             0.41
+``LNDCL2-01``  10.41          26.74             0.51
+``LNDCL2-02``  12.43          27.05             0.59
+``LNDCL2-03``  9.16           26.60             0.44
+``LNDCL2-04``  13.66          23.59             0.63
+``LNDCL2-05``  6.12           25.02             0.31
+``LNDCL2-06``  10.76          24.39             0.53
+``LNDCL2-07``  6.36           26.77             0.33
+``LNDCL2-08``  15.00          26.33             0.66
+``LNDCL2-09``  13.96          25.94             0.66
 =============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``LNDCL2``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.192
+Chain order          0.134
 MC seed              0
 Chains               4
 Cylinder APL         120.0 Å²
