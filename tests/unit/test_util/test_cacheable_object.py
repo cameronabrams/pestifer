@@ -137,3 +137,37 @@ class TestCacheKeyIsPerResourceRoot(unittest.TestCase):
             second = CacheableObjectSubclass(a, cache_dir=cdir, resource_label='feb26')
             self.assertFalse(first.from_cache)
             self.assertTrue(second.from_cache, 'caching must still work for a single root')
+
+
+class TestDeletingAResourceInvalidatesTheCache(unittest.TestCase):
+    """
+    Freshness was the newest FILE mtime under the root.  Deleting a file changes no surviving
+    file's mtime, only its directory's, so the cache built with the file present kept being
+    served: removing a CHARMM patch from ``charmmff/<release>/patches/`` left it applied.
+    """
+
+    def test_a_deleted_file_forces_a_rebuild(self):
+        import tempfile
+        import time
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = Path(tmp) / 'cache'
+            root = Path(tmp) / 'feb26'
+            (root / 'patches').mkdir(parents=True)
+            with open(root / 'mock_db.yaml', 'w') as f:
+                yaml.dump({'who': 'A'}, f)
+            doomed = root / 'patches' / 'some_file.patch'
+            doomed.write_text('x\n')
+            CacheableObjectSubclass(root, cache_dir=cdir)
+            # age everything, then make the cache unambiguously newer than every resource
+            old = time.time() - 1000
+            for p in [root, *root.rglob('*')]:
+                os.utime(p, (old, old))
+            for c in cdir.glob('*.joblib'):
+                os.utime(c, (old + 10, old + 10))
+            self.assertTrue(CacheableObjectSubclass(root, cache_dir=cdir).from_cache,
+                            'precondition: an untouched root is served from cache')
+            for c in cdir.glob('*.joblib'):
+                os.utime(c, (old + 10, old + 10))
+            doomed.unlink()
+            self.assertFalse(CacheableObjectSubclass(root, cache_dir=cdir).from_cache,
+                             'a deleted resource file was served from the stale cache')

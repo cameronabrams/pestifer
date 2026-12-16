@@ -24,9 +24,21 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   UNDPP toward the wrong geometry and stop the build. Reported by a collaborator.
 - **pestifer's corrections to CHARMM files now reach everything that reads those files.** They
   were applied only to the copy psfgen loads. pestifer's own reading of residues and patches
-  used the uncorrected file, including the reference the double-bond check uses. The Zn-histidine
-  patches `ZNHD`/`ZNHE` were affected too: pestifer built them correctly but described them
-  wrongly.
+  used the uncorrected file, including the reference the double-bond check uses.
+- **A histidine that binds zinc through ND1 is built as HSE.** pestifer bonded the zinc to a
+  protonated ND1, giving that nitrogen four bonds, with no error or warning. Carbonic anhydrase II
+  (3KS3, His119) is one such case. CHARMM names `ZNHD` and `ZNHE` after the histidine's
+  protonation state and bonds the zinc to its free nitrogen. pestifer had altered both patches to
+  mean "zinc on this nitrogen", but every histidine was still built HSD, which has its hydrogen on
+  ND1. pestifer now uses CHARMM's patches unaltered, and builds the histidine HSD for a zinc on NE2
+  or HSE for a zinc on ND1, overriding (with a warning) a protonation state given in the input. A
+  zinc on NE2 was already built correctly. Example 13 (insulin) has only that case, so its system
+  is unchanged except that its PSF now names the patch `ZNHD` where it said `ZNHE`. A PSF written
+  by an earlier pestifer that records `ZNHE` or `ZNHD` used the reversed meaning; its bonds are
+  correct as written, but pestifer now reads the patch name with CHARMM's meaning.
+- **Removing a file from pestifer's CHARMM resources now takes effect.** The cached copy of the
+  force field was refreshed only when a file was added or changed, so a deleted correction went on
+  being applied from the cache.
 
 ### Documentation
 

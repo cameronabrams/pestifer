@@ -21,10 +21,11 @@ Beyond the stock CHARMM toppar files, there are two kinds of local additions:
 
 .. note::
 
-   The ``.patch`` files under ``patches/`` are **provenance only** — nothing in
-   pestifer applies them at build or package-regeneration time. The corresponding
-   upstream ``.str`` file shipped in the release already contains the fix; the
-   ``.patch`` is kept so the exact change (and the reason for it) is recoverable.
+   The ``.patch`` files under ``patches/`` are unified diffs against the release's own
+   ``.str`` files, matched by file name. pestifer applies each one whenever it reads that
+   file, so the corrected text is what psfgen loads and also what pestifer's own readers
+   (residue lookup, provisioning, the double-bond check's reference) see. The release
+   tarball itself is left as CHARMM ships it.
 
 Corrections to upstream files (``patches/``)
 --------------------------------------------
@@ -39,14 +40,22 @@ Corrections to upstream files (``patches/``)
    same position. The patch sets the correct leading atom so each hydrogen is placed
    distinctly.
 
-``toppar_all36_prot_modify_res.patch``
-   Corrects the coordinating nitrogen in the two histidine–zinc covalent-link patches.
-   By name and intent, ``ZNHD`` bonds the zinc to a histidine's **delta-1 nitrogen**
-   (``ND1``) and ``ZNHE`` to its **epsilon-2 nitrogen** (``NE2``). The released file
-   has the two bonds swapped (``ZNHD → NE2``, ``ZNHE → ND1``); pestifer's copy restores
-   them so each patch links the zinc through the nitrogen it is named for. These
-   patches are used in the insulin-hexamer example build (:ref:`example insulin6`), whose zinc ions
-   are coordinated by histidines.
+``toppar_all36_carb_glycolipid.patch``
+   Builds isoprene unit 8 of undecaprenyl pyrophosphate (``RESI UNDPP``) cis. Undecaprenyl
+   has eight cis double bonds and two trans, but the released residue builds three trans: unit
+   8's IC ``C8A C8B C8C C8D`` reads ``0.00`` where it should read ``180.00`` (the torsion runs to
+   the methyl, so 180 puts the chain cis). The value follows the paper the file credits for the
+   residue, Kern et al., *Biophys J* 107:1885 (2014), whose Fig. 1 gives seven cis units and
+   three trans. Reported upstream as
+   `toppar_c36_releases#1 <https://github.com/Lemkul-Lab/toppar_c36_releases/issues/1>`_.
+
+The histidine–zinc patches ``ZNHD`` and ``ZNHE`` (``toppar_all36_prot_modify_res.str``) are
+used as CHARMM ships them. Each is named for the histidine's protonation state and bonds the zinc
+to the free nitrogen: ``ZNHD`` is for HSD (hydrogen on ``ND1``) and bonds ``NE2``; ``ZNHE`` is
+for HSE (hydrogen on ``NE2``) and bonds ``ND1``. pestifer picks the patch from which nitrogen the
+input structure's ``LINK`` record names, and builds that histidine as the matching protonation
+state. Earlier versions altered both patches to mean "zinc on this nitrogen" while still building
+every histidine HSD, which bonded a zinc on ``ND1`` to a protonated nitrogen.
 
 Added definitions (``custom/``)
 -------------------------------

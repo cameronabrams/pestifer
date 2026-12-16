@@ -85,10 +85,13 @@ def _latest_mtime(root: Path,
     if isinstance(root, CacheableObject):
         root = root.resource_root
     root = Path(root)
-    for p in root.rglob("*"):
+    # Directories count too.  Deleting or renaming a file changes no surviving file's mtime, only
+    # its directory's, so a files-only scan kept serving a cache built with the file present --
+    # e.g. a removed CHARMM patch went on being applied from the cache.
+    for p in [root, *root.rglob("*")]:
         if p.name.startswith(".") or p.name in ignore_names:
             continue
-        if p.is_file() and p.suffix not in ignore_suffixes:
+        if p.is_dir() or (p.is_file() and p.suffix not in ignore_suffixes):
             try:
                 mt = p.stat().st_mtime
                 if mt > latest:

@@ -168,9 +168,11 @@ class Link(BaseObj):
         'SA26AT':['O6','C2'],
         'SA28AA':['O8','C2'],
         'SA29AT':['O9','C2'],
-        # partner order is the PRES's: residue 1 is the histidine (BOND 1NE2 2ZN, 1ND1 2ZN, 1NE2 2FE)
-        'ZNHE':['NE2','ZN'],
-        'ZNHD':['ND1','ZN'],
+        # partner order is the PRES's: residue 1 is the histidine.  CHARMM names the zinc patches by
+        # the histidine's TAUTOMER and bonds the zinc to its free nitrogen: ZNHD is for HSD (H on
+        # ND1), BOND 1NE2 2ZN; ZNHE is for HSE (H on NE2), BOND 1ND1 2ZN.  PHEM is BOND 1NE2 2FE.
+        'ZNHD':['NE2','ZN'],
+        'ZNHE':['ND1','ZN'],
         'PHEM':['NE2','FE'],
     }
     """
@@ -291,6 +293,41 @@ class Link(BaseObj):
         """
         return f"{self.chainID1}_{self.resid1.resid}_{self.name1}-{self.chainID2}_{self.resid2.resid}_{self.name2}"
 
+    _HISTIDINES: ClassVar[tuple[str, ...]] = ('HIS', 'HSD', 'HSE', 'HSP')
+    # zinc-bound nitrogen -> (patch, the tautomer that leaves that nitrogen free)
+    _ZINC_HISTIDINE: ClassVar[dict[str, tuple[str, str]]] = {'NE2': ('ZNHD', 'HSD'),
+                                                             'ND1': ('ZNHE', 'HSE')}
+
+    def _set_zinc_histidine_patch(self, his, nitrogen):
+        """Choose ZNHD or ZNHE for a zinc bonded to histidine ``his`` at ``nitrogen``, and make
+        ``his`` the tautomer that patch is written for.
+
+        The patch alone cannot do this.  ZNHD and ZNHE only add the Zn-N bond; which nitrogen
+        carries the hydrogen is decided by the residue, and every HIS is built HSD by default.
+        So a zinc on ND1 needs the residue renamed HSE, or the build bonds the zinc to a
+        protonated ND1 -- four bonds on an aromatic nitrogen, with no error from psfgen.  The
+        rename is made on the residue's atoms, which are what the segment PDB is written from."""
+        if nitrogen not in self._ZINC_HISTIDINE:
+            logger.warning(f'zinc bonded to {his.resname} {his.chainID}:{his.resid.resid} at {nitrogen}, '
+                           f'which is neither ND1 nor NE2; no patch written')
+            self.patchname = 'UNFOUND'
+            return
+        self.patchname, tautomer = self._ZINC_HISTIDINE[nitrogen]
+        if his.resname == tautomer:
+            return
+        if his.resname != 'HIS':
+            logger.warning(f'{his.resname} {his.chainID}:{his.resid.resid} binds zinc at {nitrogen}, so it '
+                           f'must be {tautomer}; renamed from {his.resname}')
+        else:
+            logger.info(f'HIS {his.chainID}:{his.resid.resid} binds zinc at {nitrogen}; built as {tautomer}')
+        his.resname = tautomer
+        for a in his.atoms:
+            a.resname = tautomer
+        if his is self.residue1:
+            self.resname1 = tautomer
+        else:
+            self.resname2 = tautomer
+
     def set_patchname(self, force=False):
         """
         Set the charmmff patch name for this link.
@@ -364,17 +401,11 @@ class Link(BaseObj):
                 self.patchname = 'SA29AT'
         elif self.name1 == 'O6' and self.name2 == 'C2':
             self.patchname = 'SA26AT'
-        elif 'ZN' in self.resname1 and 'HIS' in self.resname2:
-                if self.name2 == 'NE2':
-                    self.patchname = 'ZNHE'
-                else:
-                    self.patchname = 'ZNHD'
+        elif 'ZN' in self.resname1 and self.resname2 in self._HISTIDINES:
+                self._set_zinc_histidine_patch(self.residue2, self.name2)
                 self.patchhead = 2
-        elif 'HIS' in self.resname1 and 'ZN' in self.resname2:
-                if self.name1 == 'NE2':
-                    self.patchname = 'ZNHE'
-                else:
-                    self.patchname = 'ZNHD'
+        elif self.resname1 in self._HISTIDINES and 'ZN' in self.resname2:
+                self._set_zinc_histidine_patch(self.residue1, self.name1)
         elif 'HIS' in self.resname1 and 'HEM' in self.resname2:
                 if self.name1 == 'NE2':
                     self.patchname = 'PHEM'

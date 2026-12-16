@@ -72,17 +72,16 @@ class TestEveryReaderSeesThePatch(unittest.TestCase):
         self.assertEqual(got, UNDECAPRENYL)
 
     def test_provisioning(self):
-        # find_resis_and_patches; checked on the older modify_res patch too, a PRES, which only
-        # provisioning parses
+        # find_resis_and_patches, on both patched files: UNDPP's unit 8, and cardiolipin LOACL2,
+        # whose second hydrogen on CA12 is defined from the first rather than duplicating its IC
         cc = _content()
-        cc.provision(resnames=['UNDPP', 'ZNHD', 'ZNHE'])
+        cc.provision(resnames=['UNDPP', 'LOACL2'])
         try:
             deg = [ic.dihedral.degrees for ic in cc.get_resi('UNDPP').ICs
                    if list(ic.atoms) == ['C8A', 'C8B', 'C8C', 'C8D']]
             self.assertEqual(deg, [180.0])
-            bonds = {p: {(b.name1, b.name2) for b in cc.patches[p].bonds} for p in ('ZNHD', 'ZNHE')}
-            self.assertIn(('1ND1', '2ZN'), bonds['ZNHD'])
-            self.assertIn(('1NE2', '2ZN'), bonds['ZNHE'])
+            h12b = [list(ic.atoms) for ic in cc.get_resi('LOACL2').ICs if list(ic.atoms)[-1] == 'H12B']
+            self.assertEqual(h12b, [['H12A', 'CA11', 'CA12', 'H12B']])
         finally:
             cc.deprovision()
 

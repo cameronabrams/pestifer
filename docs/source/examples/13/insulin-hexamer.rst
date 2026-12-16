@@ -25,7 +25,7 @@ DES-PHE B1 Bovine Insulin Hexamer
 
     Insulin hexamer (PDB ID 2ins) with zinc ions shown as yellow spheres and the six histidines that coordinate them shown in stick representation.
 
-Incidentally, the CHARMMFF patches for creating bonds between histidines and zinc ions are defined in the stream file ``toppar_all36_prot_modify_res.str``, but they are misnamed.  In the original file, they appear as:
+The histidine–zinc bonds come from two CHARMM patches in ``toppar_all36_prot_modify_res.str``:
 
 .. code-block:: text
 
@@ -37,7 +37,11 @@ Incidentally, the CHARMMFF patches for creating bonds between histidines and zin
                            ! Patch is 1-Hse and 2-Zn
     BOND 1ND1 2ZN
 
-Clearly, these definitions are backwards.  The patch ``ZNHE`` should link HSE to Zn, and the patch ``ZNHD`` should link HSD to Zn.  Pestifer automatically corrects this error on-the-fly when it processes the stream file, so no user intervention is needed.
+Each patch is named for the histidine's protonation state, and bonds the zinc to the nitrogen
+that state leaves free. In insulin each zinc binds HisB10 through ``NE2``, so pestifer builds
+those histidines as HSD and links them with ``ZNHD``. A zinc bound through ``ND1`` would get an
+HSE and ``ZNHE``; pestifer chooses both from the ``LINK`` records, so no user intervention is
+needed.
 
 .. raw:: html
 

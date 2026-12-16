@@ -566,7 +566,7 @@ class TestAssignResiduesReturnsEveryIgnoredGroup(unittest.TestCase):
 class TestPatchAtomnamesFromPsfRemarks(unittest.TestCase):
     """
     A PSF ``REMARKS patch`` line names its residues in the PRES's order, so the atom names the
-    table gives must follow it: ZNHD is ``BOND 1ND1 2ZN``, ZNHE ``1NE2 2ZN``, PHEM ``1NE2 2FE``.
+    table gives must follow it: ZNHD is ``BOND 1NE2 2ZN``, ZNHE ``1ND1 2ZN``, PHEM ``1NE2 2FE``.
     """
 
     def _link(self, line):
@@ -576,9 +576,9 @@ class TestPatchAtomnamesFromPsfRemarks(unittest.TestCase):
         return Link(remark.data)
 
     def test_zinc_histidine_patches(self):
-        L = self._link('REMARKS patch ZNHE A:94 Z:1')
+        L = self._link('REMARKS patch ZNHD A:94 Z:1')
         self.assertEqual((L.name1, L.name2), ('NE2', 'ZN'))
-        L = self._link('REMARKS patch ZNHD A:96 Z:1')
+        L = self._link('REMARKS patch ZNHE A:119 Z:1')
         self.assertEqual((L.name1, L.name2), ('ND1', 'ZN'))
 
     def test_heme_histidine_patch_is_a_link(self):
@@ -597,3 +597,67 @@ class TestSetPatchnameNeedsBothResidues(unittest.TestCase):
         L.residue1 = r1
         L.set_patchname()
         self.assertEqual(L.patchname, '')
+
+
+class TestZincHistidinePatchFollowsTheTautomer(unittest.TestCase):
+    """
+    CHARMM names ZNHD/ZNHE by the histidine's tautomer and bonds the zinc to its FREE nitrogen
+    (ZNHD: HSD, BOND 1NE2 2ZN; ZNHE: HSE, BOND 1ND1 2ZN).  Every HIS is built HSD by default, so
+    a zinc on ND1 also needs the residue built HSE.  pestifer used to patch CHARMM's PRES to mean
+    "zinc on this nitrogen" instead, and carbonic anhydrase II (3KS3) came out with His119's ND1
+    bonded to both HD1 and the zinc.
+    """
+
+    @staticmethod
+    def _residue(resname, chainID, resid, names, segtype):
+        from pestifer.molecule.atom import Atom
+        atoms = AtomList([Atom(serial=i + 1, name=n, altloc='', resname=resname, chainID=chainID,
+                               resid=ResID(resid), x=0.0, y=0.0, z=float(i), occ=1.0, beta=0.0,
+                               elem=n[0], charge='') for i, n in enumerate(names)])
+        return Residue(chainID=chainID, segname=chainID, resid=ResID(resid), resname=resname,
+                       atoms=atoms, segtype=segtype, resolved=True)
+
+    def _link(self, nitrogen, his_resname='HIS', zinc_first=False):
+        his = self._residue(his_resname, 'A', 119, ['N', 'CA', 'CG', 'ND1', 'CE1', 'NE2', 'CD2'], 'protein')
+        zn = self._residue('ZN', 'A', 262, ['ZN'], 'ion')
+        if zinc_first:
+            L = Link(chainID1='A', resid1=ResID(262), name1='ZN', resname1='ZN', segtype1='ion',
+                     chainID2='A', resid2=ResID(119), name2=nitrogen, resname2=his_resname, segtype2='protein')
+            L.residue1, L.residue2 = zn, his
+        else:
+            L = Link(chainID1='A', resid1=ResID(119), name1=nitrogen, resname1=his_resname, segtype1='protein',
+                     chainID2='A', resid2=ResID(262), name2='ZN', resname2='ZN', segtype2='ion')
+            L.residue1, L.residue2 = his, zn
+        L.set_patchname()
+        return L, his
+
+    def test_zinc_on_ne2_is_znhd_on_hsd(self):
+        for zinc_first in (False, True):
+            L, his = self._link('NE2', zinc_first=zinc_first)
+            self.assertEqual(L.patchname, 'ZNHD')
+            self.assertEqual(his.resname, 'HSD')
+            self.assertEqual({a.resname for a in his.atoms}, {'HSD'})
+
+    def test_zinc_on_nd1_is_znhe_on_hse(self):
+        for zinc_first in (False, True):
+            L, his = self._link('ND1', zinc_first=zinc_first)
+            self.assertEqual(L.patchname, 'ZNHE')
+            # the atoms are what the segment PDB is written from, so they must carry the name
+            self.assertEqual({a.resname for a in his.atoms}, {'HSE'})
+            self.assertEqual(his.resname, 'HSE')
+
+    def test_an_explicit_wrong_tautomer_is_overridden(self):
+        with self.assertLogs('pestifer.objs.link', level='WARNING'):
+            L, his = self._link('ND1', his_resname='HSD')
+        self.assertEqual((L.patchname, his.resname), ('ZNHE', 'HSE'))
+
+    def test_the_patch_table_agrees_with_charmm(self):
+        # read the PRES out of the release as pestifer serves it: the table and the bond must
+        # name the same nitrogen, or a PSF-remark round trip names the wrong atom
+        from pestifer.core.resourcemanager import ResourceManager
+        text = ResourceManager().charmmff_content.release_file_text('toppar_all36_prot_modify_res.str')
+        for pres, tautomer_n in (('ZNHD', 'NE2'), ('ZNHE', 'ND1')):
+            block = text[text.index(f'PRES {pres}'):].split('\n\n')[0]
+            self.assertIn(f'BOND 1{tautomer_n} 2ZN', block)
+            self.assertEqual(Link._patch_atomnames[pres], [tautomer_n, 'ZN'])
+            self.assertEqual(Link._ZINC_HISTIDINE[tautomer_n][0], pres)
