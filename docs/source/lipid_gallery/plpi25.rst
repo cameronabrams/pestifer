@@ -32,16 +32,16 @@ The grid packer draws a conformer per lipid from this ensemble, so what the ense
 =============  =============  ================  ================
 Conformer      Head-tail (Å)  Max internal (Å)  Min chain extent
 =============  =============  ================  ================
-``PLPI25-00``  15.89          31.53             0.73
-``PLPI25-01``  15.27          34.76             0.77
-``PLPI25-02``  17.77          33.09             0.82
-``PLPI25-03``  13.08          31.25             0.66
-``PLPI25-04``  13.89          30.95             0.70
-``PLPI25-05``  15.36          31.24             0.75
-``PLPI25-06``  14.56          30.95             0.67
-``PLPI25-07``  13.46          30.27             0.62
-``PLPI25-08``  14.69          31.48             0.68
-``PLPI25-09``  13.93          29.45             0.65
+``PLPI25-00``  11.40          32.64             0.55
+``PLPI25-01``  15.30          33.19             0.80
+``PLPI25-02``  14.54          33.69             0.80
+``PLPI25-03``  15.89          34.15             0.81
+``PLPI25-04``  15.55          32.10             0.74
+``PLPI25-05``  10.97          34.44             0.61
+``PLPI25-06``  14.61          31.62             0.70
+``PLPI25-07``  10.78          31.66             0.60
+``PLPI25-08``  12.24          31.12             0.68
+``PLPI25-09``  8.10           31.89             0.46
 =============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``PLPI25``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.177
+Chain order          0.202
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

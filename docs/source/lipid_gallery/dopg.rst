@@ -32,16 +32,16 @@ The grid packer draws a conformer per lipid from this ensemble, so what the ense
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DOPG-00``  7.16           22.89             0.54
-``DOPG-01``  11.53          24.60             0.74
-``DOPG-02``  10.42          26.74             0.69
-``DOPG-03``  9.98           24.33             0.67
-``DOPG-04``  9.44           26.29             0.65
-``DOPG-05``  11.23          25.69             0.73
-``DOPG-06``  11.01          25.79             0.72
-``DOPG-07``  11.62          24.68             0.75
-``DOPG-08``  11.02          23.12             0.68
-``DOPG-09``  10.76          23.83             0.69
+``DOPG-00``  10.78          25.08             0.73
+``DOPG-01``  9.40           24.47             0.67
+``DOPG-02``  7.40           24.77             0.57
+``DOPG-03``  10.03          21.26             0.51
+``DOPG-04``  7.75           24.62             0.59
+``DOPG-05``  7.13           25.27             0.56
+``DOPG-06``  8.66           24.05             0.63
+``DOPG-07``  8.71           26.98             0.63
+``DOPG-08``  10.00          23.95             0.69
+``DOPG-09``  10.77          25.14             0.73
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``DOPG``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.191
+Chain order          0.174
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

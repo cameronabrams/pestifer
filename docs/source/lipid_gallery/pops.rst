@@ -32,16 +32,16 @@ The grid packer draws a conformer per lipid from this ensemble, so what the ense
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``POPS-00``  14.29          27.92             0.85
-``POPS-01``  12.93          28.50             0.78
-``POPS-02``  14.28          25.95             0.75
-``POPS-03``  10.88          25.01             0.68
-``POPS-04``  13.85          25.95             0.79
-``POPS-05``  13.29          25.84             0.78
-``POPS-06``  13.98          28.00             0.84
-``POPS-07``  14.10          26.98             0.82
-``POPS-08``  11.79          25.98             0.72
-``POPS-09``  14.26          25.20             0.72
+``POPS-00``  12.81          24.76             0.66
+``POPS-01``  15.16          23.81             0.74
+``POPS-02``  14.91          26.37             0.77
+``POPS-03``  12.40          25.27             0.64
+``POPS-04``  15.75          25.49             0.81
+``POPS-05``  14.70          24.55             0.76
+``POPS-06``  11.91          22.86             0.61
+``POPS-07``  14.47          24.00             0.71
+``POPS-08``  13.92          24.36             0.69
+``POPS-09``  15.33          25.57             0.79
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``POPS``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.218
+Chain order          0.202
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

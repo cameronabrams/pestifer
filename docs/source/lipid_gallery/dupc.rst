@@ -32,16 +32,16 @@ The grid packer draws a conformer per lipid from this ensemble, so what the ense
 ===========  =============  ================  ================
 Conformer    Head-tail (Å)  Max internal (Å)  Min chain extent
 ===========  =============  ================  ================
-``DUPC-00``  3.83           32.41             0.28
-``DUPC-01``  6.34           30.36             0.40
-``DUPC-02``  3.37           25.01             0.26
-``DUPC-03``  11.11          32.56             0.62
-``DUPC-04``  4.90           27.52             0.33
-``DUPC-05``  11.28          30.99             0.63
-``DUPC-06``  7.91           26.94             0.37
-``DUPC-07``  12.95          31.66             0.70
-``DUPC-08``  13.98          30.75             0.75
-``DUPC-09``  14.78          30.70             0.79
+``DUPC-00``  7.90           29.50             0.47
+``DUPC-01``  12.57          29.26             0.58
+``DUPC-02``  13.33          28.82             0.62
+``DUPC-03``  11.27          29.71             0.62
+``DUPC-04``  9.86           30.38             0.56
+``DUPC-05``  11.66          28.48             0.64
+``DUPC-06``  8.92           32.07             0.52
+``DUPC-07``  9.56           28.18             0.44
+``DUPC-08``  11.80          28.73             0.65
+``DUPC-09``  11.54          28.23             0.53
 ===========  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``DUPC``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.123
+Chain order          0.072
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²

@@ -32,16 +32,16 @@ The grid packer draws a conformer per lipid from this ensemble, so what the ense
 =============  =============  ================  ================
 Conformer      Head-tail (Å)  Max internal (Å)  Min chain extent
 =============  =============  ================  ================
-``PLPI2B-00``  12.14          31.01             0.69
-``PLPI2B-01``  12.92          29.86             0.71
-``PLPI2B-02``  15.47          30.40             0.78
-``PLPI2B-03``  15.44          30.18             0.75
-``PLPI2B-04``  12.69          28.62             0.67
-``PLPI2B-05``  12.80          30.11             0.72
-``PLPI2B-06``  13.67          31.06             0.77
-``PLPI2B-07``  12.90          30.65             0.73
-``PLPI2B-08``  11.77          30.72             0.67
-``PLPI2B-09``  13.92          31.18             0.76
+``PLPI2B-00``  16.78          32.53             0.85
+``PLPI2B-01``  9.10           29.23             0.44
+``PLPI2B-02``  13.70          28.80             0.65
+``PLPI2B-03``  13.94          29.22             0.71
+``PLPI2B-04``  13.20          29.94             0.73
+``PLPI2B-05``  14.99          30.85             0.78
+``PLPI2B-06``  14.10          30.45             0.79
+``PLPI2B-07``  14.66          30.20             0.74
+``PLPI2B-08``  12.37          28.30             0.65
+``PLPI2B-09``  13.03          29.28             0.70
 =============  =============  ================  ================
 
 *Min chain extent* is how far the least-extended acyl chain descends below its own attachment carbon, as a fraction of that chain's all-trans contour; an all-trans chain scores 1.0, and a conformer under 0.25 is rejected at generation as folded.
@@ -57,7 +57,7 @@ Setting              ``PLPI2B``
 Sampler              ``mc``
 Phase                none (fluid)
 Trans bias           0.0
-Chain order          0.174
+Chain order          0.181
 MC seed              0
 Chains               2
 Cylinder APL         60.0 Å²
