@@ -25,7 +25,7 @@ that are not bonded to each other closer than 1.3 A. The shipped LOACL2/LOCCL2 h
 
 PMCL1: all three glycerol centers (C12, C2, C32) build as their mirror image; PMCL2, and every
 other cardiolipin, is right.  The improper ICs centered on each are negated by
-scripts/fix_lipid_stereochemistry.py, applied after the script above.  Its cyclopropane (CA9,
+scripts/fix_charmm_stereochemistry.py, applied after the script above.  Its cyclopropane (CA9,
 CA10) already matches PMCL2's and is unchanged.
 
 --- toppar_all36_lipid_cardiolipin.str

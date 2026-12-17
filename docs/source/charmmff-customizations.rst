@@ -61,9 +61,10 @@ Corrections to upstream files (``patches/``)
    way.
 
 ``toppar_all36_lipid_sphingo.patch``
-   ``CER3E`` builds C2S R because its ``H2S`` IC puts the hydrogen on the wrong face at a
-   76-degree angle. The hydrogen is now placed as in ``CER2``, and the center is 2S like every
-   other ceramide's.
+   ``CER3E``'s ``H2S`` IC, at a 76-degree angle, builds the hydrogen through the plane of C2S's
+   other three substituents. Its heavy atoms are placed as in every other ceramide (2S), but
+   counting the hydrogen the center reads R, and a minimizer can resolve it either way. The
+   hydrogen is now placed as in ``CER2``.
 
 ``toppar_all36_lipid_prot.patch``
    The prenyl chains of ``CYSF`` (S-farnesyl cysteine) and ``CYSG`` (S-geranylgeranyl cysteine)
@@ -73,8 +74,52 @@ Corrections to upstream files (``patches/``)
 
 These corrections were found by building every lipid residue in the release from its own ICs
 and checking each double bond and stereocenter of the build against the residue's name and its
-correct siblings. ``scripts/fix_lipid_stereochemistry.py`` generates their hunks. The prebuilt
+correct siblings. ``scripts/fix_charmm_stereochemistry.py`` generates their hunks. The prebuilt
 conformers of every corrected lipid are regenerated from the corrected files.
+
+Outside the lipids, the same kind of audit, against the PDB Chemical Component Dictionary's
+stereochemistry as well as residue names and siblings, found residues in five more files that
+build the wrong isomer. Each patch changes only IC dihedrals.
+
+``toppar_all36_na_nad_ppi.patch``
+   ``CDP``, ``TDP`` and ``UDP`` build the ribose's C3' inverted (xylo), and ``ADP`` and ``GDP``
+   C2' and C3' too (arabino/xylo), while ``AMP``, ``ATP`` and the other mono- and
+   triphosphates in the file are right. Each diphosphate's ribose ICs now take its
+   triphosphate's values. ``NAD``, ``NAI``, ``NAP`` and ``NDP`` have C3B and C4B of the
+   adenosine ribose and C2D and C3D of the nicotinamide riboside inverted; each center is
+   inverted by exchanging two substituents in coordinates built from the residue's ICs, and
+   in ``NAP`` the C4B-C5B torsion is turned to clear the contact that leaves.
+
+``toppar_all36_prot_modify_res.patch``
+   ``DMK`` (3,3-dimethylaspartate) builds D at CA; ``B2H`` (a Thr-Trp-Gly chromophore) builds
+   its threonine-derived CB1 inverted relative to ``THR``; ``LYX`` builds C21 opposite to the
+   dictionary.
+
+``toppar_all36_carb_imlab.patch``
+   Thirteen sugars build as a different sugar or anomer than their name and comment say:
+   ``BGULA`` (built alpha), ``ALALNA``/``BLALNA`` (D at C5), ``AGLAA``/``ALGLAA`` (galacto),
+   ``ARIBP``/``BRIBP`` (arabino), ``ALYXP``/``BLYXP``, ``BARBP``/``BDARBP``, and
+   ``ALIDNA``/``BLIDNA`` (named L-idosamine, built D; mirrored whole).
+
+``toppar_all36_na_rna_modified.patch`` and ``toppar_all36_na_rna_modified_for_new_psf_gen_code_2022.patch``
+   ``HIA`` and ``SIA`` are commented cis-hydroxyisopentenyl (io6A, ms2io6A) but build trans;
+   ``YYG`` (wybutosine) builds its side-chain C15 opposite to the dictionary. The nucleoside
+   forms ``BHIA`` and ``BSIA`` in these files come after their ``RETURN`` and are never read
+   by psfgen, but pestifer's own residue reader reads them, so they are corrected too: the
+   double-bond check takes its reference from them. The same holds for ``BYYG``, the wybutosine
+   nucleoside, which has ``YYG``'s C15 inversion.
+
+``top_all36_cgenff.patch``
+   ``BHIA`` and ``BSIA``, the copies psfgen actually builds, likewise set cis, and ``BYYG``'s
+   C15 inverted to L.
+
+In a build, psfgen takes heavy atoms from the input structure and places only what is
+missing from these ICs, so the defects reach a system where those ICs are used: hydrogens
+(psfgen warns and guesses some, e.g. ``UDP``'s H3'), atoms a mutation or a missing-atom
+rebuild introduces, and the double-bond check's reference. pestifer loads
+``top_all36_cgenff.rtf`` before the streams, and psfgen keeps the first definition of a
+residue, so ``ADP``, ``NAD`` and the other residues CGenFF also defines come from CGenFF in a
+pestifer build.
 
 ``toppar_all36_carb_glycolipid.patch``
    Builds isoprene unit 8 of undecaprenyl pyrophosphate (``RESI UNDPP``) cis. Undecaprenyl

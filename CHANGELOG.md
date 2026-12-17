@@ -62,13 +62,32 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   - `POPS` and `DLPS` build D-serine. `POPG`, `DOPG` and `DLPG` build the headgroup glycerol in
     the unnatural configuration (R). The other PS and PG residues are right.
   - `PMCL1`'s three glycerol centers and `PYPI`'s inositol are built as mirror images. `CER3E`'s
-    C2S is built R because one hydrogen is misplaced.
+    H2S is built through the plane of C2S's other substituents, so the center is ambiguous (2S by
+    its heavy atoms, R counting the hydrogen) until a minimizer resolves it.
   - `CYSF` and `CYSG`: every prenyl double bond is built Z (the file's comments say cis), so a
     protein prenylated by pestifer got the wrong isomer. Biological prenylation is all-E.
   - Only internal coordinates change. Every center and double bond of the corrected residues now
     matches its correct siblings. The 39 affected conformer sets, fluid and `__Lo`, are
     regenerated. Found by building every lipid residue in the release from its internal
     coordinates.
+- **Residues outside the lipids that CHARMM36 builds as the wrong isomer are corrected too.**
+  Auditing the nucleotide, modified-residue, carbohydrate and modified-RNA streams against the
+  PDB Chemical Component Dictionary, residue names and correct siblings found:
+  - `toppar_all36_na_nad_ppi.str`: the ribose of `CDP`, `TDP` and `UDP` built with C3'
+    inverted, and of `ADP` and `GDP` with C2' and C3' inverted; `NAD`, `NAI`, `NAP` and `NDP`
+    with four ribose centers inverted.
+  - `toppar_all36_prot_modify_res.str`: `DMK` built D, `B2H`'s CB1 and `LYX`'s C21 inverted.
+  - `toppar_all36_carb_imlab.str`: thirteen sugars built as another sugar or anomer, among
+    them `BGULA` (built alpha) and `ALIDNA`/`BLIDNA` (L-idosamine built D).
+  - The modified-RNA streams and `top_all36_cgenff.rtf`: the cis-hydroxyisopentenyl
+    adenosines `HIA`, `SIA`, `BHIA` and `BSIA` built trans, so pestifer's double-bond check
+    would have held them trans; and wybutosine's side-chain C15, built D in both `YYG` and
+    CGenFF's `BYYG`.
+
+  Only internal-coordinate dihedrals change. psfgen takes heavy atoms from the input, so in a
+  build these ICs matter where psfgen places atoms itself: hydrogens (it warned and guessed some
+  of them), and atoms a mutation or missing-atom rebuild adds. No prebuilt conformers are
+  affected.
 - **pestifer's corrections can now apply to CHARMM files with Windows line endings.** A
   correction file is read with its line endings normalized. A CHARMM file with Windows (CRLF)
   line endings, such as `toppar_all36_lipid_inositol.str`, could therefore never match it.
@@ -80,6 +99,7 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 - **Example 25's page explains how to time the build**, including how to total the six per-build
   times in a 3.34.0 log.
+
 
 ## [3.34.0] - 2026-12-12
 
