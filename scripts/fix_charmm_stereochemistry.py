@@ -10,8 +10,8 @@ where base.str is the release file with any earlier fix applied (for the cardiol
 output of fix_mixed_chain_cardiolipins.py; for every other file, the release file itself) and
 orig.str is the release file.  toppar_all36_lipid_inositol.str has CRLF line endings, which this
 script writes as LF; diff it with --strip-trailing-cr (pestifer's patch reader ignores line
-endings).  Only IC values change, and the "(cis)" labels of CYSF/CYSG's atom comments: no atom,
-type, charge, bond or parameter.
+endings).  Only IC values change, the "(cis)" labels of CYSF/CYSG's atom comments, and one RESI
+name (see rename): no atom, type, charge, bond or parameter.
 
 Found by building every lipid residue from its own ICs with psfgen and reading each C=C and each
 stereocenter off the build (see the CHANGELOG entry), then the same for the protein, carbohydrate and
@@ -38,6 +38,11 @@ comment, and its correct siblings.  The fixes, by kind:
   rotate    A torsion turned, to clear a contact another fix leaves.
   prenyl-E  A prenyl C=C built Z: CHARMM measures it to the methyl, so 180 puts the chain cis.  Set
             to 0 (chain trans, E), as biological farnesyl and geranylgeranyl are.
+  rename    A RESI renamed, the one change here that is not an IC value.  CGenFF's NAD is the
+            nucleotide stream's pre-2015 definition (old atom names AC1', NC1' ..., CGenFF types),
+            which the stream itself renamed NAD1 when it gave NAD PDB atom names.  Loaded first, it
+            hides the stream's NAD, so a deposited NAD matches 1 of its 44 heavy atoms and psfgen
+            leaves 67 of 70 atoms at the origin.  Renamed NADC, so NAD is the stream's.
 
 A RESI that appears in two files psfgen reads is built from whichever file is loaded FIRST
 (psfgen: "duplicate residue key ... will be ignored"), and pestifer loads its default topologies,
@@ -117,7 +122,9 @@ RNA_MODIFIED = (
 FIXES['toppar_all36_na_rna_modified.str'] = RNA_MODIFIED
 FIXES['toppar_all36_na_rna_modified_for_new_psf_gen_code_2022.str'] = RNA_MODIFIED
 FIXES['top_all36_cgenff.rtf'] = ([(r, 'set', CIS_HYDROXYISOPENTENYL, {2: 0.0}) for r in ('BHIA', 'BSIA')]
-                                 + [('BYYG', 'invert', 'C15')])
+                                 + [('BYYG', 'invert', 'C15')]
+                                 # the stream's pre-2015 NAD under its old name: hides the stream's NAD
+                                 + [('NAD', 'rename', 'NADC')])
 
 NUM = re.compile(r'\S+')
 
@@ -364,6 +371,16 @@ def fix_rotate(L, name, bond, offset):
 OPS = {'cis': fix_cis, 'invert': fix_invert, 'mirror': fix_mirror, 'set': fix_set,
        'prenyl-E': fix_prenyl_e, 'copy': fix_copy, 'swap': fix_swap,
        'rotate': fix_rotate}
+
+
+def fix_rename(L, name, new):
+    hits = [n for n, ln in enumerate(L) if ln.split()[:2] == ['RESI', name]]
+    assert len(hits) == 1, (name, hits)
+    assert not any(ln.split()[:2] == ['RESI', new] for ln in L), new
+    L[hits[0]] = L[hits[0]].replace(f'RESI {name} ', f'RESI {new}' + ' ' * (len(name) - len(new) + 1), 1)
+
+
+OPS['rename'] = fix_rename
 
 
 def fix_text(filename, text):

@@ -352,3 +352,52 @@ class TestPsfgenBuildsTheCorrectedResidues(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestCGenFFNADIsRenamed(unittest.TestCase):
+    """CGenFF's NAD is the nucleotide stream's pre-2015 definition under its old name; pestifer
+    renames it NADC so that NAD is the stream's PDB-named residue."""
+
+    def test_cgenff_defines_nadc_not_nad(self):
+        cc = _content()
+        resis = [ln.split()[1] for ln in cc.release_file_text(CGENFF).splitlines() if ln.split()[:1] == ['RESI']]
+        self.assertNotIn('NAD', resis)
+        self.assertIn('NADC', resis)
+        self.assertEqual(cc.resi_to_topfile_map.get('NAD'), NAD_PPI)
+
+
+@pytest.mark.needs_tools
+class TestADepositedNADBuilds(unittest.TestCase):
+    """The dictionary's NAD, named as a deposit names it, built by psfgen with the topologies in
+    pestifer's own order: the default set, then the residue's stream.  Before the rename CGenFF's NAD
+    came first and won, 43 of the 44 heavy atoms matched nothing, and 67 of 70 atoms were left at the
+    origin."""
+
+    def test_every_atom_is_placed(self):
+        from pestifer.charmmff import fileset
+        vmd = shutil.which('vmd')
+        if vmd is None:
+            self.skipTest('vmd not on PATH')
+        cc = _content()
+        tops = fileset.topologies(fileset.resolve({})) + [NAD_PPI]
+        self.assertLess(tops.index(CGENFF), tops.index(NAD_PPI))     # the order that hid the stream
+        pdb = os.path.join(os.path.dirname(__file__), '..', '..', 'inputs', 'ccd_nad_heavy_atoms.pdb')
+        here, d = os.getcwd(), tempfile.mkdtemp()
+        try:
+            os.chdir(d)
+            for t in tops:
+                cc.copy_charmmfile_local(t)
+            shutil.copy(pdb, 'nad.pdb')
+            script = ('package require psfgen\npsfcontext mixedcase\n'
+                      + ''.join(f'topology {t}\n' for t in tops)
+                      + 'segment A { pdb nad.pdb }\ncoordpdb nad.pdb A\nguesscoord\nwritepdb out.pdb\nexit\n')
+            log = subprocess.run([vmd, '-dispdev', 'text'], input=script, text=True,
+                                 capture_output=True, timeout=600).stdout
+            atoms = [ln for ln in open('out.pdb') if ln.startswith(('ATOM', 'HETATM'))]
+        finally:
+            os.chdir(here)
+            shutil.rmtree(d, ignore_errors=True)
+        self.assertNotIn('failed to set coordinate', log)
+        self.assertEqual(len(atoms), 70)
+        at_origin = [ln[12:16].strip() for ln in atoms if ln[30:54] == '   0.000   0.000   0.000']
+        self.assertEqual(at_origin, [])

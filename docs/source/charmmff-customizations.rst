@@ -111,7 +111,9 @@ build the wrong isomer. Each patch changes only IC dihedrals.
 
 ``top_all36_cgenff.patch``
    ``BHIA`` and ``BSIA``, the copies psfgen actually builds, likewise set cis, and ``BYYG``'s
-   C15 inverted to L.
+   C15 inverted to L. ``NAD`` is renamed ``NADC``: it is the nucleotide stream's pre-2015
+   ``NAD``, with the old atom names and CGenFF types, which that stream itself renamed ``NAD1``.
+   Read first, it hid the stream's PDB-named ``NAD``, so a deposited NAD could not be built.
 
 In a build, psfgen takes heavy atoms from the input structure and places only what is
 missing from these ICs, so the defects reach a system where those ICs are used: hydrogens

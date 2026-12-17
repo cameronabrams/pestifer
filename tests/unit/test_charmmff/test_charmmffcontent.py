@@ -30,7 +30,7 @@ class TestCharmmffContent(unittest.TestCase):
         self.assertEqual(len(self.C.residues), 0)
         self.assertEqual(len(self.C.patches), 0)
         self.C.provision()
-        self.assertEqual(len(self.C.residues), 3875)
+        self.assertEqual(len(self.C.residues), 3876)       # 3875 until CGenFF's NAD was renamed NADC (no longer one name in two files)
         self.assertEqual(len(self.C.patches), 792)
         # the base repo ships 'lipid' and 'solvent'; a user may also have on-demand-cache
         # collections registered from ~/.pestifer/pdbrepository/<release>/ (e.g. a solvent box
@@ -71,7 +71,7 @@ class TestCharmmffContent(unittest.TestCase):
         self.assertNotIn('LYS', self.C.residues)
         self.C.provision()
         self.assertIsNotNone(self.C.get_resi('LYS'))
-        self.assertEqual(len(self.C.residues), 3875)
+        self.assertEqual(len(self.C.residues), 3876)
 
     def test_provision_with_new_names_adds_to_a_narrowed_provision(self):
         self.C.deprovision()
@@ -199,7 +199,7 @@ class TestCharmmffContent(unittest.TestCase):
 
     def test_charmmffcontent_get_resi(self):
         self.C.provision()
-        self.assertEqual(len(self.C.residues),3875)
+        self.assertEqual(len(self.C.residues),3876)
         self.assertEqual(len(self.C.patches),792)
         self.assertTrue('ALA' in self.C.residues)
         self.assertTrue('TIP3' in self.C.residues)

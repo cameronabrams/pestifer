@@ -94,6 +94,15 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 - **Removing a file from pestifer's CHARMM resources now takes effect.** The cached copy of the
   force field was refreshed only when a file was added or changed, so a deleted correction went on
   being applied from the cache.
+- **A deposited NAD now builds.** `top_all36_cgenff.rtf` carries the nucleotide stream's pre-2015
+  `NAD` under its old name, with old atom names (`AC1'`, `NC1'`, ...) and CGenFF types; the stream
+  renamed that definition `NAD1` when it gave `NAD` PDB atom names. pestifer loads CGenFF first and
+  psfgen keeps the first definition, so a PDB-named NAD matched 1 of its 44 heavy atoms and psfgen
+  left 67 of 70 atoms at the origin, stopping the build. pestifer's CGenFF correction renames it
+  `NADC`, so `NAD` is the stream's PDB-named (and now stereo-corrected) residue.
+- **The "atoms left at the origin" error no longer blames a metal ion by default.** It suggested
+  aliasing calcium for every residue; it now says the input's atom names did not match the residue
+  psfgen used, and offers the ion alias only for a one- or two-letter residue name.
 
 ### Documentation
 

@@ -1000,10 +1000,12 @@ class PsfgenTask(LoopClosureMixin, CoordModsMixin, VMDTask):
         """Hard-error if the psfgen output PDB contains atoms left at the origin (0,0,0).
 
         psfgen writes any atom whose coordinates it could neither read from the input nor guess at
-        exactly ``0.000 0.000 0.000``.  This most often happens when a PDB residue *name* collides
-        with a different, multi-atom CHARMM/CGenFF residue of the same name -- classically a
-        monatomic metal ion (e.g. calcium named ``CA``, which matches a CGenFF organic residue),
-        so psfgen builds the organic residue's extra atoms and has no coordinates for them.  Left
+        exactly ``0.000 0.000 0.000``.  This happens when a PDB residue *name* reaches a CHARMM
+        residue whose atom names the input does not use -- classically a monatomic metal ion (e.g.
+        calcium named ``CA``, which matches a CGenFF organic residue), but also any residue defined
+        twice, since psfgen keeps the first definition (CGenFF's pre-2015 NAD hid the nucleotide
+        stream's PDB-named NAD until pestifer renamed it).  The ion alias is suggested only for a
+        one- or two-letter name, where it is the likely cause.  Left
         unchecked these origin atoms make the following minimization blow up, and pestifer would
         otherwise treat the psfgen output as a successful build.
         """
@@ -1022,17 +1024,22 @@ class PsfgenTask(LoopClosureMixin, CoordModsMixin, VMDTask):
         n_atoms = sum(residues.values())
         reslist = ', '.join(f'{rn} {ch}{rid} ({n} atom{"s" if n != 1 else ""})'
                             for (rn, ch, rid), n in sorted(residues.items()))
-        raise PestiferBuildError(
-            f'psfgen left {n_atoms} atom(s) at the origin (0,0,0) in {pdb}: their coordinates could '
-            f'not be read from the input or guessed. Affected residue(s): {reslist}.\n'
-            f'This usually means a PDB residue name collides with a different, multi-atom '
-            f'CHARMM/CGenFF residue of the same name -- most often a monatomic metal ion (e.g. '
-            f'calcium named CA, which matches a CGenFF organic residue). Alias it to the CHARMM ion '
-            f'residue in your config; for calcium that is:\n'
-            f'    psfgen:\n'
-            f'      aliases:\n'
-            f'        residue: ["CA CAL"]\n'
-            f'        atom: ["CAL CA CAL"]')
+        message = (f'psfgen left {n_atoms} atom(s) at the origin (0,0,0) in {pdb}: their coordinates '
+                   f'could not be read from the input or guessed. Affected residue(s): {reslist}.\n'
+                   f'The input\'s atom names did not match the CHARMM residue psfgen used for that name '
+                   f'(psfgen\'s log says "failed to set coordinate" for each), and its internal '
+                   f'coordinates could not place the rest. Check which topology file defines the '
+                   f'residue: psfgen keeps the first definition of a name it reads.')
+        # a one- or two-letter name is most likely a metal ion caught by a same-named organic residue
+        if any(len(rn) <= 2 and rn.isalpha() for rn, _, _ in residues):
+            message += ('\nA monatomic ion named like an element (e.g. calcium named CA, which matches a '
+                        'CGenFF organic residue) is the usual case. Alias it to the CHARMM ion residue; '
+                        'for calcium that is:\n'
+                        '    psfgen:\n'
+                        '      aliases:\n'
+                        '        residue: ["CA CAL"]\n'
+                        '        atom: ["CAL CA CAL"]')
+        raise PestiferBuildError(message)
 
     def strip_remarks(self):
         """

@@ -150,6 +150,22 @@ class TestAssertCoordinatesSet(unittest.TestCase):
         self.assertIn('CA A401', msg)        # names the offending residue
         self.assertIn('CA CAL', msg)         # shows the alias fix
 
+    def test_origin_atoms_of_a_multi_letter_residue_do_not_blame_an_ion(self):
+        # a deposited NAD once reached CGenFF's old-nomenclature NAD: 67 atoms at the origin, and the
+        # message told the user to alias calcium
+        from pestifer.core.errors import PestiferBuildError
+        pdb = self._write_pdb([
+            ('NAD', 'B', 401, "AC1'", (0.0, 0.0, 0.0)),
+            ('NAD', 'B', 401, "NC1'", (0.0, 0.0, 0.0)),
+        ])
+        with self.assertRaises(PestiferBuildError) as ctx:
+            self._task_for_pdb(pdb)._assert_coordinates_set()
+        msg = str(ctx.exception)
+        self.assertIn('NAD B401', msg)
+        self.assertIn('first definition', msg)
+        self.assertNotIn('CA CAL', msg)
+        self.assertNotIn('calcium', msg)
+
 
 class TestCheckIonAliases(unittest.TestCase):
     """PsfgenTask._check_ion_aliases hard-errors early (before psfgen) when a monatomic ion's PDB
