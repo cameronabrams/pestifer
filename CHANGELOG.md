@@ -10,6 +10,11 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   against the image VMD renders, but the image written is then trimmed and re-centered, which
   moved the residues and not their labels, by tens of pixels (about 7% of frame height in the
   manuscript's figures). The re-centering shift is now measured and applied to every label.
+- **`pestifer-snapshot` draws every lipid pestifer ships.** It knew 21 lipid names; any other lipid
+  fell to the catch-all, and with 50 or more copies was taken for bulk solvent and not drawn. A
+  default snapshot of example 17 hid all 83 SOPE and 50 SOPS (48% of its lower leaflet) behind a
+  note that read like hiding water. The renderer now reads pestifer's own lipid list from
+  `macros.tcl` (about 530 names), warns when it cannot, and names what it hides, with counts.
 
 ## [3.34.1] - 2026-12-17
 

@@ -42,6 +42,9 @@
 #   -glycans 0|1     draw glycans (default: 1, without hydrogens).  0 drops them, for a figure
 #                    whose subject is something else and where partially resolved carbohydrate is
 #                    scattered clutter carrying no argument.
+#   -macros PATH     pestifer's macros.tcl, read for its list of lipid residue names (the
+#                    pestifer-snapshot wrapper passes it).  Without it a short built-in list is
+#                    used, and a lipid not on it can be hidden as bulk solvent.
 #   -plain 0|1       draw the protein cartoon in neutral gray (default: 0) instead of coloring
 #                    it by secondary structure or chain.  For a figure whose subject is the
 #                    highlights: against the Structure palette a highlight competes with the
@@ -69,7 +72,11 @@
 # CHARMM carbohydrate resnames psfgen writes (not the PDB names pestifer aliases away)
 set PS_GLYCAN_RESNAMES {AGLC BGLC AGAL BGAL AMAN BMAN AFUC BFUC AXYL BXYL ANE5AC
                         BGLCNA AGLCNA BGALNA AGALNA ARHM IDOA BGLCA}
-# `lipid` is a VMD macro but misses the CHARMM36 names pestifer builds with
+# `lipid` is a VMD macro but misses the CHARMM36 names pestifer builds with.  This short list is
+# only the FALLBACK: the real list is pestifer's own lipid macro (every lipid and sterol it ships,
+# ~530 names), read from macros.tcl by ps_load_lipid_names.  Without it, any lipid missing here
+# falls to the catch-all, and a leaflet's worth of copies then reads as bulk solvent and is hidden
+# -- example 17 lost its 83 SOPE and 50 SOPS that way (2026-12-17).
 set PS_LIPID_EXTRA {CHL1 CHOL POPC POPE POPS POPI POPA PLPC DMPC DPPC DOPC DLPC DSPC
                     PSM SSM DPSM OSM SAPI TOCL1 TOCL2 LSM}
 # Counterions added by solvation: they belong with the solvent and are hidden with it.
@@ -185,6 +192,7 @@ proc ps_parse_args {argv} {
         psf "" coor "" frame -1 o "snapshot.png" size "1600x1200" view auto
         style auto solvent 0 bg white renderer TachyonInternal zoom 1.0 rot "" fill 0.92
         highlight "" ss 0 face "" ghost 0 side "" domains "" plain 0 labels 0 glycans 1
+        macros ""
     }
     for {set i 0} {$i < [llength $argv]} {incr i} {
         set a [lindex $argv $i]
@@ -255,6 +263,22 @@ proc ps_solvent_style {mode} {
 proc ps_solvent_mode {v} {
     if {$v eq "" || $v eq "0" || $v eq "off" || $v eq "no" || $v eq "false"} { return "off" }
     return $v
+}
+
+# Replace the fallback PS_LIPID_EXTRA with the lipid residue names in pestifer's macros.tcl.  The
+# file's lines call a proc from pestifer's Tcl package, which bare VMD does not have, so the names
+# are parsed out of it rather than sourced.  Returns the number of names read; 0 on any failure.
+proc ps_load_lipid_names {path} {
+    if {$path eq "" || ![file readable $path]} { return 0 }
+    if {[catch {open $path r} fh]} { return 0 }
+    set text [read $fh]
+    close $fh
+    if {![regexp -line {^\s*update_atomselect_macro\s+lipid\s+"resname\s+([^"]+)"} $text -> names]} {
+        return 0
+    }
+    set names [lsort -unique [concat $names $::PS_LIPID_EXTRA]]
+    set ::PS_LIPID_EXTRA $names
+    return [llength $names]
 }
 
 # Resnames in *seltext* present in enough residue copies to count as bulk solvent.
@@ -389,7 +413,14 @@ proc ps_represent {molid style show_solvent highlight show_ss ghost domains {pla
             set r [ps_addrep $molid "($bulk_sel) and noh" [ps_solvent_style $show_solvent] Name]
             if {$r >= 0} { lappend ::PS_SOLVENT_REPS $r }
         } else {
-            ps_note "hiding bulk solvent ($bulk); pass -solvent points to show it"
+            set counted {}
+            foreach rn $bulk {
+                set bs [atomselect $molid "resname $rn"]
+                lappend counted "$rn x[llength [lsort -unique [$bs get residue]]]"
+                $bs delete
+            }
+            ps_note "NOT DRAWING [join $counted {, }]: taken for bulk solvent by copy count;\
+                     pass -solvent points to show it"
         }
     }
     if {[ps_addrep $molid "not ($covered)" "Licorice 0.300000 20.000000 20.000000" Name] >= 0} {
@@ -689,6 +720,13 @@ proc ps_main {argv} {
         ps_die "-size must look like 1600x1200 (got '$opt(size)')"
     }
 
+    set nlip [ps_load_lipid_names $opt(macros)]
+    if {$nlip > 0} {
+        ps_note "lipid names: $nlip from $opt(macros)"
+    } else {
+        ps_note "WARNING: pestifer's lipid list not found (-macros '$opt(macros)'); using a\
+                 [llength $PS_LIPID_EXTRA]-name fallback, so other lipids may be hidden as bulk solvent"
+    }
     ps_load molid $opt(psf) $opt(coor) $opt(frame)
 
     set n_lipid  [ps_nsel $molid "lipid or resname $PS_LIPID_EXTRA"]

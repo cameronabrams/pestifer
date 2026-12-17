@@ -35,7 +35,14 @@ fi
 
 # VMD returns 0 even when the script calls exit 1, so the Tcl side announces success on its
 # last line and we check for it here.
-out="$("$vmd" -dispdev text -args "$@" < "$script" 2>&1)"
+# The lipid names come from pestifer's own macros.tcl, so the renderer knows every lipid pestifer
+# ships rather than a short list of its own.  The repo copy first (this script lives in the repo),
+# then whatever pestifer is importable.  Passed BEFORE the user's arguments so -macros overrides.
+macros="$here/../pestifer/resources/tcl/macros.tcl"
+if [ ! -f "$macros" ]; then
+    macros="$(python3 -c 'import os, pestifer; print(os.path.join(os.path.dirname(pestifer.__file__), "resources", "tcl", "macros.tcl"))' 2>/dev/null || true)"
+fi
+out="$("$vmd" -dispdev text -args -macros "$macros" "$@" < "$script" 2>&1)"
 status=0
 grep -q '^pestifer_snapshot: wrote ' <<<"$out" || status=1
 
