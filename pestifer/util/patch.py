@@ -62,10 +62,21 @@ def apply_unified_diff(content: str, patch_text: str, *, reverse: bool=False) ->
     - Set `reverse=True` to apply the patch in reverse (like `patch -R`).
     - Raises PatchApplyError if context does not match.
     """
-    # Normalize to line-wise operations while preserving exact line endings
+    # Line-wise operations, preserving the source's own line endings.  Lines are matched without
+    # their endings: a patch file is read with universal newlines, so a CRLF release file (CHARMM's
+    # toppar_all36_lipid_inositol.str is one) could otherwise never match its own diff.  An added
+    # line takes the ending of the source line last matched (the first line's, before any).
     src_lines = content.splitlines(keepends=True)
     out_lines: List[str] = []
     src_idx = 0  # 0-based index in src_lines
+
+    def _body(s: str) -> str:
+        return s.rstrip('\r\n')
+
+    def _eol(s: str) -> str:
+        return s[len(_body(s)):]
+
+    eol = _eol(src_lines[0]) if src_lines else '\n'
 
     hunks = _parse_unified_hunks(patch_text)
 
@@ -104,28 +115,30 @@ def apply_unified_diff(content: str, patch_text: str, *, reverse: bool=False) ->
 
             if tag == ' ':
                 # Context: must match input exactly
-                if src_idx >= len(src_lines) or src_lines[src_idx] != text:
+                if src_idx >= len(src_lines) or _body(src_lines[src_idx]) != _body(text):
                     got = src_lines[src_idx] if src_idx < len(src_lines) else '<EOF>'
                     raise PatchApplyError(
                         "Context mismatch applying hunk.\n"
                         f"Expected: {text!r}\nGot     : {got!r}"
                     )
                 out_lines.append(src_lines[src_idx])
+                eol = _eol(src_lines[src_idx]) or eol
                 src_idx += 1
 
             elif tag == '-':
                 # Deletion: input must match; do not copy to output
-                if src_idx >= len(src_lines) or src_lines[src_idx] != text:
+                if src_idx >= len(src_lines) or _body(src_lines[src_idx]) != _body(text):
                     got = src_lines[src_idx] if src_idx < len(src_lines) else '<EOF>'
                     raise PatchApplyError(
                         "Deletion mismatch applying hunk.\n"
                         f"Expected to remove: {text!r}\nBut found          : {got!r}"
                     )
+                eol = _eol(src_lines[src_idx]) or eol
                 src_idx += 1
 
             elif tag == '+':
                 # Addition: copy to output, do not consume input
-                out_lines.append(text)
+                out_lines.append(_body(text) + eol if _eol(text) else text)
 
             elif tag == '@':
                 raise PatchApplyError(f"Unexpected hunk line: {line!r}")

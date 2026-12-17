@@ -52,6 +52,26 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
     are regenerated from it. In seven linolenoyl residues, every shipped conformer had the trans
     bond. The oleoyl residues' shipped conformers were sound, because sampling had already
     separated the overlapping hydrogens.
+- **About 35 more CHARMM36 lipids, and the farnesyl and geranylgeranyl cysteines, build the
+  right stereoisomer.** These residues' internal coordinates build the wrong isomer. Every
+  prebuilt conformer of the affected lipids had the defect, so membranes built from them did too.
+  Minimization and MD cannot repair this. pestifer's double-bond check takes its reference from
+  the same internal coordinates, so it held these builds to the wrong isomer.
+  - `PLPI`, `PNPI` and their 24 phosphorylated forms, and `DUPC`: the linoleoyl C12=C13 is built
+    trans, and in `PNPI` the linolenoyl C15=C16 too. Both fatty acids are all-cis.
+  - `POPS` and `DLPS` build D-serine. `POPG`, `DOPG` and `DLPG` build the headgroup glycerol in
+    the unnatural configuration (R). The other PS and PG residues are right.
+  - `PMCL1`'s three glycerol centers and `PYPI`'s inositol are built as mirror images. `CER3E`'s
+    C2S is built R because one hydrogen is misplaced.
+  - `CYSF` and `CYSG`: every prenyl double bond is built Z (the file's comments say cis), so a
+    protein prenylated by pestifer got the wrong isomer. Biological prenylation is all-E.
+  - Only internal coordinates change. Every center and double bond of the corrected residues now
+    matches its correct siblings. The 39 affected conformer sets, fluid and `__Lo`, are
+    regenerated. Found by building every lipid residue in the release from its internal
+    coordinates.
+- **pestifer's corrections can now apply to CHARMM files with Windows line endings.** A
+  correction file is read with its line endings normalized. A CHARMM file with Windows (CRLF)
+  line endings, such as `toppar_all36_lipid_inositol.str`, could therefore never match it.
 - **Removing a file from pestifer's CHARMM resources now takes effect.** The cached copy of the
   force field was refreshed only when a file was added or changed, so a deleted correction went on
   being applied from the cache.

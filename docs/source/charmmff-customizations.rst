@@ -40,7 +40,41 @@ Corrections to upstream files (``patches/``)
    placement there are now sp3. Only IC values change. Every other torsion is kept as
    shipped, except one free torsion per residue, which is set to a staggered value that
    keeps the built chain clear of the other three. The prebuilt conformers of these twelve
-   residues are generated from the corrected file.
+   residues are generated from the corrected file. The patch also corrects ``PMCL1``, whose three
+   glycerol stereocenters (C12, C2, C32) are built as their mirror image; ``PMCL2`` is right.
+
+``top_all36_lipid.patch``
+   ``POPS`` and ``DLPS`` build D-serine, and ``POPG``, ``DOPG`` and ``DLPG`` build the
+   headgroup glycerol R. The other PS and PG residues are L-serine and S-glycerol, as in the
+   natural lipids. In each, both improper ICs at C12 have the opposite sign from those of the
+   correct residues; the patch negates them.
+
+``toppar_all36_lipid_inositol.patch``
+   ``PLPI`` and its twelve phosphorylated forms build the linoleoyl C12=C13 trans, and ``PNPI``
+   and its twelve build the linolenoyl C12=C13 and C15=C16 trans. Those bonds are typed as
+   double bonds but carry a saturated chain's ICs. They now take each chain's own cis C9=C10
+   values. ``PYPI``'s inositol is L-myo, the mirror image of every other PI's; the patch
+   negates every torsion among the inositol atoms, giving D-myo-inositol in the same chair.
+
+``toppar_all36_lipid_miscellaneous.patch``
+   ``DUPC`` builds C12=C13 trans in both linoleoyl chains, as ``PLPI`` does; corrected the same
+   way.
+
+``toppar_all36_lipid_sphingo.patch``
+   ``CER3E`` builds C2S R because its ``H2S`` IC puts the hydrogen on the wrong face at a
+   76-degree angle. The hydrogen is now placed as in ``CER2``, and the center is 2S like every
+   other ceramide's.
+
+``toppar_all36_lipid_prot.patch``
+   The prenyl chains of ``CYSF`` (S-farnesyl cysteine) and ``CYSG`` (S-geranylgeranyl cysteine)
+   build every double bond Z, and the atom comments label them cis. Biological prenylation is
+   all-E. The ICs measure each bond to its methyl, where 180 degrees puts the chain cis; the patch
+   sets them to 0.
+
+These corrections were found by building every lipid residue in the release from its own ICs
+and checking each double bond and stereocenter of the build against the residue's name and its
+correct siblings. ``scripts/fix_lipid_stereochemistry.py`` generates their hunks. The prebuilt
+conformers of every corrected lipid are regenerated from the corrected files.
 
 ``toppar_all36_carb_glycolipid.patch``
    Builds isoprene unit 8 of undecaprenyl pyrophosphate (``RESI UNDPP``) cis. Undecaprenyl

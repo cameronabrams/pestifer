@@ -37,6 +37,20 @@ class TestApplyUnifiedDiff(unittest.TestCase):
         self.assertEqual(apply_unified_diff(OLD, d), NEW)
         self.assertEqual(apply_unified_diff(NEW, d, reverse=True), OLD)
 
+    def test_a_crlf_file_takes_a_patch_read_with_universal_newlines(self):
+        """CHARMM's toppar_all36_lipid_inositol.str has CRLF line endings, and pestifer reads a
+        patch file in text mode, which turns every CRLF into LF.  Matching lines with their
+        endings, no patch to that file could ever apply.  Lines now match without them, and an
+        added line takes the file's own ending, so the patched file stays CRLF throughout."""
+        crlf_old, crlf_new = OLD.replace('\n', '\r\n'), NEW.replace('\n', '\r\n')
+        self.assertEqual(apply_unified_diff(crlf_old, _diff(OLD, NEW)), crlf_new)
+        self.assertEqual(apply_unified_diff(crlf_new, _diff(OLD, NEW), reverse=True), crlf_old)
+
+    def test_a_mismatch_is_still_a_mismatch(self):
+        from pestifer.util.patch import PatchApplyError
+        with self.assertRaises(PatchApplyError):
+            apply_unified_diff(OLD.replace('line 30\n', 'line 30 \n'), _diff(OLD, NEW))
+
 
 if __name__ == '__main__':
     unittest.main()

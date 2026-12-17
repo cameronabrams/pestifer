@@ -158,7 +158,9 @@ Limitations
 
 The acyl chain is built from the topology's internal coordinates and comes out in a proper
 extended conformation -- a palmitoyl measures 19.1 Å from C1 to C16, against ~19 Å fully
-extended, with no clash against the protein.
+extended, with no clash against the protein.  The farnesyl and geranylgeranyl chains are built
+all-E, the isomers biological prenylation transfers.  CHARMM36's ``CYSF`` and ``CYSG`` build every
+one of those double bonds Z; pestifer corrects them (see :doc:`charmmff-customizations`).
 
 **Three of the six need one more stream.**  The N-acyl amides ``GLYM``, ``LYSM`` and ``CYSL``
 take the parameters at their acyl carbonyl (``C-CTL2``, ``C-CTL2-CTL2`` and four related terms)
