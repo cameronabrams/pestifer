@@ -4,6 +4,8 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+## [3.34.1] - 2026-12-17
+
 ### Fixed
 
 - **`run-record.json` no longer counts the packaged production run as run.** `terminate` writes
