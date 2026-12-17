@@ -4,6 +4,13 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+### Fixed
+
+- **`pestifer-snapshot -labels` puts labels on their residues.** Label positions were computed
+  against the image VMD renders, but the image written is then trimmed and re-centered, which
+  moved the residues and not their labels, by tens of pixels (about 7% of frame height in the
+  manuscript's figures). The re-centering shift is now measured and applied to every label.
+
 ## [3.34.1] - 2026-12-17
 
 ### Fixed

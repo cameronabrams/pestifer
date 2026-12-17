@@ -117,6 +117,11 @@ proc ps_nsel {molid text} {
 # in projected units, so one unit is H/((display height)/2) pixels.  Calibrated against rendered
 # reference spheres: agreement is ~1-2 px in x and a consistent ~1% of frame height in y, which
 # is far inside the offset a label is drawn at anyway.
+#
+# That agreement is with the image VMD renders, NOT the one written: ps_render then trims and
+# re-centers the ink, which moves everything by tens of pixels.  The positions computed here
+# must be shifted by what ps_render reports before anyone uses them -- unshifted, they missed
+# by ~7% of frame height in the manuscript's figures (2026-12-17).
 proc ps_project {molid p w h} {
     set M [transmult [lindex [molinfo $molid get global_matrix] 0] \
                      [lindex [molinfo $molid get scale_matrix] 0] \
@@ -127,10 +132,12 @@ proc ps_project {molid p w h} {
     return [list [expr {$w / 2.0 + $vx * $u}] [expr {$h / 2.0 - $vy * $u}]]
 }
 
-# One line per highlighted residue, for the overlay step.  Position is the centroid of the atoms
-# actually drawn for that residue, so a label tracks its sidechain rather than its backbone.
-proc ps_emit_labels {molid highlight w h} {
+# One record per highlighted residue, {resid resname x y colorid}, for the overlay step.  Position
+# is the centroid of the atoms actually drawn for that residue, so a label tracks its sidechain
+# rather than its backbone.  Positions are in the RAW render's pixels; see ps_project.
+proc ps_label_positions {molid highlight w h} {
     global PS_HIGHLIGHT_COLORS
+    set labels {}
     set hi 0
     foreach sel [split $highlight ";"] {
         set sel [string trim $sel]
@@ -149,10 +156,28 @@ proc ps_emit_labels {molid highlight w h} {
             set c [measure center $rs]
             $rs delete
             lassign [ps_project $molid $c $w $h] px py
-            ps_note [format "label %s %s %.1f %.1f %s" $r $n $px $py $color]
+            lappend labels [list $r $n $px $py $color]
         }
         incr hi
     }
+    return $labels
+}
+
+# Print the label records, moved by the shift ps_render applied when it re-centered the image.
+proc ps_emit_labels {labels shift} {
+    lassign $shift dx dy
+    foreach rec $labels {
+        lassign $rec r n px py color
+        ps_note [format "label %s %s %.1f %.1f %s" $r $n [expr {$px + $dx}] [expr {$py + $dy}] $color]
+    }
+}
+
+# Top-left corner of the ink's bounding box, as "X Y"; empty if it cannot be measured.
+proc ps_ink_origin {magick img} {
+    if {[catch {exec $magick $img -fuzz 2% -trim -format "%X %Y" info:} xy]} { return "" }
+    lassign $xy x y
+    if {![string is integer -strict $x] || ![string is integer -strict $y]} { return "" }
+    return [list $x $y]
 }
 
 proc ps_parse_args {argv} {
@@ -599,6 +624,8 @@ proc ps_view {molid visible view rot zoom bg w h renderer fill face side} {
     display update
 }
 
+# Render to $out.  Returns {path dx dy}: (dx, dy) is how far re-centering moved the ink, in pixels,
+# which anything positioned against the raw render (labels) must add.  {0 0} when nothing moved.
 proc ps_render {renderer out w h bg} {
     set outext [string tolower [file extension $out]]
     # the internal Tachyon renderers write TGA; convert afterwards for any other format
@@ -615,8 +642,9 @@ proc ps_render {renderer out w h bg} {
     set magick [ps_magick]
     if {$magick eq ""} {
         if {$convert} { ps_note "WARNING: no ImageMagick on PATH; leaving $target as-is" }
-        return $target
+        return [list $target 0 0]
     }
+    set before [ps_ink_origin $magick $target]
     # Centre the drawn geometry on the canvas.  The view is centred on the visible atoms'
     # centroid, which is not the centre of the *ink* (a lopsided system, or a cartoon that
     # swells asymmetrically, sits off-centre).  Trimming and re-extending to the same canvas
@@ -627,11 +655,25 @@ proc ps_render {renderer out w h bg} {
         if {$convert} {
             if {[catch {exec $magick $target $out} e2]} { ps_die "image conversion failed: $e2" }
         } else {
-            return $target
+            return [list $target 0 0]
+        }
+        set before ""
+    }
+    # Measure the move rather than predicting it from -extent's rounding: the same trim on both
+    # images, and the difference of their ink origins is exactly what happened to every pixel.
+    set dx 0
+    set dy 0
+    if {$before ne ""} {
+        set after [ps_ink_origin $magick $out]
+        if {$after ne ""} {
+            set dx [expr {[lindex $after 0] - [lindex $before 0]}]
+            set dy [expr {[lindex $after 1] - [lindex $before 1]}]
+        } else {
+            ps_note "WARNING: could not measure the re-centering shift; labels may be misplaced"
         }
     }
     if {$target ne $out} { file delete $target }
-    return $out
+    return [list $out $dx $dy]
 }
 
 proc ps_main {argv} {
@@ -668,8 +710,11 @@ proc ps_main {argv} {
     set opt(solvent) [ps_solvent_mode $opt(solvent)]
     set visible [ps_represent $molid $opt(style) $opt(solvent) $opt(highlight) $opt(ss) $opt(ghost) $opt(domains) $opt(plain) $opt(glycans)]
     ps_view $molid $visible $opt(view) $opt(rot) $opt(zoom) $opt(bg) $w $h $opt(renderer) $opt(fill) $opt(face) $opt(side)
-    if {$opt(labels)} { ps_emit_labels $molid $opt(highlight) $w $h }
-    set written [ps_render $opt(renderer) $opt(o) $w $h $opt(bg)]
+    # positions come from the view, so take them before rendering; print them after, once the
+    # re-centering shift is known
+    if {$opt(labels)} { set labels [ps_label_positions $molid $opt(highlight) $w $h] }
+    lassign [ps_render $opt(renderer) $opt(o) $w $h $opt(bg)] written dx dy
+    if {$opt(labels)} { ps_emit_labels $labels [list $dx $dy] }
     ps_note "wrote $written"
 }
 
