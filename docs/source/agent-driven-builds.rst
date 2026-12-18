@@ -44,7 +44,7 @@ attempt to succeed.
 Prefer the examples over invention
 ----------------------------------
 
-Pestifer ships 27 worked configurations, and they are the best available specification of what a
+Pestifer ships 32 worked configurations, and they are the best available specification of what a
 good config looks like for a given kind of system:
 
 .. code-block:: console

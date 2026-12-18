@@ -257,7 +257,7 @@ that you uncomment by hand.  Both flags are documented in full on the
 Where to go next
 ----------------
 
-- :ref:`examples` -- 27 worked builds, from a single small protein up through glycosylated
+- :ref:`examples` -- 32 worked builds, from a single small protein up through glycosylated
   membrane-embedded trimers.
 - :ref:`usage` -- the rest of the subcommands.
 - :ref:`config_ref` -- every configuration directive.

@@ -5,7 +5,7 @@ mdplot
 
 An ``mdplot`` task turns the NAMD logs and ``.xst`` files produced by the ``md`` tasks earlier in
 the build into figures.  It is the most commonly used task in pestifer's examples after the ones
-that actually build the system — twenty-six of the twenty-seven distributed examples end with one
+that actually build the system — thirty of the thirty-two distributed examples run one
 — because it is how a build shows its work: whether the box density settled, whether the cell
 stopped shrinking, how long the run took.
 
