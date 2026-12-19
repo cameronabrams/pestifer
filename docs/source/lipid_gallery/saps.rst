@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/saps-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SAPS
 
 Conformers

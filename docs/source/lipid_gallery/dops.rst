@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dops-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DOPS
 
 Conformers

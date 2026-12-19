@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/pnpi34-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PNPI34
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/cer240-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of CER240
 
 Conformers

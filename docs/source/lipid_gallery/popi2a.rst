@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/popi2a-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of POPI2A
 
 Conformers

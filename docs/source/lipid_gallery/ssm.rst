@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/ssm-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SSM
 
 Conformers

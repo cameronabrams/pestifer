@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/plpe-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PLPE
 
 Conformers

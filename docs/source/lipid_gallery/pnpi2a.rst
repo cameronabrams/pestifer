@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/pnpi2a-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PNPI2A
 
 Conformers

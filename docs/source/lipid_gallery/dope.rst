@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dope-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DOPE
 
 Conformers

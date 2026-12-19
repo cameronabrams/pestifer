@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/erg-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of ERG
 
 Conformers

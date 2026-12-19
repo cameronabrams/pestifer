@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/slpc-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SLPC
 
 Conformers

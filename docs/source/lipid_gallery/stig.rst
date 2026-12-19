@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/stig-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of STIG
 
 Conformers

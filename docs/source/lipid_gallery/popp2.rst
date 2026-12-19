@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/popp2-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of POPP2
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/cer220-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of CER220
 
 Conformers

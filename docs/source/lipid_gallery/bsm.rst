@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/bsm-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of BSM
 
 Conformers

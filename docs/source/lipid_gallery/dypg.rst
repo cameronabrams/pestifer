@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dypg-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DYPG
 
 Conformers

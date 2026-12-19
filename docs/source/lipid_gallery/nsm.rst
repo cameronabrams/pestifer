@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/nsm-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of NSM
 
 Conformers

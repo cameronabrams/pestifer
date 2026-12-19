@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dnpg-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DNPG
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/slpa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SLPA
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/sapa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SAPA
 
 Conformers

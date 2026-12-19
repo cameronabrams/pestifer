@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/pmcl1-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PMCL1
 
 Conformers

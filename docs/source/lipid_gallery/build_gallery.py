@@ -169,7 +169,7 @@ def page(e: Entry, has_structure: bool) -> str:
     conf = f'{nconf} fluid' + (f', {len(e.lo.conformers)} liquid-ordered (``{e.lo.name}``)' if e.lo else '')
     out += [_identity(e, conf), '']
     if has_structure:
-        out += ['Structure', '---------', '', f'.. image:: img/{e.slug}-structure.svg', '   :width: 340px',
+        out += ['Structure', '---------', '', f'.. image:: img/{e.slug}-structure.svg',
                 f'   :alt: Two-dimensional structure of {e.resname}', '']
     out += ['Conformers', '----------', '']
     if e.fluid.generation.get('sampler') == 'single':

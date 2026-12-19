@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/osm-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of OSM
 
 Conformers

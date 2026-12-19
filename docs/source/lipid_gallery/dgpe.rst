@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dgpe-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DGPE
 
 Conformers

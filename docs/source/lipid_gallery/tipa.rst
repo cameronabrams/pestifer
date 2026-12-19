@@ -15,7 +15,6 @@ Structure
 ---------
 
 .. image:: img/tipa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of TIPA
 
 Conformers

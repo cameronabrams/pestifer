@@ -13,6 +13,12 @@ Topology file   ``toppar_all36_lipid_cholesterol.str``
 Conformers      1 fluid
 ==============  ======================================
 
+Structure
+---------
+
+.. image:: img/chm1-structure.svg
+   :alt: Two-dimensional structure of CHM1
+
 Conformers
 ----------
 

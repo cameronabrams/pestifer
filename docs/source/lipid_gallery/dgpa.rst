@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dgpa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DGPA
 
 Conformers

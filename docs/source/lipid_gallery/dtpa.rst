@@ -15,7 +15,6 @@ Structure
 ---------
 
 .. image:: img/dtpa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DTPA
 
 Conformers

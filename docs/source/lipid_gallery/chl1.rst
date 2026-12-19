@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/chl1-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of CHL1
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dlpa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DLPA
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/sapi15-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SAPI15
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/plpi2b-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PLPI2B
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/asm-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of ASM
 
 Conformers

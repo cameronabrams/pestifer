@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dmps-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DMPS
 
 Conformers

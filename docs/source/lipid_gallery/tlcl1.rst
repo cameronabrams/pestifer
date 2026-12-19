@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/tlcl1-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of TLCL1
 
 Conformers

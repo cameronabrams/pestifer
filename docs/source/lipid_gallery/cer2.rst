@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/cer2-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of CER2
 
 Conformers

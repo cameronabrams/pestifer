@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/popi13-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of POPI13
 
 Conformers

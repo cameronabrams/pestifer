@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/plpi33-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PLPI33
 
 Conformers

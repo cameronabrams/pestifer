@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dopp3-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DOPP3
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/depa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DEPA
 
 Conformers

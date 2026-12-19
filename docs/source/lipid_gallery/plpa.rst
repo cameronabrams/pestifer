@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/plpa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PLPA
 
 Conformers

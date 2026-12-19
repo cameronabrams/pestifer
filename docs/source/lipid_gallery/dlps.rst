@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dlps-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DLPS
 
 Conformers

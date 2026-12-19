@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dnpa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DNPA
 
 Conformers

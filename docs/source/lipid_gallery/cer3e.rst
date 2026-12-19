@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/cer3e-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of CER3E
 
 Conformers

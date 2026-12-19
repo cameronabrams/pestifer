@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/pdopc-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PDOPC
 
 Conformers

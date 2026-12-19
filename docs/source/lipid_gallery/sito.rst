@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/sito-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SITO
 
 Conformers

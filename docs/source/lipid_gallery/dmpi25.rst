@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dmpi25-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DMPI25
 
 Conformers

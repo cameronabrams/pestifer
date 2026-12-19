@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/slpe-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SLPE
 
 Conformers

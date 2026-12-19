@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/sapi33-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SAPI33
 
 Conformers

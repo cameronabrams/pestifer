@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/depe-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DEPE
 
 Conformers

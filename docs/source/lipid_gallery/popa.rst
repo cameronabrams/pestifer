@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/popa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of POPA
 
 Conformers

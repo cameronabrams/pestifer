@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/psm-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PSM
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dmpa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DMPA
 
 Conformers

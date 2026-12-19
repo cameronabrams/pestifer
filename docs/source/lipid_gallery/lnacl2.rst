@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/lnacl2-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of LNACL2
 
 Conformers

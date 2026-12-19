@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dyps-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DYPS
 
 Conformers

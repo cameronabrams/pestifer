@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dapa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DAPA
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/sopa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SOPA
 
 Conformers

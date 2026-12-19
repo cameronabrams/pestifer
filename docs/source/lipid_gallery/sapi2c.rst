@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/sapi2c-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SAPI2C
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/plpg-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PLPG
 
 Conformers

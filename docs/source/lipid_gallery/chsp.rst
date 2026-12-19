@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/chsp-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of CHSP
 
 Conformers

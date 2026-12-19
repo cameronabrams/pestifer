@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/c6dhpc-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of C6DHPC
 
 Conformers

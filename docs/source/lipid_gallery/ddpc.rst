@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/ddpc-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DDPC
 
 Conformers

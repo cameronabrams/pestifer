@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/loccl1-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of LOCCL1
 
 Conformers

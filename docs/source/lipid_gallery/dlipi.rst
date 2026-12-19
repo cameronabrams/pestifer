@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dlipi-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DLiPI
 
 Conformers

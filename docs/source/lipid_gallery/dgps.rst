@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dgps-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DGPS
 
 Conformers

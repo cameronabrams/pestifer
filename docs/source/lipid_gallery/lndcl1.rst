@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/lndcl1-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of LNDCL1
 
 Conformers

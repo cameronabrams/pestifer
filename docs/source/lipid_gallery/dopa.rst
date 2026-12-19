@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dopa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DOPA
 
 Conformers

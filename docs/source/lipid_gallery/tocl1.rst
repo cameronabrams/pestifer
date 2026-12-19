@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/tocl1-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of TOCL1
 
 Conformers

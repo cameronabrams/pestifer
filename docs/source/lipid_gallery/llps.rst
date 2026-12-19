@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/llps-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of LLPS
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/sapc-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SAPC
 
 Conformers

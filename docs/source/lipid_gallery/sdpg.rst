@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/sdpg-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SDPG
 
 Conformers

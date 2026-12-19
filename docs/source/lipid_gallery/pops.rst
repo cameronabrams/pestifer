@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/pops-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of POPS
 
 Conformers

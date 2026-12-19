@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/tycl2-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of TYCL2
 
 Conformers

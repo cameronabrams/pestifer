@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/loacl2-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of LOACL2
 
 Conformers

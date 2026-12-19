@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/sopg-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SOPG
 
 Conformers

@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/pdope-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PDOPE
 
 Conformers

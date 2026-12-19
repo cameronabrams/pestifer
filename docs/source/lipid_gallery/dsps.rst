@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dsps-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DSPS
 
 Conformers

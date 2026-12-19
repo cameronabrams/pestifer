@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/pope-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of POPE
 
 Conformers

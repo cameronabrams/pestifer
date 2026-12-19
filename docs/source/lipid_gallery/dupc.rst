@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dupc-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DUPC
 
 Conformers

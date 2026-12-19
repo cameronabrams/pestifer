@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/sapi24-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SAPI24
 
 Conformers

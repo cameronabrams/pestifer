@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/tmcl1-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of TMCL1
 
 Conformers

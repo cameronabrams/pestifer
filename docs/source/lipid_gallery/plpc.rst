@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/plpc-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of PLPC
 
 Conformers

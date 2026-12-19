@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/depc-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DEPC
 
 Conformers

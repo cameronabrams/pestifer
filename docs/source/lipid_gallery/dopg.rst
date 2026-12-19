@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/dopg-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DOPG
 
 Conformers

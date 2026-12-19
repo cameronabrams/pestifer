@@ -15,7 +15,6 @@ Structure
 ---------
 
 .. image:: img/dipa-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of DIPA
 
 Conformers

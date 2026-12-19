@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/lsm-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of LSM
 
 Conformers

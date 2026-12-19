@@ -17,7 +17,6 @@ Structure
 ---------
 
 .. image:: img/sdps-structure.svg
-   :width: 340px
    :alt: Two-dimensional structure of SDPS
 
 Conformers
