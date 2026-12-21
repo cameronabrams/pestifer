@@ -3,6 +3,17 @@
 links
 -----
 
+You do not need to list the links your structure already has.  Every covalent link the input
+structure file declares -- its ``LINK`` records in a PDB file, its ``struct_conn`` entries of type
+``covale`` or ``metalc`` in an mmCIF file, or the link patches in a companion PSF -- is adopted
+automatically.  This is how a deposited glycoprotein's glycans arrive attached.  A declared link
+whose partners are not both in the build -- for example, one is excluded by the source's
+``exclude`` -- is dropped.
+
+The ``links`` directive is for adding a link the file does not declare.  Disulfides are not links
+here; see :ref:`subs_buildtasks_psfgen_mods_ssbonds`.  There is no ``linksdelete``: to remove a
+declared link, leave one of its partners out of the build.
+
 A ``links`` directive is used to specify the addition of a covalent bond between two atoms.  The syntax for specifying a link is as follows:
 
 ``<chain1>_<resi1>_<atom1>-<chain2>_<resi2>_<atom2>``
