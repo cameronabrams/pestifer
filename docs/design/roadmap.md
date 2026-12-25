@@ -272,6 +272,17 @@ what appears here is refined and reprioritized as the project evolves.
       have `cache status` list its entries with their stamps;
     - run the double-bond check on a cached conformer when it is loaded, so a bad entry fails
       loudly whatever its age.
+- [ ] **Run the double-bond and stereochemistry checks after chunked equilibration.** Found
+      2026-12-22 alongside the item above. `MDTask.do` runs `track_stereochemistry` and
+      `check_double_bonds` (default `stop`) after every `md` stage, but
+      `ChunkedEquilibrateTask.do` (`tasks/equilibrate_base.py`) overrides it without calling
+      either, so `membrane_equilibrate` and `density_equilibrate` -- the longest dynamics a
+      membrane build runs, and the last before packaging -- never check. A C=C that flips there
+      reaches the packaged system unreported. To do: call both after the final chunk (and
+      optionally per chunk, which localizes a flip in time), honoring the same
+      `double_bonds.check` setting as `md`; add the key to both tasks' schema; and pin it with a
+      test that drives the real `do()` with a flipped bond and requires it to stop, plus a
+      negative control that it passes on a clean structure.
 - [ ] **Auto-resolve sterol IC-donor dependencies in conformer generation.** `CHM1` (and possibly
       other sterols) has an intentionally empty IC table in the bundled
       `toppar_all36_lipid_cholesterol.str` (bond lengths/angles all `0.0000`): it is *designed* to
