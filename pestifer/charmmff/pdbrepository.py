@@ -17,6 +17,7 @@ from typing import Callable
 import yaml
 from dataclasses import dataclass, field
 from ..util.cacheable_object import TarBytesFS, CacheableObject
+from ..core.labels import residue_fullname
 from ..util.util import countTime
 from ..util.spinner_wrapper import with_spinner
 from ..util.stringthings import my_logger, plu 
@@ -229,7 +230,8 @@ class PDBInput:
         str
             The long name of the residue, or the resname if not found.
         """
-        return self.info.get('synonym','').strip() or self.name
+        base = self.name[:-len(_LO_SUFFIX)] if self.name.endswith(_LO_SUFFIX) else self.name
+        return residue_fullname(base, self.info.get('synonym', '')) or self.name
 
 class PDBInputDict(UserDict[str, PDBInput]):
     """ A dictionary mapping residue names to their corresponding PDBInput objects. """
@@ -448,7 +450,7 @@ class PDBCollection:
                 if not fullname:
                     fullname = self.info.get(resname + _LO_SUFFIX, {}).get('synonym', '')
                 if not fullname:
-                    fullname = missing_fullnames.get(resname, '')
+                    fullname = (missing_fullnames or {}).get(resname, '') or residue_fullname(resname)
                 retstr += f'  {fullname:>66s} ({resname}{mark})\n'
         else:
             width = max((len(r) + len(m) for r, m in entries), default=6)

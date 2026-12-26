@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO))
 
 from pestifer.charmmff.make_pdb_collection import acyl_chain_rows, chain_extensions  # noqa: E402
+from pestifer.core.labels import residue_fullname  # noqa: E402
 import lipidsheet  # noqa: E402
 
 COLLECTION = REPO / 'pestifer' / 'resources' / 'charmmff' / 'feb26' / 'pdbrepository' / 'lipid.tgz'
@@ -126,7 +127,9 @@ class Entry:
         self.charge = float(info['charge'])
         self.natom = natom(psf)
         self.topfile = info['defined-in']
-        self.synonym = (info.get('synonym') or '').lstrip('! ').strip()
+        # CHARMM's RESI comment, or pestifer's own name when that comment is empty
+        self.synonym = residue_fullname(resname, info.get('synonym'))
+        self.synonym_is_pestifers = bool(self.synonym) and not (info.get('synonym') or '').lstrip('! ').strip()
 
     @property
     def ensembles(self):
@@ -231,10 +234,14 @@ def index_tables(entries) -> str:
         if f not in by_file:
             continue
         out += [title, '-' * len(title), '', f'Defined in ``{f}``.', '']
-        rows = [[f':ref:`{e.resname} <lipid_gallery {e.slug}>`', e.synonym or '—', f'{e.charge:.0f}',
+        rows = [[f':ref:`{e.resname} <lipid_gallery {e.slug}>`',
+                 (e.synonym + (' †' if e.synonym_is_pestifers else '')) or '—', f'{e.charge:.0f}',
                  'yes' if e.lo else '']
                 for e in sorted(by_file[f], key=lambda e: e.resname.lower())]
         out += [table(rows, ['Lipid', 'Name in the topology', 'Charge', 'Lo ensemble']), '']
+        if any(e.synonym_is_pestifers for e in by_file[f]):
+            out += ['† The topology gives this residue no name; this one is pestifer\'s, read '
+                    'from its chains and double bonds.', '']
     return '\n'.join(out)
 
 

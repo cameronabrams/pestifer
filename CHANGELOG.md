@@ -4,6 +4,14 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+### Fixed
+
+- **TIPA, DIPA and DTPA have correct names, wherever a name is shown.** CHARMM's topology leaves
+  these three phosphatidic acids unnamed. pestifer's fill-in table named TIPA with three chains
+  and DIPA as linoleoyl (18:2); read from the topology, they are 18:3/16:3, 18:3/18:3 and
+  16:3/16:3. Only `show-resources --fullnames` read that table; `longname()` and the lipid
+  gallery now do too, and the gallery marks the names that are pestifer's rather than CHARMM's.
+
 ## [3.34.2] - 2026-12-26
 
 ### Fixed

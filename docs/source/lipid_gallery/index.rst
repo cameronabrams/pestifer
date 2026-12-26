@@ -282,80 +282,82 @@ Further glycerophospholipids
 
 Defined in ``toppar_all36_lipid_miscellaneous.str``.
 
-==================================  ================================================================  ======  ===========
-Lipid                               Name in the topology                                              Charge  Lo ensemble
-==================================  ================================================================  ======  ===========
-:ref:`DAPA <lipid_gallery dapa>`    1,2-Diarachidonyl-Phosphatidic acid                               -1
-:ref:`DAPE <lipid_gallery dape>`    1,2-Diarachidonyl-Phosphatidylethanolamine                        0
-:ref:`DAPG <lipid_gallery dapg>`    1,2-Diarachidonyl-Phosphatidylglycerol                            -1
-:ref:`DAPS <lipid_gallery daps>`    1,2-Diarachidonyl-Phosphatidylserine                              -1
-:ref:`DCPC <lipid_gallery dcpc>`    1,2 diundecanoyl-D-glycero-3-Phosphatidylcholine                  0       yes
-:ref:`DDOPC <lipid_gallery ddopc>`  1-Docosahexaenoyl-2-Docosahexaenoyl-Phosphatidylcholine           0
-:ref:`DDOPE <lipid_gallery ddope>`  1-Docosahexaenoyl-2-Docosahexaenoyl-Phosphatidylethanolamine      0
-:ref:`DDOPS <lipid_gallery ddops>`  1-Docosahexaenoyl-2-Docosahexaenoyl-Phosphatidylserine            -1
-:ref:`DDPC <lipid_gallery ddpc>`    1,2 didecanoyl-D-glycero-3-Phosphatidylcholine                    0       yes
-:ref:`DEPA <lipid_gallery depa>`    di-erucic-phosphatidic acid (diC22:1)                             -1
-:ref:`DEPC <lipid_gallery depc>`    di-erucic-phosphatidylcholine (diC22:1)                           0
-:ref:`DEPE <lipid_gallery depe>`    di-erucic-phosphatidylethanolamine (diC22:1)                      0
-:ref:`DEPG <lipid_gallery depg>`    di-erucic-phosphatidylglycerol (diC22:1)                          -1
-:ref:`DEPS <lipid_gallery deps>`    di-erucic-phosphatidylserine (diC22:1)                            -1
-:ref:`DGPA <lipid_gallery dgpa>`    di-gadoleic-phosphatidic acid (diC20:1)                           -1
-:ref:`DGPC <lipid_gallery dgpc>`    di-gadoleic-phosphatidylcholine (diC20:1)                         0
-:ref:`DGPE <lipid_gallery dgpe>`    di-gadoleic-phosphatidylethanolamine (diC20:1)                    0
-:ref:`DGPG <lipid_gallery dgpg>`    di-gadoleic-phosphatidylglycerol (diC20:1)                        -1
-:ref:`DGPS <lipid_gallery dgps>`    di-gadoleic-phosphatidylserine (diC20:1)                          -1
-:ref:`DIPA <lipid_gallery dipa>`    —                                                                 -1
-:ref:`DLiPC <lipid_gallery dlipc>`  1,2-dilinoleoyl-sn-glycero-3-Phosphatidylcholine                  0
-:ref:`DLiPE <lipid_gallery dlipe>`  1,2-dilinoleoyl-sn-glycero-3-phosphoethanolamine                  0
-:ref:`DNPA <lipid_gallery dnpa>`    di-nervonic-phosphatidic acid (diC24:1)                           -1
-:ref:`DNPC <lipid_gallery dnpc>`    di-nervonic-phosphatidylcholine (diC24:1)                         0
-:ref:`DNPE <lipid_gallery dnpe>`    di-nervonic-phosphatidylethanolamine (diC24:1)                    0
-:ref:`DNPG <lipid_gallery dnpg>`    di-nervonic-phosphatidylglycerol (diC24:1)                        -1
-:ref:`DNPS <lipid_gallery dnps>`    di-nervonic-phosphatidylserine (diC24:1)                          -1
-:ref:`DOPP1 <lipid_gallery dopp1>`  2,3-dioleoyl-D-glycero-1-pyrophosphate                            -2
-:ref:`DOPP2 <lipid_gallery dopp2>`  2,3-dioleoyl-D-glycero-1-pyrophosphate                            -2
-:ref:`DOPP3 <lipid_gallery dopp3>`  2,3-dioleoyl-D-glycero-1-pyrophosphate                            -1
-:ref:`DTPA <lipid_gallery dtpa>`    —                                                                 -1
-:ref:`DUPC <lipid_gallery dupc>`    2,3-dilinoleoyl-D-glycero-1-phosphatidylcholine                   0
-:ref:`DXPC <lipid_gallery dxpc>`    di-palmitoleic-phosphatidylcholine (diC16:1)                      0
-:ref:`DXPE <lipid_gallery dxpe>`    di-palmitoleic-phosphatidylethanolamine (diC16:1)                 0
-:ref:`DYPA <lipid_gallery dypa>`    di-palmitoleic-phosphatidic acid (diC16:1)                        -1
-:ref:`DYPG <lipid_gallery dypg>`    di-palmitoleic-phosphatidylglycerol (diC16:1)                     -1
-:ref:`DYPS <lipid_gallery dyps>`    di-palmitoleic-phosphatidylserine (diC16:1)                       -1
-:ref:`LLPA <lipid_gallery llpa>`    1-Linoleoyl-2-Linolenoyl-sn-glycero-3-Phosphotidic acid           -1
-:ref:`LLPC <lipid_gallery llpc>`    1-Linoleoyl-2-Linolenoyl-sn-glycero-3--Phosphatidylcholine        0
-:ref:`LLPE <lipid_gallery llpe>`    1-Linoleoyl-2-Linolenoyl-sn-glycero-3-Phosphatidylethanolamine    0
-:ref:`LLPS <lipid_gallery llps>`    1-Linoleoyl-2-Linolenoyl-sn-glycero-3-Phosphatidylserine          -1
-:ref:`PDOPC <lipid_gallery pdopc>`  3-palmitoyl-2-docosahexaenoyl-D-glycero-1-phosphatidylcholine     0
-:ref:`PDOPE <lipid_gallery pdope>`  1-Palmitoyl-2-Docosahexaenoyl-Phosphatidylethanolamine            0
-:ref:`PLPA <lipid_gallery plpa>`    1-palmitoyl-2-linoleoyl-Phosphatidic acid                         -1
-:ref:`PLPC <lipid_gallery plpc>`    1-palmitoyl-2-linoleoyl-Phosphatidylcholine                       0
-:ref:`PLPE <lipid_gallery plpe>`    1-palmitoyl-2-linoleoyl-Phosphatidylethanolamine                  0
-:ref:`PLPG <lipid_gallery plpg>`    1-palmitoyl-2-linoleoyl-Phosphatidylglycerol                      -1
-:ref:`PLPS <lipid_gallery plps>`    1-palmitoyl-2-linoleoyl-Phosphatidylserine                        -1
-:ref:`POPP1 <lipid_gallery popp1>`  3-palmitoyl-2-oleoyl-D-glycero-1-Pyrophsphate                     -2
-:ref:`POPP2 <lipid_gallery popp2>`  2,3-dioleoyl-D-glycero-1-pyrophosphate                            -2
-:ref:`POPP3 <lipid_gallery popp3>`  3-palmitoyl-2-oleoyl-D-glycero-1-Pyrophsphate                     -1
-:ref:`SAPA <lipid_gallery sapa>`    1-Stearoyl-2-Arachidonyl-Phosphotidic acid                        -1
-:ref:`SAPE <lipid_gallery sape>`    1-Stearoyl-2-Arachidonyl-Phosphatidylethanolamine                 0
-:ref:`SAPG <lipid_gallery sapg>`    1-Stearoyl-2-Arachidonyl-Phosphatidylglycerol                     -1
-:ref:`SAPS <lipid_gallery saps>`    1-Stearoyl-2-Arachidonyl-Phosphatidylserine                       -1
-:ref:`SDPA <lipid_gallery sdpa>`    1-Stearoyl-2-Docosahexaenoyl-Phosphatidic acid                    -1
-:ref:`SDPE <lipid_gallery sdpe>`    1-Stearoyl-2-Docosahexaenoyl-Phosphatidylethanolamine             0
-:ref:`SDPG <lipid_gallery sdpg>`    1-Stearoyl-2-Docosahexaenoyl-Phosphatidylglycerol                 -1
-:ref:`SDPS <lipid_gallery sdps>`    1-Stearoyl-2-Docosahexaenoyl-Phosphatidylserine                   -1
-:ref:`SLPA <lipid_gallery slpa>`    1-Stearoyl-2-Linoleoyl-Phosphotidic acid                          -1
-:ref:`SLPC <lipid_gallery slpc>`    1-Stearoyl-2-Linoleoyl-Phosphatidylcholine                        0
-:ref:`SLPE <lipid_gallery slpe>`    1-Stearoyl-2-Linoleoyl-Phosphatidylethanolamine                   0
-:ref:`SLPG <lipid_gallery slpg>`    1-Stearoyl-2-Linoleoyl-Phosphatidylglycerol                       -1
-:ref:`SLPS <lipid_gallery slps>`    1-Stearoyl-2-Linoleoyl-Phosphatidylserine                         -1
-:ref:`SOPA <lipid_gallery sopa>`    1-Stearoyl-2-Oleoyl-Phosphatidic acid                             -1
-:ref:`SOPE <lipid_gallery sope>`    1-Stearoyl-2-Oleoyl-Phosphatidylethanolamine                      0       yes
-:ref:`SOPG <lipid_gallery sopg>`    1-Stearoyl-2-Oleoyl-Phosphatidylglycerol                          -1
-:ref:`SOPS <lipid_gallery sops>`    1-Stearoyl-2-Oleoyl-Phosphatidylserine                            -1      yes
-:ref:`TIPA <lipid_gallery tipa>`    —                                                                 -1
-:ref:`TSPC <lipid_gallery tspc>`    3-dotricontahexaenoyl-2-stearoyl-D-glycero-1-phosphatidylcholine  0
-==================================  ================================================================  ======  ===========
+==================================  ==================================================================================  ======  ===========
+Lipid                               Name in the topology                                                                Charge  Lo ensemble
+==================================  ==================================================================================  ======  ===========
+:ref:`DAPA <lipid_gallery dapa>`    1,2-Diarachidonyl-Phosphatidic acid                                                 -1
+:ref:`DAPE <lipid_gallery dape>`    1,2-Diarachidonyl-Phosphatidylethanolamine                                          0
+:ref:`DAPG <lipid_gallery dapg>`    1,2-Diarachidonyl-Phosphatidylglycerol                                              -1
+:ref:`DAPS <lipid_gallery daps>`    1,2-Diarachidonyl-Phosphatidylserine                                                -1
+:ref:`DCPC <lipid_gallery dcpc>`    1,2 diundecanoyl-D-glycero-3-Phosphatidylcholine                                    0       yes
+:ref:`DDOPC <lipid_gallery ddopc>`  1-Docosahexaenoyl-2-Docosahexaenoyl-Phosphatidylcholine                             0
+:ref:`DDOPE <lipid_gallery ddope>`  1-Docosahexaenoyl-2-Docosahexaenoyl-Phosphatidylethanolamine                        0
+:ref:`DDOPS <lipid_gallery ddops>`  1-Docosahexaenoyl-2-Docosahexaenoyl-Phosphatidylserine                              -1
+:ref:`DDPC <lipid_gallery ddpc>`    1,2 didecanoyl-D-glycero-3-Phosphatidylcholine                                      0       yes
+:ref:`DEPA <lipid_gallery depa>`    di-erucic-phosphatidic acid (diC22:1)                                               -1
+:ref:`DEPC <lipid_gallery depc>`    di-erucic-phosphatidylcholine (diC22:1)                                             0
+:ref:`DEPE <lipid_gallery depe>`    di-erucic-phosphatidylethanolamine (diC22:1)                                        0
+:ref:`DEPG <lipid_gallery depg>`    di-erucic-phosphatidylglycerol (diC22:1)                                            -1
+:ref:`DEPS <lipid_gallery deps>`    di-erucic-phosphatidylserine (diC22:1)                                              -1
+:ref:`DGPA <lipid_gallery dgpa>`    di-gadoleic-phosphatidic acid (diC20:1)                                             -1
+:ref:`DGPC <lipid_gallery dgpc>`    di-gadoleic-phosphatidylcholine (diC20:1)                                           0
+:ref:`DGPE <lipid_gallery dgpe>`    di-gadoleic-phosphatidylethanolamine (diC20:1)                                      0
+:ref:`DGPG <lipid_gallery dgpg>`    di-gadoleic-phosphatidylglycerol (diC20:1)                                          -1
+:ref:`DGPS <lipid_gallery dgps>`    di-gadoleic-phosphatidylserine (diC20:1)                                            -1
+:ref:`DIPA <lipid_gallery dipa>`    1,2-di-alpha-linolenoyl-sn-glycero-3-phosphatidic acid (18:3/18:3) †                -1
+:ref:`DLiPC <lipid_gallery dlipc>`  1,2-dilinoleoyl-sn-glycero-3-Phosphatidylcholine                                    0
+:ref:`DLiPE <lipid_gallery dlipe>`  1,2-dilinoleoyl-sn-glycero-3-phosphoethanolamine                                    0
+:ref:`DNPA <lipid_gallery dnpa>`    di-nervonic-phosphatidic acid (diC24:1)                                             -1
+:ref:`DNPC <lipid_gallery dnpc>`    di-nervonic-phosphatidylcholine (diC24:1)                                           0
+:ref:`DNPE <lipid_gallery dnpe>`    di-nervonic-phosphatidylethanolamine (diC24:1)                                      0
+:ref:`DNPG <lipid_gallery dnpg>`    di-nervonic-phosphatidylglycerol (diC24:1)                                          -1
+:ref:`DNPS <lipid_gallery dnps>`    di-nervonic-phosphatidylserine (diC24:1)                                            -1
+:ref:`DOPP1 <lipid_gallery dopp1>`  2,3-dioleoyl-D-glycero-1-pyrophosphate                                              -2
+:ref:`DOPP2 <lipid_gallery dopp2>`  2,3-dioleoyl-D-glycero-1-pyrophosphate                                              -2
+:ref:`DOPP3 <lipid_gallery dopp3>`  2,3-dioleoyl-D-glycero-1-pyrophosphate                                              -1
+:ref:`DTPA <lipid_gallery dtpa>`    1,2-dihexadecatrienoyl-sn-glycero-3-phosphatidic acid (16:3/16:3) †                 -1
+:ref:`DUPC <lipid_gallery dupc>`    2,3-dilinoleoyl-D-glycero-1-phosphatidylcholine                                     0
+:ref:`DXPC <lipid_gallery dxpc>`    di-palmitoleic-phosphatidylcholine (diC16:1)                                        0
+:ref:`DXPE <lipid_gallery dxpe>`    di-palmitoleic-phosphatidylethanolamine (diC16:1)                                   0
+:ref:`DYPA <lipid_gallery dypa>`    di-palmitoleic-phosphatidic acid (diC16:1)                                          -1
+:ref:`DYPG <lipid_gallery dypg>`    di-palmitoleic-phosphatidylglycerol (diC16:1)                                       -1
+:ref:`DYPS <lipid_gallery dyps>`    di-palmitoleic-phosphatidylserine (diC16:1)                                         -1
+:ref:`LLPA <lipid_gallery llpa>`    1-Linoleoyl-2-Linolenoyl-sn-glycero-3-Phosphotidic acid                             -1
+:ref:`LLPC <lipid_gallery llpc>`    1-Linoleoyl-2-Linolenoyl-sn-glycero-3--Phosphatidylcholine                          0
+:ref:`LLPE <lipid_gallery llpe>`    1-Linoleoyl-2-Linolenoyl-sn-glycero-3-Phosphatidylethanolamine                      0
+:ref:`LLPS <lipid_gallery llps>`    1-Linoleoyl-2-Linolenoyl-sn-glycero-3-Phosphatidylserine                            -1
+:ref:`PDOPC <lipid_gallery pdopc>`  3-palmitoyl-2-docosahexaenoyl-D-glycero-1-phosphatidylcholine                       0
+:ref:`PDOPE <lipid_gallery pdope>`  1-Palmitoyl-2-Docosahexaenoyl-Phosphatidylethanolamine                              0
+:ref:`PLPA <lipid_gallery plpa>`    1-palmitoyl-2-linoleoyl-Phosphatidic acid                                           -1
+:ref:`PLPC <lipid_gallery plpc>`    1-palmitoyl-2-linoleoyl-Phosphatidylcholine                                         0
+:ref:`PLPE <lipid_gallery plpe>`    1-palmitoyl-2-linoleoyl-Phosphatidylethanolamine                                    0
+:ref:`PLPG <lipid_gallery plpg>`    1-palmitoyl-2-linoleoyl-Phosphatidylglycerol                                        -1
+:ref:`PLPS <lipid_gallery plps>`    1-palmitoyl-2-linoleoyl-Phosphatidylserine                                          -1
+:ref:`POPP1 <lipid_gallery popp1>`  3-palmitoyl-2-oleoyl-D-glycero-1-Pyrophsphate                                       -2
+:ref:`POPP2 <lipid_gallery popp2>`  2,3-dioleoyl-D-glycero-1-pyrophosphate                                              -2
+:ref:`POPP3 <lipid_gallery popp3>`  3-palmitoyl-2-oleoyl-D-glycero-1-Pyrophsphate                                       -1
+:ref:`SAPA <lipid_gallery sapa>`    1-Stearoyl-2-Arachidonyl-Phosphotidic acid                                          -1
+:ref:`SAPE <lipid_gallery sape>`    1-Stearoyl-2-Arachidonyl-Phosphatidylethanolamine                                   0
+:ref:`SAPG <lipid_gallery sapg>`    1-Stearoyl-2-Arachidonyl-Phosphatidylglycerol                                       -1
+:ref:`SAPS <lipid_gallery saps>`    1-Stearoyl-2-Arachidonyl-Phosphatidylserine                                         -1
+:ref:`SDPA <lipid_gallery sdpa>`    1-Stearoyl-2-Docosahexaenoyl-Phosphatidic acid                                      -1
+:ref:`SDPE <lipid_gallery sdpe>`    1-Stearoyl-2-Docosahexaenoyl-Phosphatidylethanolamine                               0
+:ref:`SDPG <lipid_gallery sdpg>`    1-Stearoyl-2-Docosahexaenoyl-Phosphatidylglycerol                                   -1
+:ref:`SDPS <lipid_gallery sdps>`    1-Stearoyl-2-Docosahexaenoyl-Phosphatidylserine                                     -1
+:ref:`SLPA <lipid_gallery slpa>`    1-Stearoyl-2-Linoleoyl-Phosphotidic acid                                            -1
+:ref:`SLPC <lipid_gallery slpc>`    1-Stearoyl-2-Linoleoyl-Phosphatidylcholine                                          0
+:ref:`SLPE <lipid_gallery slpe>`    1-Stearoyl-2-Linoleoyl-Phosphatidylethanolamine                                     0
+:ref:`SLPG <lipid_gallery slpg>`    1-Stearoyl-2-Linoleoyl-Phosphatidylglycerol                                         -1
+:ref:`SLPS <lipid_gallery slps>`    1-Stearoyl-2-Linoleoyl-Phosphatidylserine                                           -1
+:ref:`SOPA <lipid_gallery sopa>`    1-Stearoyl-2-Oleoyl-Phosphatidic acid                                               -1
+:ref:`SOPE <lipid_gallery sope>`    1-Stearoyl-2-Oleoyl-Phosphatidylethanolamine                                        0       yes
+:ref:`SOPG <lipid_gallery sopg>`    1-Stearoyl-2-Oleoyl-Phosphatidylglycerol                                            -1
+:ref:`SOPS <lipid_gallery sops>`    1-Stearoyl-2-Oleoyl-Phosphatidylserine                                              -1      yes
+:ref:`TIPA <lipid_gallery tipa>`    1-alpha-linolenoyl-2-hexadecatrienoyl-sn-glycero-3-phosphatidic acid (18:3/16:3) †  -1
+:ref:`TSPC <lipid_gallery tspc>`    3-dotricontahexaenoyl-2-stearoyl-D-glycero-1-phosphatidylcholine                    0
+==================================  ==================================================================================  ======  ===========
+
+† The topology gives this residue no name; this one is pestifer's, read from its chains and double bonds.
 
 Phosphoinositides
 -----------------

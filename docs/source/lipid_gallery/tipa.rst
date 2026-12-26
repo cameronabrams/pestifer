@@ -3,6 +3,8 @@
 TIPA
 ====
 
+**1-alpha-linolenoyl-2-hexadecatrienoyl-sn-glycero-3-phosphatidic acid (18:3/16:3)**
+
 ==============  ========================================
 CHARMM resname  ``TIPA``
 Net charge      -1.00

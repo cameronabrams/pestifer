@@ -3,6 +3,8 @@
 DIPA
 ====
 
+**1,2-di-alpha-linolenoyl-sn-glycero-3-phosphatidic acid (18:3/18:3)**
+
 ==============  ========================================
 CHARMM resname  ``DIPA``
 Net charge      -1.00

@@ -288,11 +288,24 @@ _residue_aliases = [
     "TOCL TOCL1",
 ]
 
-_residue_fullnames = { # these are included because the CHARMMFF topology file does not include them
-    "DIPA": "di-alpha-linoleoyl phosphatidic acid",
-    "DTPA": "di-hexadecatrienoyl phosphatidic acid",
-    "TIPA": "di-palmitoleoyl-2-linoleoyl phosphatidic acid"
+# Long names for residues whose CHARMM RESI title line carries no comment.  Read from the
+# topology, not guessed from the resname: CHARMM puts sn-1 on glycerol C3 (C3x atoms) and sn-2
+# on C2 (C2x), as in POPC, and the chain composition below is read off each RESI's DOUBLE
+# records in toppar_all36_lipid_miscellaneous.str (feb26).  All three are monoanionic PAs
+# (one phosphate O protonated, net charge -1).  Earlier entries here called DIPA's chains
+# linoleoyl (18:2; they are 18:3) and gave TIPA three chains.
+_residue_fullnames = {
+    "DIPA": "1,2-di-alpha-linolenoyl-sn-glycero-3-phosphatidic acid (18:3/18:3)",
+    "DTPA": "1,2-dihexadecatrienoyl-sn-glycero-3-phosphatidic acid (16:3/16:3)",
+    "TIPA": "1-alpha-linolenoyl-2-hexadecatrienoyl-sn-glycero-3-phosphatidic acid (18:3/16:3)",
 }
+
+
+def residue_fullname(resname: str, synonym: str = '') -> str:
+    """The residue's descriptive name: CHARMM's own title-line comment when it has one,
+    else the entry in ``_residue_fullnames``, else ''."""
+    synonym = (synonym or '').lstrip('! ').strip()
+    return synonym or _residue_fullnames.get(resname, '')
 
 class LabelMappers:
     """

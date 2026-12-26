@@ -3,6 +3,8 @@
 DTPA
 ====
 
+**1,2-dihexadecatrienoyl-sn-glycero-3-phosphatidic acid (16:3/16:3)**
+
 ==============  ========================================
 CHARMM resname  ``DTPA``
 Net charge      -1.00

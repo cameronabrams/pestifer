@@ -202,3 +202,27 @@ class TestAtomselectMacrosAreGeneratedAndParseable(unittest.TestCase):
             bare = [t for t in body.split() if not (t.startswith("'") and t.endswith("'"))]
             bad = [t for t in bare if not re.fullmatch(r'[A-Za-z0-9_]+', t)]
             self.assertEqual(bad, [])
+
+
+class TestResidueFullnames(unittest.TestCase):
+    """CHARMM's RESI comment names a residue when it can; pestifer's table fills the three
+    PAs whose comment is empty.  Pinned through PDBInput.longname, which the gallery's
+    sibling consumers read, not only through the helper."""
+
+    def test_charmm_comment_wins(self):
+        self.assertEqual(labels.residue_fullname('TIPA', '! some CHARMM name'), 'some CHARMM name')
+
+    def test_empty_comment_falls_back_to_the_table(self):
+        self.assertIn('18:3/16:3', labels.residue_fullname('TIPA', ''))
+        self.assertIn('18:3/18:3', labels.residue_fullname('DIPA', '! '))
+        self.assertIn('16:3/16:3', labels.residue_fullname('DTPA', None))
+
+    def test_unknown_residue_stays_empty(self):
+        self.assertEqual(labels.residue_fullname('NOPE', ''), '')
+
+    def test_longname_uses_the_table_for_the_base_and_its_lo_ensemble(self):
+        from pestifer.charmmff.pdbrepository import PDBInput
+        for name in ('TIPA', 'TIPA__Lo'):
+            self.assertIn('hexadecatrienoyl', PDBInput(name=name, info={'synonym': ''}).longname())
+        self.assertEqual(PDBInput(name='POPC', info={'synonym': 'palmitoyl'}).longname(), 'palmitoyl')
+        self.assertEqual(PDBInput(name='NOPE', info={}).longname(), 'NOPE')
