@@ -16,6 +16,15 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
   note that read like hiding water. The renderer now reads pestifer's own lipid list from
   `macros.tcl` (about 530 names), warns when it cannot, and names what it hides, with counts.
 
+- **GPU runs bind the device they were given.** Under SLURM pestifer passed NAMD's `+devices` the
+  node's global GPU index from `SLURM_JOB_GPUS`, but SLURM also sets `CUDA_VISIBLE_DEVICES`, under
+  which the process sees its allocation renumbered from 0. Any job not given physical device 0 died
+  in about a minute (`FATAL ERROR: Pe 4 unable to bind to CUDA device 2 on gpu003 because only 1
+  devices are present`); one given device 0 ran, so it looked like a flaky node. pestifer now
+  derives the device list from `CUDA_VISIBLE_DEVICES` when it is set, under SLURM and locally
+  (where `nvidia-smi` reports physical indices regardless). Reported from a `membrane_equilibrate`
+  run on picotte's `gpulong`.
+
 ## [3.34.1] - 2026-12-17
 
 ### Fixed

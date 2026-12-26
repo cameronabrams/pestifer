@@ -86,6 +86,55 @@ class TestSlurmGpuCount(unittest.TestCase):
     def test_one_gpu_is_counted_as_one(self):
         self.assertEqual(self._run_under_slurm('0'), (1, '0'))
 
+    def _run_under_slurm_with_cvd(self, job_gpus, cvd):
+        c = Config.__new__(Config)
+        c.data = {'user': {'namd': {'ncpus': 0}}}
+        c.ncpus_override = 0
+        env = {'SLURM_JOB_ID': '1', 'SLURM_NNODES': '1', 'SLURM_JOB_GPUS': job_gpus,
+               'SLURM_CPUS_ON_NODE': '8', 'CUDA_VISIBLE_DEVICES': cvd}
+        with mock.patch.dict(os.environ, env, clear=True):
+            c._set_processor_info()
+        return c.ngpus, c.gpu_devices
+
+    def test_a_job_given_physical_device_2_binds_ordinal_0(self):
+        """The reported failure: gpulong gave the job device 2, SLURM set
+        CUDA_VISIBLE_DEVICES so the process saw one device numbered 0, and pestifer passed
+        +devices 2 -- NAMD: "unable to bind to CUDA device 2 ... only 1 devices are present"."""
+        self.assertEqual(self._run_under_slurm_with_cvd('2', '2'), (1, '0'))
+
+    def test_a_multi_gpu_allocation_is_renumbered_from_0(self):
+        self.assertEqual(self._run_under_slurm_with_cvd('1,3', '1,3'), (2, '0,1'))
+
+    def test_uuid_form_counts_devices(self):
+        self.assertEqual(self._run_under_slurm_with_cvd('0', 'GPU-8f3a1c2e-aaaa-bbbb-cccc-0123456789ab'),
+                         (1, '0'))
+
+    def test_hidden_devices_mean_no_gpus(self):
+        self.assertEqual(self._run_under_slurm_with_cvd('2', ''), (0, ''))
+        self.assertEqual(self._run_under_slurm_with_cvd('2', '-1'), (0, ''))
+
+
+class TestLocalGpuOrdinals(unittest.TestCase):
+    """nvidia-smi reports physical indices whatever CUDA_VISIBLE_DEVICES says."""
+
+    def _run_local(self, smi_ids, env):
+        c = Config.__new__(Config)
+        c.data = {'user': {'namd': {'ncpus': 0}}}
+        c.ncpus_override = 0
+        with mock.patch.dict(os.environ, env, clear=True), \
+             mock.patch('pestifer.core.config.detect_local_gpu_ids', return_value=smi_ids):
+            c._set_processor_info()
+        return c.ngpus, c.gpu_devices
+
+    def test_unset_uses_physical_indices(self):
+        self.assertEqual(self._run_local([0, 1], {}), (2, '0,1'))
+
+    def test_restricted_to_physical_1_binds_ordinal_0(self):
+        self.assertEqual(self._run_local([0, 1], {'CUDA_VISIBLE_DEVICES': '1'}), (1, '0'))
+
+    def test_no_gpu_hardware_stays_none(self):
+        self.assertEqual(self._run_local([], {'CUDA_VISIBLE_DEVICES': '0'}), (0, ''))
+
     def _banner(self, env, affinity=48, cpu_count=48):
         c = Config.__new__(Config)
         c.data = {'user': {'namd': {'ncpus': 0}}}

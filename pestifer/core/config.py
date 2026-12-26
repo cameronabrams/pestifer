@@ -65,6 +65,23 @@ def detect_local_gpu_ids() -> list:
     return [int(tok) for tok in out.stdout.split() if tok.strip().isdigit()]
 
 
+def visible_gpu_ordinals():
+    """The device ordinals a CUDA process will see, from ``CUDA_VISIBLE_DEVICES``.
+
+    CUDA renumbers the devices that variable names from 0, so a process given ``2`` or
+    ``GPU-<uuid>`` sees one device, ordinal 0, and that is what NAMD's ``+devices`` takes.
+    Returns None when the variable is unset (every device is visible, under its own index),
+    and an empty list when it hides every device (empty, or starting with ``-1``).
+    """
+    cvd = os.environ.get('CUDA_VISIBLE_DEVICES')
+    if cvd is None:
+        return None
+    tokens = [t.strip() for t in cvd.split(',') if t.strip()]
+    if not tokens or tokens[0].startswith('-1'):
+        return []
+    return list(range(len(tokens)))
+
+
 class Config(Yclept):
     """ 
     A class for managing the configuration of Pestifer.
@@ -335,15 +352,29 @@ class Config(Yclept):
                 # name both numbers: the per-node one alone read as the whole allocation, and
                 # nothing downstream said otherwise
                 retstr += f'/node, {ncpus} total'
-            if 'SLURM_JOB_GPUS' in self.slurmvars:
+            visible = visible_gpu_ordinals()
+            if visible is not None:
+                # SLURM sets CUDA_VISIBLE_DEVICES for a GPU allocation, and CUDA renumbers what
+                # it names from 0.  SLURM_JOB_GPUS holds the node's GLOBAL indices, so passing it
+                # to +devices killed any job not given physical device 0 ("unable to bind to
+                # CUDA device 2 ... only 1 devices are present").
+                self.gpu_devices = ','.join(str(i) for i in visible)
+                self.ngpus = len(visible)
+            elif 'SLURM_JOB_GPUS' in self.slurmvars:
                 self.gpu_devices = self.slurmvars['SLURM_JOB_GPUS']
                 self.ngpus = len([g for g in self.gpu_devices.split(',') if g])
+            if self.ngpus:
                 ess = 's' if self.ngpus > 1 else ''
                 retstr += f'; {self.ngpus} gpu{ess}'
         else:
             retstr += f'Local: {self.local_ncpus} cpus'
             ncpus = self.local_ncpus
             gpu_ids = detect_local_gpu_ids()
+            visible = visible_gpu_ordinals()
+            if gpu_ids and visible is not None:
+                # nvidia-smi lists physical indices whatever CUDA_VISIBLE_DEVICES says; NAMD
+                # sees only the visible set, numbered from 0
+                gpu_ids = visible
             if gpu_ids:
                 self.ngpus = len(gpu_ids)
                 self.gpu_devices = ','.join(str(i) for i in gpu_ids)
