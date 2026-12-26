@@ -4,6 +4,8 @@ Pestifer follows [Semantic Versioning](https://semver.org/) and documents change
 
 ## [Unreleased]
 
+## [3.34.2] - 2026-12-26
+
 ### Fixed
 
 - **`pestifer-snapshot -labels` puts labels on their residues.** Label positions were computed
